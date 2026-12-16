@@ -1,5 +1,7 @@
 # SynthScope
 
+Live: https://sgoeth.github.io/synthscope/
+
 Zie wat je Roland S-1 en T-8 doen: live golfvorm, spectrum, vormherkenning, beat en opnemen, op je iPhone.
 Webapp zonder build-stap (HTML, CSS en JavaScript). Werkend prototype voor de latere iPhone-app.
 
@@ -28,8 +30,8 @@ Varianten: A (scope), B (knop-coach) en C (T-8 beat-view). Gekozen: A als basis,
 
 ## Voor publicatie (niet vergeten)
 
-1. ~~App verhuizen naar deze repo.~~ Gedaan. De kopie in `Weerapp/synthscope-test/` blijft tot de hosting hier werkt, daarna weghalen.
-2. Hosting kiezen voor deze repo (GitHub Pages vraagt een openbare repo of een betaald account; alternatief Cloudflare Pages).
+1. ~~App verhuizen naar deze repo.~~ Gedaan. In `Weerapp/synthscope-test/` staan alleen nog doorverwijzingen.
+2. ~~Hosting.~~ Gedaan: repo openbaar, GitHub Pages vanaf branch `claude/magical-carson-9wbcxw`.
 3. Naam checken: er bestaat al een iPad-app "SynthScaper". "SynthScope" lijkt daar sterk op.
 4. Kleur: gekozen is grafiet + amber, donker/licht volgt de iPhone met een schakelaar. Zit al in de testversie.
 5. Testen op iPhone met de S-1 en T-8 via USB-C.
