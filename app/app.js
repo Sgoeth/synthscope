@@ -97,10 +97,116 @@ async function setupCtx() {
   anLfo = ctx.createAnalyser(); anLfo.fftSize = 2048; anLfo.smoothingTimeConstant = 0; lfoSpec = new Float32Array(anLfo.frequencyBinCount);
   anEnv = ctx.createAnalyser(); anEnv.fftSize = 2048; anEnv.smoothingTimeConstant = 0; envBuf = new Float32Array(anEnv.fftSize); envCT = 0;
   tdW = new Float32Array(anT.fftSize); tdLong = new Float32Array(anLong.fftSize);
+  await setupRing();
   spec = new Float32Array(anM.frequencyBinCount); specLin = new Float32Array(anM.frequencyBinCount);
   specView = new Float32Array(an.frequencyBinCount); specFine = spec;
 }
-function connectAll(node) { [anT, an, anM, anLong, hatHP, anEnv, anLfo].forEach((a) => node.connect(a)); }
+function connectAll(node) { [anT, an, anM, anLong, hatHP, anEnv, anLfo, ringNode].forEach((a) => a && node.connect(a)); }
+
+// ---------- laatste 30 sec altijd bijhouden (voor 'Bewaar wat net klonk') ----------
+let ringNode = null; const ring = []; let ringLen = 0;
+const RING_SEC = 30;
+async function setupRing() {
+  if (ringNode) return;
+  const keep = (d) => { ring.push(d); ringLen += d.length; while (ringLen - ring[0].length > RING_SEC * ctx.sampleRate) ringLen -= ring.shift().length; };
+  try {
+    const code = "class R extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(4096);this.i=0}process(inp){const c=inp[0]&&inp[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.i++]=c[k];if(this.i===4096){this.port.postMessage(this.b);this.b=new Float32Array(4096);this.i=0}}}return true}}registerProcessor('ring',R)";
+    const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+    await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+    ringNode = new AudioWorkletNode(ctx, 'ring', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' });
+    ringNode.port.onmessage = (e) => keep(e.data);
+  } catch (e) { // oudere Safari: ScriptProcessor
+    ringNode = ctx.createScriptProcessor(4096, 1, 1);
+    ringNode.onaudioprocess = (e) => keep(new Float32Array(e.inputBuffer.getChannelData(0)));
+  }
+  const mute = ctx.createGain(); mute.gain.value = 0; ringNode.connect(mute).connect(ctx.destination); // nodig zodat hij blijft draaien
+}
+function wavBlob(chunks, sr) {
+  const n = chunks.reduce((a, c) => a + c.length, 0), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const str = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+  let o = 44; for (const c of chunks) for (let i = 0; i < c.length; i++, o += 2) v.setInt16(o, Math.max(-1, Math.min(1, c[i])) * 0x7fff, true);
+  return new Blob([buf], { type: 'audio/wav' });
+}
+function saveLast() {
+  if (!ringLen) return;
+  const secs = Math.round(ringLen / ctx.sampleRate);
+  recs.unshift({ blob: wavBlob(ring.slice(), ctx.sampleRate), name: 'timbrescope-laatste-' + secs + 's-' + new Date().toISOString().slice(11, 19).replace(/:/g, '-') + '.wav', secs });
+  renderRecs(); $('recs').hidden = false;
+}
+
+// ---------- video voor social media (9:16) ----------
+// De opname wordt opnieuw afgespeeld (stil) en tegelijk getekend en opgenomen. Duurt even lang als de opname.
+const VID_ACC = { amber: '#FFB547', mint: '#5EE0C8', violet: '#B79CFF' };
+let vidBusy = null;
+function openVideo(r) {
+  vidBusy = { r }; $('vidTitle').value = S.vtitle || ''; $('vidProg').style.width = '0%';
+  $('vidMsg').textContent = r.secs + ' sec · staand 9:16 · duurt ' + r.secs + ' sec om te maken'; $('vidGo').hidden = false; $('vidShare').hidden = true; $('vidGo').disabled = false;
+  drawVidFrame($('cVid').getContext('2d'), 720, 1280, { title: $('vidTitle').value || 'Timbrescope', hist: [], note: '', prog: 0 });
+  $('vidDlg').showModal();
+}
+async function makeVideo() {
+  const r = vidBusy.r, title = $('vidTitle').value.trim(); S.vtitle = title; save();
+  $('vidGo').disabled = true; $('vidMsg').textContent = 'Video maken… laat de app open.';
+  let buf; try { buf = await ctx.decodeAudioData(await r.blob.arrayBuffer()); } catch (e) { $('vidMsg').textContent = 'Deze opname kan ik niet openen als video.'; return; }
+  const cv = $('cVid'), g = cv.getContext('2d');
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const anV = ctx.createAnalyser(); anV.fftSize = 4096; const td = new Float32Array(anV.fftSize);
+  const dest = ctx.createMediaStreamDestination(); src.connect(anV); src.connect(dest);
+  const vs = cv.captureStream(30); vs.addTrack(dest.stream.getAudioTracks()[0]);
+  const mime = ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
+  let mr; try { mr = new MediaRecorder(vs, mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : undefined); } catch (e) { $('vidMsg').textContent = 'Video opnemen werkt niet in deze browser.'; return; }
+  const parts = []; mr.ondataavailable = (e) => e.data.size && parts.push(e.data);
+  const st = { title: title || 'Timbrescope', hist: [], note: '', prog: 0, lastSnap: 0, lastPitch: 0, f0: 0 };
+  let raf = 0; const t0 = ctx.currentTime + 0.1;
+  const frame = () => {
+    raf = requestAnimationFrame(frame);
+    const el = ctx.currentTime - t0; st.prog = Math.max(0, Math.min(1, el / buf.duration));
+    anV.getFloatTimeDomainData(td); const now = performance.now();
+    if (now - st.lastPitch > 100) { st.lastPitch = now; st.f0 = pitch(td, ctx.sampleRate); if (st.f0) { const n = noteOf(st.f0); st.note = n.name + ' · ' + fmtHz(st.f0); } }
+    let pk = 0; for (let i = td.length - 1024; i < td.length; i++) pk = Math.max(pk, Math.abs(td[i]));
+    if (pk > 0.003 && now - st.lastSnap > 110) { st.lastSnap = now; st.hist.unshift(vidSnap(td, st.f0)); if (st.hist.length > 9) st.hist.pop(); } // bij stilte: laatste golf laten staan
+    drawVidFrame(g, cv.width, cv.height, st); $('vidProg').style.width = st.prog * 100 + '%';
+  };
+  mr.onstop = () => {
+    cancelAnimationFrame(raf);
+    const ext = (mr.mimeType || mime).includes('mp4') ? 'mp4' : 'webm';
+    vidBusy.video = new File([new Blob(parts, { type: mr.mimeType || mime })], r.name.replace(/\.[a-z0-9]+$/, '') + '-video.' + ext, { type: mr.mimeType || mime });
+    $('vidMsg').textContent = 'Klaar: ' + Math.round(vidBusy.video.size / 1e5) / 10 + ' MB. Deel naar Instagram, TikTok of Foto\'s.';
+    $('vidGo').hidden = true; $('vidShare').hidden = false; $('vidProg').style.width = '100%';
+  };
+  src.onended = () => setTimeout(() => mr.state !== 'inactive' && mr.stop(), 250);
+  mr.start(1000); src.start(t0); frame();
+}
+async function shareVideo() {
+  const f = vidBusy && vidBusy.video; if (!f) return;
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: f.name }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+function vidSnap(td, f0) { // 2 perioden vanaf een stijgende nuldoorgang, 240 punten
+  const sr = ctx.sampleRate, per = f0 ? sr / f0 : 400, len = Math.min(td.length / 2, Math.round(per * 2));
+  let st = td.length - len - 1; for (let i = td.length - len - 2; i > td.length - len - 2 - per && i > 1; i--) if (td[i - 1] < 0 && td[i] >= 0) { st = i; break; }
+  let mx = 1e-4; for (let i = st; i < st + len; i++) mx = Math.max(mx, Math.abs(td[i]));
+  const out = new Float32Array(240); for (let i = 0; i < 240; i++) out[i] = td[st + Math.floor((i / 239) * (len - 1))] / mx;
+  return out;
+}
+function drawVidFrame(g, w, h, st) {
+  const acc = VID_ACC[S.accent] || VID_ACC.amber, gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, '#1F232A'); gr.addColorStop(1, '#0B0D10'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#F2F4F7'; g.font = "700 56px 'Bricolage Grotesque', sans-serif"; g.textBaseline = 'top'; g.fillText(st.title, 56, 110, w - 112);
+  g.fillStyle = '#A3ABB5'; g.font = '600 32px Figtree, sans-serif'; g.fillText(st.note || ' ', 56, 186);
+  const x0 = 56, x1 = w - 56, mid = h * 0.56, amp = h * 0.13;
+  for (let k = st.hist.length - 1; k >= 0; k--) {
+    const p = st.hist[k], y0 = mid - k * 34; g.beginPath();
+    for (let i = 0; i < p.length; i++) { const x = x0 + (i / (p.length - 1)) * (x1 - x0), y = y0 - p[i] * amp; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    if (k === 0) { g.strokeStyle = acc; g.lineWidth = 9; g.shadowColor = acc; g.shadowBlur = 28; } else { g.strokeStyle = 'rgba(163,171,181,' + (0.55 - k * 0.055) + ')'; g.lineWidth = 3; g.shadowBlur = 0; }
+    g.stroke(); g.shadowBlur = 0;
+  }
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(56, h - 150, w - 112, 8); g.fillStyle = acc; g.fillRect(56, h - 150, (w - 112) * st.prog, 8);
+  g.fillStyle = '#A3ABB5'; g.font = '600 28px Figtree, sans-serif'; g.textAlign = 'right'; g.fillText('Timbrescope', w - 56, h - 120); g.textAlign = 'left';
+}
 
 async function openInput(deviceId) {
   stopAll();
@@ -1291,7 +1397,9 @@ function renderRecs() {
     const a = document.createElement('audio'); a.controls = true; a.src = URL.createObjectURL(r.blob); recUrls.push(a.src);
     const t = document.createElement('div'); t.textContent = r.name + ' · ' + r.secs + ' sec' + (r.saved ? ' · bewaard' : '');
     const b = document.createElement('button'); b.textContent = r.saved ? 'Nog een keer delen' : 'Bewaar of deel'; b.onclick = () => share(r);
-    li.append(t, a, b); ul.appendChild(li);
+    const vb = document.createElement('button'); vb.textContent = 'Video 9:16'; vb.onclick = () => openVideo(r);
+    const row = document.createElement('div'); row.className = 'row'; row.append(b, vb);
+    li.append(t, a, row); ul.appendChild(li);
   });
 }
 async function share(r) {
@@ -1499,6 +1607,9 @@ document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => show
 $('freeze').onclick = () => { frozen = !frozen; $('freeze').setAttribute('aria-pressed', frozen); $('freeze').textContent = frozen ? 'Verder' : 'Stilzetten'; };
 $('rec').onclick = toggleRec;
 $('showRecs').onclick = () => { $('recs').hidden = !$('recs').hidden; renderRecs(); };
+$('saveLast').onclick = saveLast;
+$('vidGo').onclick = makeVideo; $('vidShare').onclick = shareVideo;
+$('vidClose').onclick = () => { $('vidDlg').close(); };
 $('abSave').onclick = abSave;
 addEventListener('beforeunload', (e) => { if (recs.some((r) => !r.saved)) { e.preventDefault(); e.returnValue = ''; } }); // opnames staan alleen in het geheugen
 initPanels();
