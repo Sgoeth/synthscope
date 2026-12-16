@@ -233,3 +233,15 @@ button.link{background:none;border:0;color:var(--acc);font-weight:600;font-size:
 #tourBub button.link{color:var(--accink);margin:0;font-weight:600;opacity:.8}
 #tourBub button.main{background:var(--accink);color:var(--acc);border:0;min-height:38px;font-size:14px;padding:0 14px}
 @media (max-height:700px){#cIntro{height:104px}.introhr{margin:8px 0 6px}}
+
+/* knop-coach */
+.coachsay{flex:none}
+.coachlog{list-style:none;margin:6px 0 0;padding:0;font-size:13px;line-height:1.55;flex:none}
+.coachlog span{color:var(--mute);display:inline-block;min-width:52px}
+.coachg{flex:1 1 0;min-height:60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;margin-top:8px}
+.coachg canvas{width:100%;height:100%;min-height:0}
+body.listmode .coachg{height:130px;flex:none}
+.panel.small .coachlog,.panel.small #cEnv,.panel.small #coachNums{display:none}
+.panel.small .coachg{grid-template-columns:1fr;margin-top:4px}
+.panel.small .coachsay{display:block!important;font-size:12.5px;margin:0;line-height:1.3;max-height:3.9em;overflow:hidden}
+#coachNums{font-size:12px}

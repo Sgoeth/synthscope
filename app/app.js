@@ -25,7 +25,7 @@ const SPEEDS = {
 const RANGES = { vol: [30, 16000], bas: [30, 2000] };
 let S = load('ss-settings', DEF);
 S = Object.assign({}, DEF, S, { show: Object.assign({}, DEF.show, S.show || {}), slots: JSON.parse(JSON.stringify(Object.assign({}, DEF.slots, S.slots || {}))) });
-const PANELS = { wave: 'Golf', shape: 'Vorm', ptrack: 'Toonhoogte over tijd', sgram: 'Spectrogram', spec: 'Spectrum', change: 'Wat veranderde', lanes: 'Wie speelt wanneer', kick: 'Kicks', bands: 'Laag / midden / hoog', groove: 'Swing + kick-stemming' };
+const PANELS = { wave: 'Golf', shape: 'Vorm', ptrack: 'Toonhoogte over tijd', sgram: 'Spectrogram', spec: 'Spectrum', change: 'Knop-coach', lanes: 'Wie speelt wanneer', kick: 'Kicks', bands: 'Laag / midden / hoog', groove: 'Swing + kick-stemming' };
 const SYNTH_P = ['wave', 'shape', 'ptrack', 'sgram', 'spec', 'change'];
 const VIEW_PANELS = { synth: SYNTH_P, ab: SYNTH_P, beat: ['kick', 'groove', 'lanes', 'bands'] };
 if (S.slots.beat.join() === 'kick,lanes,bands') S.slots.beat = DEF.slots.beat.slice(); // oude standaard: nieuwe meter tonen
@@ -75,7 +75,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener('change', readColor
 // ---------- audio ----------
 let ctx, stream, src, anT, an, anM, anFine, anLong, demoNodes = null, raf = 0;
 let view = 'synth', frozen = false;
-let hatHP, anHat, hatBuf, tdW, tdLong, spec, specView, specLin, specFine, specOld = null, specOldAt = 0, lastChangeAt = 0;
+let anLfo, lfoSpec, anEnv, envBuf, envCT = 0, hatHP, anHat, hatBuf, tdW, tdLong, spec, specView, specLin, specFine, specOld = null, specOldAt = 0, lastChangeAt = 0;
 const recs = [];
 
 async function setupCtx() {
@@ -93,11 +93,14 @@ async function setupCtx() {
   hatHP = ctx.createBiquadFilter(); hatHP.type = 'highpass'; hatHP.frequency.value = 6000; hatHP.Q.value = 0.7;
   anHat = ctx.createAnalyser(); anHat.fftSize = 32768; anHat.smoothingTimeConstant = 0; hatHP.connect(anHat);
   hatBuf = new Float32Array(anHat.fftSize);
+  // ENVELOPE: korte meter, elke 128 samples een punt (±2,7 ms)
+  anLfo = ctx.createAnalyser(); anLfo.fftSize = 2048; anLfo.smoothingTimeConstant = 0; lfoSpec = new Float32Array(anLfo.frequencyBinCount);
+  anEnv = ctx.createAnalyser(); anEnv.fftSize = 2048; anEnv.smoothingTimeConstant = 0; envBuf = new Float32Array(anEnv.fftSize); envCT = 0;
   tdW = new Float32Array(anT.fftSize); tdLong = new Float32Array(anLong.fftSize);
   spec = new Float32Array(anM.frequencyBinCount); specLin = new Float32Array(anM.frequencyBinCount);
   specView = new Float32Array(an.frequencyBinCount); specFine = spec;
 }
-function connectAll(node) { [anT, an, anM, anLong, hatHP].forEach((a) => node.connect(a)); }
+function connectAll(node) { [anT, an, anM, anLong, hatHP, anEnv, anLfo].forEach((a) => node.connect(a)); }
 
 async function openInput(deviceId) {
   stopAll();
@@ -185,7 +188,7 @@ async function openDemo() {
       if (s % (beat ? 2 : 4) === 0) { // bas-synth, filter gaat langzaam open en dicht
         const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
         const DEMO = ['sawtooth', 'square', 'triangle', 'sine', 'pulse', 'p33', 'p16', 'p12', 's12', 's135', 'noise'];
-        const shp = beat ? 'sawtooth' : DEMO[Math.floor(s / 32) % DEMO.length];
+        const shp = window.DEMO_TEST && window.DEMO_TEST.shape ? window.DEMO_TEST.shape : beat ? 'sawtooth' : DEMO[Math.floor(s / 32) % DEMO.length];
         if (shp === 'pulse') o.setPeriodicWave(pulseWave());
         else if (shp[0] === 'p') o.setPeriodicWave(pulseWave(+shp.slice(1) / 100));
         else if (shp === 's12') o.setPeriodicWave(partialWave('s12', [1, 0.5]));
@@ -196,10 +199,15 @@ async function openDemo() {
         const sweep = 0.5 + 0.5 * Math.sin((t - demoNodes.start) * 0.35);
         f.type = 'lowpass';
         if (beat) { f.Q.value = 9; f.frequency.value = 200 + sweep * 2600; } else { f.Q.value = 1; f.frequency.value = 2500 + sweep * 6000; }
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.005);
-        const len = beat ? spb * 1.8 : spb * 3.6;
-        g.gain.exponentialRampToValueAtTime(0.001, t + len);
-        o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + len + 0.02);
+        const T = window.DEMO_TEST; // alleen voor tests: vaste cutoff, LFO of ADSR
+        if (T && T.fc) { f.frequency.value = T.fc; f.Q.value = T.q || 0.707; }
+        let f2 = null; if (T && T.p24) { f2 = ctx.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = T.fc; f2.Q.value = 0.54; f.Q.value = 1.31; }
+        if (T && T.lfo) { if (!demoNodes.lfo) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = T.lfo; lg.gain.value = (T.fc || 2000) * 0.6; l.connect(lg); l.start(); demoNodes.lfo = lg; } demoNodes.lfo.connect(f.frequency); }
+        let len = beat ? spb * 1.8 : spb * 3.6;
+        if (T && T.adsr) { const [A, D, Sl, R, G] = T.adsr; len = G + R + 0.05; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.35, t + A); g.gain.setTargetAtTime(0.35 * Sl, t + A, D / 4); g.gain.setValueAtTime(0.35 * Sl, t + G); g.gain.setTargetAtTime(0, t + G, R / 4); }
+        else { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.005); g.gain.exponentialRampToValueAtTime(0.001, t + len); }
+        if (f2) o.connect(f).connect(f2).connect(g).connect(out); else o.connect(f).connect(g).connect(out);
+        o.start(t); o.stop(t + len + 0.02);
       }
       next += spb;
     }
@@ -238,6 +246,7 @@ function go() {
   document.body.classList.add('live'); keepAwake();
   showView(view);
   shapeSmooth = null; waveHist.length = 0; kickHist.length = 0; specOld = null; hits.length = 0; kickOnsets.length = 0;
+  envPts.length = 0; notes.length = 0; curNote = null; envCT = 0; centHist.length = 0; filt.hist.length = 0; coachLog.length = 0;
   sgramReset = true; specPeak = null;
   cancelAnimationFrame(raf); loop();
 }
@@ -508,6 +517,13 @@ function drawDiff(old) {
   const path = (arr) => { g.beginPath(); g.moveTo(0, h); for (let i = 0; i <= cols; i++) { const f = fAt(i / cols); g.lineTo((i / cols) * w, h - norm01(binsMax(arr, bw, f * 0.95, f * 1.05)) * h); } g.lineTo(w, h); };
   path(old); g.fillStyle = 'rgba(' + C.linergb + ',.12)'; g.fill(); g.strokeStyle = 'rgba(' + C.linergb + ',.45)'; g.lineWidth = 1.5 * dpr; g.stroke();
   path(spec); g.fillStyle = 'rgba(' + C.accrgb + ',.28)'; g.fill(); g.strokeStyle = C.acc; g.lineWidth = 2.5 * dpr; g.stroke();
+  const [a, b] = RANGES[S.range], xOf = (f) => (Math.log(f / a) / Math.log(b / a)) * w;
+  if (filt.fc && filt.fc > a && filt.fc < b) {
+    const x = xOf(filt.fc); g.setLineDash([4 * dpr, 3 * dpr]); g.strokeStyle = C.acc2; g.lineWidth = 1.5 * dpr;
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); g.setLineDash([]);
+    g.fillStyle = C.acc2; g.font = '600 ' + 11 * TS() * dpr + 'px Figtree, sans-serif'; g.textBaseline = 'top';
+    const t = 'cutoff ≈ ' + fmtHz(filt.fc), tw = g.measureText(t).width; g.fillText(t, Math.min(x + 4 * dpr, w - tw - 2 * dpr), 2 * dpr);
+  }
 }
 function explainChange(before, after, now) {
   if (!before || !after || env.level < -70) return;
@@ -516,6 +532,222 @@ function explainChange(before, after, now) {
   else if (r < 0.74) t = 'Er gaat hoog af: het klinkt <b>doffer en ronder</b>. Typisch voor de cutoff dichtdraaien.';
   if (t) { $('diffText').innerHTML = t; lastChangeAt = now; }
   else if (now - lastChangeAt > 6000) $('diffText').textContent = 'Stabiel. Draai aan een knop en kijk hier.';
+}
+
+// ---------- knop-coach: envelope, filter, LFO ----------
+// Losse metingen naast de geteste meters. Getallen zijn wat je hoort, geen knopstanden.
+const envPts = []; // {t (sec, audiotijd), db}: piek over de laatste periode, zodat de golfvorm zelf niet als 'envelope' telt
+const envRaw = [];
+const envW = () => Math.max(6, Math.min(20, Math.ceil((lastF0 > 30 ? 1 / lastF0 : 0.02) * ctx.sampleRate / 128)));
+const notes = []; let curNote = null;
+function envRead() {
+  if (!anEnv) return;
+  const ct = ctx.currentTime, sr = ctx.sampleRate;
+  let n = envCT ? Math.round((ct - envCT) * sr) : 0; envCT = ct;
+  if (n <= 0) return; n = Math.min(n, envBuf.length);
+  anEnv.getFloatTimeDomainData(envBuf);
+  const L = envBuf.length, Q = 128;
+  for (let s0 = L - n; s0 + Q <= L; s0 += Q) {
+    let pk = 0; for (let i = s0; i < s0 + Q; i++) { const v = Math.abs(envBuf[i]); if (v > pk) pk = v; }
+    const t = ct - (L - s0 - Q) / sr, db = pk > 1e-6 ? 20 * Math.log10(pk) : -120;
+    envRaw.push(db); if (envRaw.length > envW()) envRaw.shift();
+    envPts.push({ t, db: Math.max(...envRaw) }); envStep(t, envPts[envPts.length - 1].db);
+  }
+  while (envPts.length && ct - envPts[0].t > 4) envPts.shift();
+}
+function envStep(t, db) {
+  const k = envPts.length - 1; let mn = db, mnT = t;
+  for (let i = Math.max(0, k - 12); i < k; i++) if (envPts[i].db < mn) { mn = envPts[i].db; mnT = envPts[i].t; }
+  if (curNote && db > (curNote.pk ?? -200)) { curNote.pk = db; curNote.pkT = t; }
+  if (db > -50 && db > mn + 12 && (!curNote || (t - curNote.t0 > 0.04 && mnT > curNote.pkT))) { // nieuwe noot (na een dip)
+    if (curNote) finishNote(curNote, false);
+    curNote = { t0: t, pts: [], pk: db, pkT: t };
+  }
+  if (!curNote) return;
+  curNote.pts.push({ t, db });
+  const pk = Math.max(...curNote.pts.slice(0, 400).map((p) => p.db));
+  if (db < Math.max(-75, pk - 50) && t - curNote.t0 > 0.03) { finishNote(curNote, true); curNote = null; }
+  else if (t - curNote.t0 > 3) { finishNote(curNote, false); curNote = null; }
+}
+function finishNote(nt, ended) {
+  const p = nt.pts; if (p.length < 8) return;
+  let ip = 0; for (let i = 0; i < Math.min(p.length, 400); i++) if (p[i].db > p[ip].db) ip = i;
+  const pk = p[ip].db;
+  let i10 = 0; while (i10 < ip && p[i10].db < pk - 20) i10++;
+  let i90 = i10; while (i90 < ip && p[i90].db < pk - 1) i90++;
+  const attack = Math.max(0, (p[i90].t - p[i10].t) * 1000);
+  // sustain: eerste stuk van 60 ms na de piek dat binnen 1,5 dB blijft
+  let sus = null, iS = -1;
+  for (let i = ip + 2; i < p.length; i++) {
+    let j = i; while (j < p.length && p[j].t - p[i].t < 0.06) j++;
+    if (j >= p.length) break;
+    let lo = 1e9, hi = -1e9; for (let q = i; q <= j; q++) { lo = Math.min(lo, p[q].db); hi = Math.max(hi, p[q].db); }
+    if (hi - lo < 1.5 && lo > pk - 40) { sus = (lo + hi) / 2; iS = i; break; }
+    if (p[i].db < pk - 40) break;
+  }
+  let decay = null;
+  if (sus != null && sus > pk - 1.5) { sus = pk; decay = 0; } // orgel: geen decay
+  else if (sus != null) { let i = ip; while (i < iS && p[i].db > sus + 1) i++; decay = (p[i].t - p[ip].t) * 1000; }
+  else { let i = ip; while (i < p.length && p[i].db > pk - 20) i++; if (i < p.length) decay = (p[i].t - p[ip].t) * 1000; }
+  let release = null;
+  if (sus != null) {
+    let iE = p.length - 1; while (iE > iS && p[iE].db < sus - 3) iE--;
+    let iR = iE; while (iR < p.length && p[iR].db > sus - 20) iR++;
+    if (iR < p.length) release = (p[iR].t - p[iE].t) * 1000;
+  }
+  const susPct = sus == null ? 0 : Math.round(100 * Math.pow(10, (sus - pk) / 20));
+  notes.push({ t: nt.t0, attack, decay, susPct, release, pts: p, ip, iS, ended });
+  while (notes.length > 24) notes.shift();
+}
+const med = (a) => { const v = a.filter((x) => x != null).sort((x, y) => x - y); return v.length ? v[v.length >> 1] : null; };
+function envNow() {
+  const r = notes.slice(-3); if (!r.length) return null;
+  return { attack: med(r.map((n) => n.attack)), decay: med(r.map((n) => n.decay)), sus: med(r.map((n) => n.susPct)), release: med(r.map((n) => n.release)) };
+}
+// filter: harmonischen vergelijken met de herkende vorm. Waar ze 6 dB onder het patroon zakken = cutoff.
+const filt = { fc: 0, reso: 0, open: false, hist: [] };
+const centHist = [];
+function filterRead(now, f0, cent) {
+  if (env.level > -50 && anLfo) { // snelle helderheid (21 ms), alleen voor LFO
+    anLfo.getFloatFrequencyData(lfoSpec); const bw = ctx.sampleRate / anLfo.fftSize; let sP = 0, sF = 0;
+    const bands = [0, 0, 0, 0, 0, 0]; // octaafbanden 250 Hz – 16 kHz
+    for (let i = 2; i < lfoSpec.length; i++) { const p = Math.pow(10, lfoSpec[i] / 10), f = i * bw; sP += p; const o = Math.floor(Math.log2(f / 250)); if (o >= 0 && o < 6) bands[o] += p; }
+    if (sP > 0) centHist.push({ t: now, v: bands.map((b) => 10 * Math.log10((b + sP * 1e-6) / sP)) }); // aandeel per band in dB: volgt het filter, niet het volume
+  }
+  while (centHist.length && now - centHist[0].t > 4000) centHist.shift();
+  if (!f0 || env.level < -55 || now - (filt.at || 0) < 150) return;
+  filt.at = now;
+  const bw = ctx.sampleRate / anM.fftSize, N = Math.min(150, Math.floor(15000 / f0));
+  const k = shapeBest && SHAPES[shapeBest] ? shapeBest : 'saw', h = SHAPES[k].h;
+  const amp = (n) => { const c = Math.round((n * f0) / bw); let m = -160; for (let i = c - 2; i <= c + 2; i++) if (spec[i] > m) m = spec[i]; return m; };
+  const a1 = amp(1), dev = [];
+  for (let n = 1; n <= N; n++) {
+    const tv = h(n) / h(1); if (!(tv > 0.01)) continue; // ontbrekende boventonen (bijv. even bij blok) overslaan
+    const m = amp(n); if (m < -95) { dev.push({ n, d: -60 }); continue; }
+    dev.push({ n, d: m - a1 - 20 * Math.log10(tv) });
+  }
+  if (dev.length < 4) return;
+  const sm = dev.map((x, i) => ({ n: x.n, d: med(dev.slice(Math.max(0, i - 2), i + 3).map((y) => y.d)) }));
+  const base = med(sm.slice(0, 3).map((x) => x.d));
+  let fc = 0, reso = 0, best = 0;
+  for (let i = 1; i < sm.length; i++) {
+    if (dev[i].d - base > best && dev[i].n * f0 > 150) { best = dev[i].d - base; reso = dev[i].n * f0; } // ruwe waarden: een smalle piek valt anders weg
+    if (!fc && sm[i].d < base - 3 && (i + 1 >= sm.length || sm[i + 1].d < base - 3)) {
+      const a = sm[i - 1], b = sm[i], fr = (base - 3 - a.d) / (b.d - a.d || 1);
+      fc = f0 * (a.n + (b.n - a.n) * Math.max(0, Math.min(1, fr)));
+    }
+  }
+  if (best > 6) fc = reso; // met resonantie ligt de cutoff bij de piek
+  filt.hist.push({ t: now, fc: fc || 0, open: !fc, reso: best > 6 ? reso : 0 });
+  while (filt.hist.length && now - filt.hist[0].t > 1200) filt.hist.shift();
+  const fcs = filt.hist.filter((x) => x.fc).map((x) => x.fc / (x.reso ? 1 : 1.2)); // 1,2: gemeten afwijking bij 12 en 24 dB/oct-filters
+  filt.open = fcs.length < filt.hist.length / 2; filt.fc = filt.open ? 0 : med(fcs);
+  const rs = filt.hist.filter((x) => x.reso).map((x) => x.reso);
+  filt.reso = rs.length > filt.hist.length / 2 ? med(rs) : 0;
+}
+// LFO: herhalende beweging in de helderheid die niet op het ritme van de noten valt (ongeveer 0,7 tot 6 Hz)
+let lastBpmVal = 0;
+function lfoNow() {
+  if (centHist.length < 90) return null;
+  const t0 = centHist[0].t, t1 = centHist[centHist.length - 1].t; if (t1 - t0 < 2500) return null;
+  const fs = 50, n = Math.floor(((t1 - t0) / 1000) * fs); let best = null;
+  for (let bnd = 0; bnd < 6; bnd++) {
+    const x = new Float64Array(n); let j = 0;
+    for (let i = 0; i < n; i++) { const t = t0 + (i * 1000) / fs; while (j < centHist.length - 2 && centHist[j + 1].t < t) j++; x[i] = centHist[j].v[bnd]; }
+    const r = lfoBand(x, n, fs); if (r && r.depth >= 3 && (!best || r.r > best.r)) best = r; // minder dan 3 dB beweging: geen duidelijke LFO
+  }
+  return best;
+}
+function lfoBand(x, n, fs) {
+  let m = 0; for (const v of x) m += v; m /= n; for (let i = 0; i < n; i++) x[i] -= m;
+  let e0 = 0; for (const v of x) e0 += v * v; if (e0 / n < 0.5) return null; // beweegt nauwelijks (minder dan ±0,7 dB)
+  const maxL = Math.floor(Math.min(n * 0.6, fs * 2)), r = new Float64Array(maxL + 1);
+  for (let L = 1; L <= maxL; L++) { let c = 0; for (let i = 0; i + L < n; i++) c += x[i] * x[i + L]; r[L] = (c / e0) * (n / (n - L)); }
+  let L0 = 1; while (L0 < maxL && r[L0] > 0) L0++; // eerst onder nul: korte ruis telt niet
+  let bestR = 0, bestL = 0; const peaks = [];
+  for (let L = L0 + 1; L < maxL; L++) if (r[L] > r[L - 1] && r[L] >= r[L + 1]) { peaks.push(L); if (r[L] > bestR) bestR = r[L]; }
+  for (const L of peaks) if (r[L] > bestR * 0.85) { bestL = L; bestR = r[L]; break; } // kortste periode, niet een veelvoud
+  if (bestR < 0.55 || !bestL || bestL < 3) return null;
+  const rate = fs / bestL, rr = bestR;
+  const ons = notes.slice(-8).map((q) => q.t); const iv = [];
+  for (let i = 1; i < ons.length; i++) iv.push(ons[i] - ons[i - 1]);
+  const ni = med(iv);
+  if (ni) { const ratio = (1 / rate) / ni; if (Math.abs(ratio - Math.round(ratio)) < 0.12 && Math.round(ratio) >= 1) return null; } // dat zijn de noten zelf
+  if (melodyPeriodic(1 / rate)) return null; // de baslijn herhaalt zich, geen LFO
+  const v = Array.from(x).sort((a, b) => a - b), depth = (v[Math.floor(n * 0.9)] - v[Math.floor(n * 0.1)]) / 2;
+  return { rate, depth, r: rr, sync: syncName(rate) };
+}
+function melodyPeriodic(per) {
+  const pts = track.slice(-40).map((p) => p.m); // 4 s, elke 100 ms
+  const v = pts.filter((m) => m != null); if (v.length < 20) return false;
+  const mean = v.reduce((a, b) => a + b, 0) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / v.length);
+  if (sd < 0.5) return false; // vaste toon
+  const L = Math.round(per * 10); if (L < 1 || L > 30) return false;
+  let c = 0, e = 0, k = 0;
+  for (let i = 0; i + L < pts.length; i++) if (pts[i] != null && pts[i + L] != null) { c += (pts[i] - mean) * (pts[i + L] - mean); k++; }
+  for (const m of v) e += (m - mean) ** 2;
+  return k > 8 && (c / k) / (e / v.length) > 0.5;
+}
+function syncName(rate) {
+  if (!lastBpmVal) return '';
+  const q = lastBpmVal / 60, r = rate / q;
+  const opts = [[0.25, '1 maat'], [0.5, '1/2'], [1, '1/4'], [1.5, '1/4 triool'], [2, '1/8'], [3, '1/8 triool'], [4, '1/16']];
+  for (const [v, nm] of opts) if (Math.abs(r / v - 1) < 0.06) return nm + ' bij ' + lastBpmVal + ' BPM';
+  return '';
+}
+function coachParams() { const e = envNow(), l = lfoNow(); return { e, fc: filt.open ? 'open' : filt.fc, reso: filt.reso, lfo: l, shape: shapeBest, cent: smooth.cent }; }
+const coachLog = [];
+const ms = (v) => (v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + ' s' : Math.round(v) + ' ms');
+function coachSay(now, head, body) {
+  $('diffText').innerHTML = '<b>' + head + '</b> ' + body; lastChangeAt = now;
+  if (!coachLog.length || coachLog[0].head !== head || now - coachLog[0].t > 4000) coachLog.unshift({ t: now, head, body });
+  else coachLog[0] = { t: now, head, body };
+  while (coachLog.length > 4) coachLog.pop();
+}
+function coach(now, old) {
+  if (env.level < -70) return;
+  const a = old.p, b = coachParams(); if (!a) return;
+  const ea = a.e, eb = b.e;
+  if (ea && eb && ea.decay != null && eb.decay != null && Math.abs(eb.decay - ea.decay) > Math.max(30, ea.decay * 0.3))
+    return coachSay(now, 'Je draaide aan Decay:', ms(ea.decay) + ' → ' + ms(eb.decay) + '. ' + (eb.decay < ea.decay ? 'De noot is korter en strakker, goed voor een plukkende bas.' : 'De noot klinkt langer door, voller en zachter.'));
+  if (ea && eb && ea.attack != null && eb.attack != null && Math.abs(eb.attack - ea.attack) > Math.max(10, ea.attack))
+    return coachSay(now, 'Attack ' + (eb.attack > ea.attack ? 'langer:' : 'korter:'), ms(ea.attack) + ' → ' + ms(eb.attack) + '. ' + (eb.attack > ea.attack ? 'Zachter begin, de noot zwelt aan.' : 'Harder begin, meer klik.'));
+  if (ea && eb && Math.abs((eb.sus || 0) - (ea.sus || 0)) > 15)
+    return coachSay(now, 'Sustain ' + (eb.sus > ea.sus ? 'omhoog:' : 'omlaag:'), (ea.sus || 0) + '% → ' + (eb.sus || 0) + '%. ' + (eb.sus > ea.sus ? 'De noot blijft langer op volume.' : 'De noot zakt na de aanslag verder weg.'));
+  const fa = a.fc === 'open' ? 16000 : a.fc, fb = b.fc === 'open' ? 16000 : b.fc;
+  if (fa && fb && Math.abs(Math.log2(fb / fa)) > 0.5)
+    return coachSay(now, 'Filter ' + (fb > fa ? 'open:' : 'dicht:'), (a.fc === 'open' ? 'open' : fmtHz(fa)) + ' → ' + (b.fc === 'open' ? 'open' : fmtHz(fb)) + '. ' + (fb > fa ? 'Er komt meer hoog bij, het klinkt helderder.' : 'Er gaat hoog af, het klinkt doffer en ronder.'));
+  if (!a.reso !== !b.reso)
+    return coachSay(now, 'Resonantie ' + (b.reso ? 'omhoog:' : 'weg:'), b.reso ? 'piek bij ' + fmtHz(b.reso) + '. Dat geeft het fluitende "acid"-randje.' : 'de piek bij het filter is weg, het klinkt gladder.');
+  if (!a.lfo && b.lfo) return coachSay(now, 'LFO op het filter:', b.lfo.rate.toFixed(1).replace('.', ',') + ' Hz' + (b.lfo.sync ? ' (≈ ' + b.lfo.sync + ')' : '') + '. De klank beweegt ritmisch van dof naar helder.');
+  if (a.lfo && !b.lfo) return coachSay(now, 'LFO uit:', 'de klank staat weer stil.');
+  if (a.shape && b.shape && a.shape !== b.shape) return coachSay(now, 'Golfvorm:', SHAPES[a.shape].name + ' → ' + SHAPES[b.shape].name + '. ' + SHAPES[b.shape].say);
+  explainChange(a.cent, b.cent, now);
+}
+function coachLogRender(now) {
+  const el = $('coachLog'); if (!el || !vis('change')) return;
+  if (now - (el.at || 0) < 500) return; el.at = now;
+  const ago = (t) => { const s = Math.round((now - t) / 1000); return s < 3 ? 'zojuist' : s < 60 ? s + ' s' : Math.round(s / 60) + ' min'; };
+  el.innerHTML = coachLog.slice(1, 4).map((x) => '<li><span>' + ago(x.t) + '</span> ' + x.head + ' ' + x.body.split('. ')[0] + '</li>').join('');
+  const e = envNow(), l = lfoNow(), parts = [];
+  if (e) parts.push('A ' + ms(e.attack || 0), 'D ' + (e.decay == null ? '–' : ms(e.decay)), 'S ' + (e.sus || 0) + '%', 'R ' + (e.release == null ? '–' : ms(e.release)));
+  parts.push('filter ' + (filt.open ? 'open' : filt.fc ? '≈ ' + fmtHz(filt.fc) : '–') + (filt.reso ? ' · reso' : ''));
+  if (l) parts.push('LFO ' + l.rate.toFixed(1).replace('.', ',') + ' Hz');
+  $('coachNums').textContent = parts.join(' · ');
+}
+function drawEnv() {
+  const c = $('cEnv'); if (!c || !c.offsetParent) return;
+  const { g, w, h, dpr } = prep(c); const nt = notes[notes.length - 1];
+  g.font = '600 ' + 11 * TS() * dpr + 'px Figtree, sans-serif'; g.textBaseline = 'top';
+  if (!nt) { g.fillStyle = C.mute; g.fillText('Speel een noot…', 4 * dpr, 4 * dpr); return; }
+  const p = nt.pts, pk = p[nt.ip].db, T = Math.min(1.5, p[p.length - 1].t - p[0].t) || 0.1;
+  const X = (t) => ((t - p[0].t) / T) * w, Y = (db) => h - Math.max(0, Math.min(1, (db - (pk - 45)) / 45)) * (h - 16 * dpr);
+  g.beginPath(); g.moveTo(0, h); p.forEach((q) => { if (q.t - p[0].t <= T) g.lineTo(X(q.t), Y(q.db)); }); g.lineTo(X(Math.min(p[p.length - 1].t, p[0].t + T)), h);
+  g.fillStyle = 'rgba(' + C.accrgb + ',.18)'; g.fill();
+  g.beginPath(); p.forEach((q, i) => { if (q.t - p[0].t <= T) (i ? g.lineTo(X(q.t), Y(q.db)) : g.moveTo(X(q.t), Y(q.db))); });
+  g.strokeStyle = C.acc; g.lineWidth = 2 * dpr * LW(); g.stroke();
+  g.fillStyle = C.acc2; let lastX = -1e9; const mk = (t, l) => { const x = X(t); if (x >= 0 && x < w - 8 * dpr && x - lastX > 12 * dpr) { g.fillText(l, x + 2 * dpr, 2 * dpr); lastX = x; } };
+  mk(p[0].t, 'A'); mk(p[nt.ip].t, 'D'); if (nt.iS > 0) mk(p[nt.iS].t, 'S');
 }
 
 // ---------- beat ----------
@@ -592,11 +824,13 @@ function updateSynth(now) {
   if (env.decayMs) $('tDecay').textContent = env.decayMs >= 3000 ? 'lang' : Math.round(env.decayMs) + ' ms';
   setPeak($('tPeak'), $('tPeakSub'));
 
+  envRead(); filterRead(now, f0 ? smooth.f0 : 0, c);
   if (!specOld || now - specOldAt > 2000) {
-    if (specOld) explainChange(specOld.cent, smooth.cent, now);
-    specOld = { s: spec.slice(), cent: smooth.cent }; specOldAt = now;
+    if (specOld) coach(now, specOld);
+    specOld = { s: spec.slice(), cent: smooth.cent, p: coachParams() }; specOldAt = now;
   }
-  if (vis('change')) drawDiff(specOld.s);
+  if (vis('change')) { drawDiff(specOld.s); drawEnv(); }
+  coachLogRender(now);
   if (view === 'ab') updateAB(now);
 }
 const brightWord = (c) => (c < 400 ? 'dof en rond' : c < 1500 ? 'warm' : c < 4000 ? 'helder' : 'scherp');
@@ -701,7 +935,7 @@ function updateBeat(now) {
   $('bNote').textContent = k ? k.name : '–';
   if (vis('lanes')) drawLanes(now);
   if (vis('kick')) drawKick();
-  const b = bpm(); $('bBpm').textContent = b || '–';
+  const b = bpm(); $('bBpm').textContent = b || '–'; if (b) lastBpmVal = b;
   $('bDecay').textContent = kickShot ? 'decay ' + kickDecay + ' ms' : '–';
   setPeak($('bPeak'));
   const m = (v) => Math.max(0, Math.min(100, ((20 * Math.log10(v || 1e-9) + 90) / 70) * 100)) + '%';

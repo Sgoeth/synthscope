@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="app.css?v=16">
 </head>
 <body>
 <main>
@@ -103,9 +103,11 @@
   </section>
 
   <section class="g card panel" data-p="change" id="change">
-    <div class="lab"><b style="color:var(--ink)">Wat er net veranderde</b><span>2 sec</span></div>
-    <canvas id="cDiff" style="height:70px" aria-label="Spectrum nu en 2 seconden geleden"></canvas>
-    <p id="diffText" class="say">Draai aan een knop en kijk hier.</p>
+    <div class="lab"><b style="color:var(--ink)">Knop-coach</b><span id="coachNums"></span></div>
+    <p id="diffText" class="say coachsay">Draai aan een knop en kijk hier.</p>
+    <ol id="coachLog" class="coachlog"></ol>
+    <div class="coachg"><canvas id="cEnv" aria-label="Envelope van de laatste noot"></canvas><canvas id="cDiff" aria-label="Spectrum nu en 2 seconden geleden, met cutoff"></canvas></div>
+    <p class="hint explain">Links: hoe de laatste noot aanzwelt en wegsterft (A D S R). Rechts: spectrum nu (kleur) en 2 sec geleden (grijs), met het geschatte filter.</p>
   </section>
 
   <section class="g card panel" data-p="lanes">
@@ -183,6 +185,6 @@
   <div id="setBody"></div>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
