@@ -1,17 +1,26 @@
 # SynthScope
 
-Zie wat je Roland S-1 en T-8 doen: live golfvorm, spectrum en opnemen, op je iPhone.
-Webapp zonder build-stap (HTML, CSS en JavaScript), in dezelfde stijl als de Weerapp.
+Zie wat je Roland S-1 en T-8 doen: live golfvorm, spectrum, vormherkenning, beat en opnemen, op je iPhone.
+Webapp zonder build-stap (HTML, CSS en JavaScript). Werkend prototype voor de latere iPhone-app.
 
-## Nu
+## Inhoud
 
-- `test/`: USB-test. Checkt of de iPhone het geluid van de S-1 / T-8 via USB-C binnenkrijgt, laat de golf zien en maakt een opname van 5 seconden.
+- `app/`: de app. Golf met historie, vorm herkennen (incl. pulsbreedte), toonhoogte over tijd, spectrogram, spectrum, A/B vergelijken, beat-view, opnemen, instellingen.
+- `test/`: USB-test. Checkt of de iPhone het geluid van de S-1 / T-8 via USB-C binnenkrijgt.
+- `fonts/`: Bricolage Grotesque en Figtree (gedeeld door app en test).
+- `index.html`: stuurt door naar `app/`.
 
 ## Lokaal bekijken
 
     python3 -m http.server 8000
 
-Open daarna http://localhost:8000/test/. Microfoontoegang werkt alleen via https of localhost.
+Open daarna http://localhost:8000/app/. Microfoontoegang werkt alleen via https of localhost.
+Na een wijziging in `app.css` of `app.js`: het nummer achter `?v=` in `app/index.html` ophogen, anders toont Safari de oude versie.
+
+## Meetwaarden niet verslechteren
+
+De meet-analyser (`anM`, 8192, smoothing 0,6) en het toonhoogte-venster (oudste 2048 samples) zijn getest.
+Na elke wijziging met de demo controleren: zaag 96–99%, blok 93–95%, sinus ~100%, beat 124 BPM, kick 48 Hz.
 
 ## Ontwerp
 
@@ -19,7 +28,7 @@ Varianten: A (scope), B (knop-coach) en C (T-8 beat-view). Gekozen: A als basis,
 
 ## Voor publicatie (niet vergeten)
 
-1. App verhuizen van `Weerapp/synthscope-test/` naar deze repo, en de map daarna uit de Weerapp halen.
+1. ~~App verhuizen naar deze repo.~~ Gedaan. De kopie in `Weerapp/synthscope-test/` blijft tot de hosting hier werkt, daarna weghalen.
 2. Hosting kiezen voor deze repo (GitHub Pages vraagt een openbare repo of een betaald account; alternatief Cloudflare Pages).
 3. Naam checken: er bestaat al een iPad-app "SynthScaper". "SynthScope" lijkt daar sterk op.
 4. Kleur: gekozen is grafiet + amber, donker/licht volgt de iPhone met een schakelaar. Zit al in de testversie.
