@@ -16,3 +16,12 @@ Open daarna http://localhost:8000/test/. Microfoontoegang werkt alleen via https
 ## Ontwerp
 
 Varianten: A (scope), B (knop-coach) en C (T-8 beat-view). Gekozen: A als basis, met B en C erbij.
+
+## Voor publicatie (niet vergeten)
+
+1. App verhuizen van `Weerapp/synthscope-test/` naar deze repo, en de map daarna uit de Weerapp halen.
+2. Hosting kiezen voor deze repo (GitHub Pages vraagt een openbare repo of een betaald account; alternatief Cloudflare Pages).
+3. Naam checken: er bestaat al een iPad-app "SynthScaper". "SynthScope" lijkt daar sterk op.
+4. Kleur: neutraal donker als standaard plus een lichte modus (keuze volgt).
+5. Testen op iPhone met de S-1 en T-8 via USB-C.
+6. Beslissen: webapp houden of een echte iPhone-app (App Store) maken.
