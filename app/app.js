@@ -13,8 +13,8 @@ const DEF = {
   speed: 'snel', zoom: 3, hist: 3, scale: 'auto', range: 'vol', explain: true,
   lineW: 'normaal', specStyle: 'bars', peakLine: true, trackSec: 4, a4: 440, names: 'sharp', wake: true,
   // indeling per tab: eerste = groot, dan de twee kleine
-  slots: { synth: ['wave', 'spec', 'ptrack'], beat: ['kick', 'lanes', 'bands'], ab: ['spec', 'wave', 'change'] },
-  show: { wave: true, shape: true, ptrack: true, sgram: true, spec: true, tiles: true, ab: true, change: true, btiles: true, lanes: true, kick: true, bands: true },
+  slots: { synth: ['wave', 'spec', 'ptrack'], beat: ['kick', 'groove', 'lanes'], ab: ['spec', 'wave', 'change'] },
+  show: { wave: true, shape: true, ptrack: true, sgram: true, spec: true, tiles: true, ab: true, change: true, btiles: true, lanes: true, kick: true, bands: true, groove: true },
 };
 // snel = direct reageren, rustig = makkelijker aflezen
 const SPEEDS = {
@@ -25,9 +25,10 @@ const SPEEDS = {
 const RANGES = { vol: [30, 16000], bas: [30, 2000] };
 let S = load('ss-settings', DEF);
 S = Object.assign({}, DEF, S, { show: Object.assign({}, DEF.show, S.show || {}), slots: JSON.parse(JSON.stringify(Object.assign({}, DEF.slots, S.slots || {}))) });
-const PANELS = { wave: 'Golf', shape: 'Vorm', ptrack: 'Toonhoogte over tijd', sgram: 'Spectrogram', spec: 'Spectrum', change: 'Wat veranderde', lanes: 'Wie speelt wanneer', kick: 'Kicks', bands: 'Laag / midden / hoog' };
+const PANELS = { wave: 'Golf', shape: 'Vorm', ptrack: 'Toonhoogte over tijd', sgram: 'Spectrogram', spec: 'Spectrum', change: 'Wat veranderde', lanes: 'Wie speelt wanneer', kick: 'Kicks', bands: 'Laag / midden / hoog', groove: 'Swing + kick-stemming' };
 const SYNTH_P = ['wave', 'shape', 'ptrack', 'sgram', 'spec', 'change'];
-const VIEW_PANELS = { synth: SYNTH_P, ab: SYNTH_P, beat: ['kick', 'lanes', 'bands'] };
+const VIEW_PANELS = { synth: SYNTH_P, ab: SYNTH_P, beat: ['kick', 'groove', 'lanes', 'bands'] };
+if (S.slots.beat.join() === 'kick,lanes,bands') S.slots.beat = DEF.slots.beat.slice(); // oude standaard: nieuwe meter tonen
 for (const v in DEF.slots) { // kapotte of oude indeling herstellen
   const s = S.slots[v];
   if (!Array.isArray(s) || s.length !== 3 || new Set(s).size !== 3 || !s.every((k) => VIEW_PANELS[v].includes(k))) S.slots[v] = DEF.slots[v].slice();
@@ -74,7 +75,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener('change', readColor
 // ---------- audio ----------
 let ctx, stream, src, anT, an, anM, anFine, anLong, demoNodes = null, raf = 0;
 let view = 'synth', frozen = false;
-let tdW, tdLong, spec, specView, specLin, specFine, specOld = null, specOldAt = 0, lastChangeAt = 0;
+let hatHP, anHat, hatBuf, tdW, tdLong, spec, specView, specLin, specFine, specOld = null, specOldAt = 0, lastChangeAt = 0;
 const recs = [];
 
 async function setupCtx() {
@@ -88,11 +89,15 @@ async function setupCtx() {
   // BEELD: spectrum en spectrogram mogen sneller reageren
   an = ctx.createAnalyser(); an.fftSize = 4096; an.smoothingTimeConstant = SPEEDS[S.speed].smooth;
   anLong = ctx.createAnalyser(); anLong.fftSize = 32768; anLong.smoothingTimeConstant = 0; // hele kick
+  // SWING: los pad (hoogdoorlaat + eigen meter), raakt de geteste meters niet
+  hatHP = ctx.createBiquadFilter(); hatHP.type = 'highpass'; hatHP.frequency.value = 6000; hatHP.Q.value = 0.7;
+  anHat = ctx.createAnalyser(); anHat.fftSize = 32768; anHat.smoothingTimeConstant = 0; hatHP.connect(anHat);
+  hatBuf = new Float32Array(anHat.fftSize);
   tdW = new Float32Array(anT.fftSize); tdLong = new Float32Array(anLong.fftSize);
   spec = new Float32Array(anM.frequencyBinCount); specLin = new Float32Array(anM.frequencyBinCount);
   specView = new Float32Array(an.frequencyBinCount); specFine = spec;
 }
-function connectAll(node) { [anT, an, anM, anLong].forEach((a) => node.connect(a)); }
+function connectAll(node) { [anT, an, anM, anLong, hatHP].forEach((a) => node.connect(a)); }
 
 async function openInput(deviceId) {
   stopAll();
@@ -170,11 +175,12 @@ async function openDemo() {
         g.gain.setValueAtTime(0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
         n.connect(f).connect(g).connect(out); n.start(t);
       }
-      if (beat && (s % 4 === 2 || s % 16 === 15)) { // hats
+      if (beat) { // hats op elke 16e, met 58% swing (zoals Shuffle op de T-8)
+        const ht = t + (s % 2 ? ((window.DEMO_SWING || 0.58) - 0.5) * 2 * spb : 0), acc = s % 4 === 2 ? 0.35 : 0.16;
         const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
         n.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 8000;
-        g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-        n.connect(f).connect(g).connect(out); n.start(t);
+        g.gain.setValueAtTime(acc, ht); g.gain.exponentialRampToValueAtTime(0.001, ht + 0.05);
+        n.connect(f).connect(g).connect(out); n.start(ht);
       }
       if (s % (beat ? 2 : 4) === 0) { // bas-synth, filter gaat langzaam open en dicht
         const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -274,6 +280,7 @@ function bandEnergy(lo, hi) {
 const env = { level: -120, peak: 0, peakAt: 0, decayMs: 0, armed: false };
 const hits = [], kickOnsets = [];
 const bands = { low: { avg: 0, last: 0 }, mid: { avg: 0, last: 0 }, high: { avg: 0, last: 0 } };
+const kickHzList = [];
 let peakHold = -Infinity, peakHoldAt = 0, kickShot = null, kickHz = 0, kickDecay = 0;
 const FAST = 2048; // nieuwste ±43 ms voor piek en niveau
 
@@ -320,7 +327,11 @@ function onKick(now) {
     for (let i = start; i < tdLong.length; i++) if (Math.abs(tdLong[i]) > mx * 0.3) { start = Math.max(0, i - 40); break; }
     kickShot = tdLong.slice(start, start + len);
     kickHist.unshift(snapshot(kickShot, 0, kickShot.length)); if (kickHist.length > 16) kickHist.pop();
-    kickHz = pitch(kickShot, sr, 30, 200, Math.floor(sr * 0.09), Math.floor(sr * 0.1));
+    // toon meten op een laagdoorlaat-kopie (±300 Hz), zodat hats die tegelijk vallen de meting niet storen
+    const lp = new Float32Array(kickShot.length), k1 = 1 - Math.exp(-2 * Math.PI * 300 / sr); let y = 0;
+    for (let i = 0; i < lp.length; i++) { y += k1 * (kickShot[i] - y); lp[i] = y; }
+    kickHz = pitch(lp, sr, 30, 200, Math.floor(sr * 0.09), Math.floor(sr * 0.1));
+    if (kickHz > 25 && kickHz < 200) { kickHzList.push(kickHz); if (kickHzList.length > 5) kickHzList.shift(); }
     let p = 0; for (let i = 0; i < kickShot.length; i++) p = Math.max(p, Math.abs(kickShot[i]));
     const win = Math.floor(sr * 0.01); kickDecay = 450;
     for (let i = 0; i + win < kickShot.length; i += win) {
@@ -555,7 +566,7 @@ function setPeak(el, sub) {
 
 let smooth = { f0: 0, cent: 0 }, lastF0 = 0, lastPitchAt = 0, pitchClarity = 0;
 function updateSynth(now) {
-  if (now - lastPitchAt > 100) { lastF0 = pitch(tdW, ctx.sampleRate); lastPitchAt = now; trackPush(now); } // geteste manier: zelfde tijdvenster als de boventonen-meting
+  if (now - lastPitchAt > 100) { lastF0 = pitch(tdW, ctx.sampleRate); lastPitchAt = now; trackPush(now); if (view === 'synth') rootFromTrack(now); } // geteste manier: zelfde tijdvenster als de boventonen-meting
   const f0 = lastF0;
   if (f0) smooth.f0 = smooth.f0 && Math.abs(f0 / smooth.f0 - 1) < 0.03 ? smooth.f0 * 0.7 + f0 * 0.3 : f0;
   const c = centroid(); smooth.cent = smooth.cent ? smooth.cent * 0.85 + c * 0.15 : c;
@@ -590,11 +601,107 @@ function updateSynth(now) {
 }
 const brightWord = (c) => (c < 400 ? 'dof en rond' : c < 1500 ? 'warm' : c < 4000 ? 'helder' : 'scherp');
 
+// ---------- swing ----------
+// Hats worden per sample gemeten (los hoogdoorlaat-pad). Swing = hoe lang de eerste 16e duurt t.o.v. het paar:
+// 50% = recht, 58–62% = UK garage, 67% = triool. Werkt als er hats op de 16e noten vallen.
+const swingVals = []; let lastHatScan = 0, swingInfo = '';
+function scanHats(now) {
+  anHat.getFloatTimeDomainData(hatBuf);
+  const sr = ctx.sampleRate, blk = Math.round(sr / 1000), n = hatBuf.length;
+  let mx = 0; for (let i = 0; i < n; i++) { const v = Math.abs(hatBuf[i]); if (v > mx) mx = v; }
+  if (mx < 0.01) return;
+  const thr = mx * 0.3, on = []; let lastOn = -1e9, prevPk = 0;
+  for (let b = 0; b + blk <= n; b += blk) {
+    let pk = 0, at = b; for (let i = b; i < b + blk; i++) { const v = Math.abs(hatBuf[i]); if (v > pk) pk = v; }
+    if (pk > thr && pk > prevPk * 3 + 1e-4 && b - lastOn > sr * 0.04) {
+      for (let i = b; i < b + blk; i++) if (Math.abs(hatBuf[i]) > pk * 0.3) { at = i; break; }
+      on.push(at / sr); lastOn = b;
+    }
+    prevPk = prevPk * 0.8 + pk * 0.2;
+  }
+  const bp = bpm(); if (!bp || on.length < 3) { swingInfo = bp ? '' : 'tempo'; return; }
+  const s16 = 60 / bp / 4; let used = 0;
+  for (let i = 0; i + 2 < on.length; i++) {
+    const a = on[i + 1] - on[i], b = on[i + 2] - on[i + 1], sum = a + b;
+    for (const span of [2, 4]) { // 16e-swing of 8e-swing
+      if (Math.abs(sum - span * s16) < 0.12 * span * s16) { swingVals.push({ t: now, v: Math.max(a, b) / sum }); used++; break; }
+    }
+  }
+  swingInfo = used ? '' : 'offbeat';
+}
+function swingNow(now) {
+  while (swingVals.length && now - swingVals[0].t > 4000) swingVals.shift();
+  if (swingVals.length < 4) return 0;
+  const v = swingVals.map((x) => x.v).sort((a, b) => a - b);
+  return v[v.length >> 1] * 100;
+}
+const swingWord = (p) => (p < 53 ? 'recht' : p < 57 ? 'licht swingend' : p < 64 ? 'garage-gevoel' : 'triool-gevoel');
+function kickNote() {
+  if (!kickHzList.length) return null;
+  const v = kickHzList.slice().sort((a, b) => a - b), f = v[v.length >> 1];
+  const m = 69 + 12 * Math.log2(f / S.a4), r = Math.round(m);
+  return { f, m: r, name: nn(r), cents: Math.round((m - r) * 100) };
+}
+let synthRoot = null; // grondtoon die de synth het laatst speelde (in Synth)
+function rootFromTrack(now) {
+  const runs = trackRuns(); if (runs.length < 3) return;
+  const cnt = new Array(12).fill(0); runs.forEach((m) => cnt[(m + 1200) % 12]++);
+  const pc = cnt.indexOf(Math.max(...cnt)); synthRoot = { pc, t: now };
+}
+function kickMatch(k, now) {
+  if (!synthRoot || now - synthRoot.t > 15 * 60000) return 'Speel eerst je baslijn in Synth: dan zie je of de kick erbij past.';
+  const names = S.names === 'flat' ? NOTES_F : NOTES_S, root = names[synthRoot.pc];
+  let d = ((k.m - synthRoot.pc) % 12 + 12) % 12;
+  if (d === 0) return 'Grondtoon synth ' + root + ': kick past ✓';
+  if (d === 7) return 'Grondtoon synth ' + root + ': kick op de kwint ✓';
+  if (d > 6) d -= 12;
+  return 'Grondtoon synth ' + root + ': kick ' + Math.abs(d) + ' halve to' + (Math.abs(d) === 1 ? 'on' : 'nen') + (d > 0 ? ' te hoog' : ' te laag');
+}
+function drawGroove(now, sw, k) {
+  const { g, w, h, dpr } = prep($('cGroove'));
+  const big = $('cGroove').closest('.panel').classList.contains('big') || S.layout === 'list';
+  const f = (px, wt) => (wt || 600) + ' ' + px * TS() * dpr + 'px ' + (wt === 700 ? "'Bricolage Grotesque'" : 'Figtree') + ', sans-serif';
+  const tH = (big ? 84 : 50) * dpr * TS(), gh = h - tH, cx = w / 2, r = Math.max(10, Math.min(w * 0.4, gh - (big ? 66 : 36) * dpr * TS())), cy = (big ? 22 : 8) * dpr + r;
+  const ang = (p) => Math.PI * (1 - (Math.max(50, Math.min(75, p)) - 50) / 25);
+  g.lineCap = 'round'; g.lineWidth = Math.max(6, r * 0.11);
+  [[50, 55.5, 'rgba(' + C.linergb + ',.16)'], [55.5, 64, C.acc], [64, 75, 'rgba(' + C.linergb + ',.16)']].forEach(([a, b, col]) => {
+    g.strokeStyle = col; g.beginPath(); g.arc(cx, cy, r, -ang(a) + 0.001, -ang(b), false); g.stroke();
+  });
+  g.fillStyle = C.mute; g.font = f(11); g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (big) [[50, 'recht'], [58, 'garage'], [67, 'triool']].forEach(([p, t]) => { const a = ang(p); g.fillText(t, cx + (r + 22 * dpr) * Math.cos(a), cy - (r + 16 * dpr) * Math.sin(a)); });
+  if (sw) {
+    const a = ang(sw); g.strokeStyle = C.ink; g.lineWidth = 3.5 * dpr;
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + r * 0.8 * Math.cos(a), cy - r * 0.8 * Math.sin(a)); g.stroke();
+  }
+  g.fillStyle = C.ink; g.beginPath(); g.arc(cx, cy, 5 * dpr, 0, 7); g.fill();
+  g.font = f(big ? 24 : 17, 700); g.fillText(sw ? Math.round(sw) + '%' : '–', cx, cy + (big ? 24 : 20) * dpr * TS());
+  if (big || !sw) { g.font = f(12); g.fillStyle = C.mute;
+    g.fillText(sw ? swingWord(sw) : swingInfo === 'offbeat' ? (big ? 'zet hats op de 16e om swing te zien' : 'hats op 16e nodig') : big ? 'wacht op hats…' : '', cx, cy + 46 * dpr * TS()); }
+  // kick-stemming
+  const ty = gh + 36 * dpr * TS(), x0 = 12 * dpr, x1 = w - 12 * dpr, mid = (x0 + x1) / 2;
+  g.strokeStyle = 'rgba(' + C.linergb + ',.16)'; g.lineWidth = 6 * dpr; g.beginPath(); g.moveTo(x0, ty); g.lineTo(x1, ty); g.stroke();
+  g.lineWidth = 1.5 * dpr;
+  for (let c = -50; c <= 50; c += 10) { const x = mid + (c / 50) * (x1 - mid); g.strokeStyle = c ? C.mute : C.acc2; g.beginPath(); g.moveTo(x, ty - (c ? 6 : 10) * dpr); g.lineTo(x, ty + (c ? 6 : 10) * dpr); g.stroke(); }
+  g.textAlign = 'left'; g.fillStyle = C.mute; g.font = f(12);
+  g.fillText('Kick', x0, ty - 20 * dpr);
+  if (k) {
+    const x = mid + (Math.max(-50, Math.min(50, k.cents)) / 50) * (x1 - mid);
+    g.fillStyle = Math.abs(k.cents) <= 10 ? C.acc2 : C.acc; g.beginPath(); g.arc(x, ty, 8 * dpr, 0, 7); g.fill();
+    g.textAlign = 'right'; g.fillStyle = C.ink; g.font = f(13, 700);
+    g.fillText(k.name + ' · ' + (k.cents > 0 ? '+' : k.cents < 0 ? '−' : '±') + Math.abs(k.cents) + ' cent', x1, ty - 20 * dpr);
+    if (big) { g.textAlign = 'center'; g.fillStyle = C.mute; g.font = f(12); g.fillText(kickMatch(k, now), mid, ty + 26 * dpr); }
+  } else { g.textAlign = 'right'; g.fillText('wacht op een kick…', x1, ty - 20 * dpr); }
+}
+
 function updateBeat(now) {
+  if (now - lastHatScan > 250) { lastHatScan = now; scanHats(now); }
+  const sw = swingNow(now), k = kickNote();
+  if (vis('groove')) drawGroove(now, sw, k);
+  $('bSwing').textContent = sw ? Math.round(sw) + '%' : '–';
+  $('bNote').textContent = k ? k.name : '–';
   if (vis('lanes')) drawLanes(now);
   if (vis('kick')) drawKick();
   const b = bpm(); $('bBpm').textContent = b || '–';
-  $('bKick').textContent = kickHz > 25 && kickHz < 200 ? Math.round(kickHz) + ' Hz' : '–';
   $('bDecay').textContent = kickShot ? 'decay ' + kickDecay + ' ms' : '–';
   setPeak($('bPeak'));
   const m = (v) => Math.max(0, Math.min(100, ((20 * Math.log10(v || 1e-9) + 90) / 70) * 100)) + '%';
@@ -1018,7 +1125,7 @@ function toggleFocus(card) {
 
 function vis(k) { return S.layout === 'list' ? VIEW_PANELS[view].includes(k) : S.slots[view].includes(k); }
 function showView(v) {
-  if (v === 'beat' && view !== 'beat') kickOnsets.length = 0; // tempo opnieuw meten
+  if (v === 'beat' && view !== 'beat') { kickOnsets.length = 0; swingVals.length = 0; kickHzList.length = 0; } // opnieuw meten
   view = v;
   document.querySelectorAll('.card.focus').forEach((c) => toggleFocus(c));
   document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v));

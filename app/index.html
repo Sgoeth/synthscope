@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 </head>
 <body>
 <main>
@@ -45,7 +45,7 @@
     <button aria-pressed="false" data-v="ab">A/B</button>
   </nav>
 
-  <section class="g card" id="ab">
+  <section class="g card" id="ab" hidden>
     <div class="lab"><b style="color:var(--ink)">Klank vergelijken (A/B)</b><span id="abInfo">bewaar een klank</span></div>
     <div class="abrow">
       <button class="main" id="abSave">Bewaar klank</button>
@@ -115,6 +115,12 @@
     <p class="hint explain">Onderste = laatste kick, daarboven de kicks ervoor. Draai aan Decay en zie de staart korter worden.</p>
   </section>
 
+  <section class="g card panel" data-p="groove">
+    <div class="lab"><span>Swing + kick-stemming</span></div>
+    <canvas id="cGroove" style="height:220px" aria-label="Swing-meter en stemming van de kick"></canvas>
+    <p class="hint explain">Swing: hoeveel later de even 16e noten vallen (Shuffle op de T-8). Kick: draai Tune tot de stip blauw in het midden staat.</p>
+  </section>
+
   <section class="g card panel" data-p="bands">
     <div class="lab"><span>Laag / midden / hoog</span></div>
     <div class="bands">
@@ -126,15 +132,16 @@
   </div>
   <p class="hint explain stagehint" id="stageHint" hidden>Tik een klein beeld om het groot te maken. Met het rastericoon kies je een ander beeld.</p>
 
-  <div class="tiles strip" id="sTiles">
+  <div class="tiles strip" id="sTiles" hidden>
     <div class="g tile"><small>Noot</small><b id="tNote">–</b><small id="tNoteSub">speel een noot</small></div>
     <div class="g tile"><small>Helderheid</small><b id="tBright">–</b><small id="tBrightSub">waar de klank zit</small></div>
     <div class="g tile"><small>Decay</small><b id="tDecay">–</b><small>hoe snel hij wegsterft</small></div>
     <div class="g tile"><small>Piek</small><b id="tPeak">–</b><small id="tPeakSub">onder −1 dB blijven</small></div>
   </div>
-  <div class="tiles three strip" id="bTiles">
+  <div class="tiles strip" id="bTiles" hidden>
     <div class="g tile"><small>Tempo</small><b id="bBpm">–</b></div>
-    <div class="g tile"><small>Kick-toon</small><b id="bKick">–</b></div>
+    <div class="g tile"><small>Swing</small><b id="bSwing">–</b></div>
+    <div class="g tile"><small>Kick</small><b id="bNote">–</b></div>
     <div class="g tile"><small>Piek</small><b id="bPeak">–</b></div>
   </div>
 
@@ -170,6 +177,6 @@
   <div id="setBody"></div>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
