@@ -1,8 +1,8 @@
 # Timbrescope
 
-(Werknaam was SynthScope; de repo en de link heten nog zo.)
+(Werknaam was SynthScope.)
 
-Live: https://sgoeth.github.io/synthscope/
+Live: https://sgoeth.github.io/timbrescope/
 
 Zie wat je Roland S-1 en T-8 doen: live golfvorm, spectrum, vormherkenning, beat en opnemen, op je iPhone.
 Webapp zonder build-stap (HTML, CSS en JavaScript). Werkend prototype voor de latere iPhone-app.
@@ -34,7 +34,7 @@ Varianten: A (scope), B (knop-coach) en C (T-8 beat-view). Gekozen: A als basis,
 
 1. ~~App verhuizen naar deze repo.~~ Gedaan. In `Weerapp/synthscope-test/` staan alleen nog doorverwijzingen.
 2. ~~Hosting.~~ Gedaan: repo openbaar, GitHub Pages vanaf branch `claude/magical-carson-9wbcxw`.
-3. ~~Naam checken.~~ Gekozen: Timbrescope (geen app of product met die naam gevonden in App Store en web, dec 2026). Nog zelf checken: merkregister (TMview) en domein. Repo hernoemen kan later; dan verandert de Pages-link.
+3. ~~Naam checken.~~ Gekozen: Timbrescope (geen app of product met die naam gevonden in App Store en web, dec 2026). Nog zelf checken: merkregister (TMview) en domein. Repo hernoemd naar timbrescope.
 4. Kleur: gekozen is grafiet + amber, donker/licht volgt de iPhone met een schakelaar. Zit al in de testversie.
 5. Testen op iPhone met de S-1 en T-8 via USB-C.
 6. Beslissen: webapp houden of een echte iPhone-app (App Store) maken.
