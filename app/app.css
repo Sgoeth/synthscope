@@ -214,3 +214,22 @@ body.listmode .stagehint,body.listmode [data-pick]{display:none!important}
 .notice{font-size:14px;color:var(--warn);margin:0 0 10px;line-height:1.4}
 .recnote{font-size:12.5px;color:var(--mute);margin:4px 0 0}
 #pausedNote{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:70;background:var(--dlg);border:1px solid var(--edge);border-radius:99px;padding:8px 16px;font-size:14px;box-shadow:var(--shadow)}
+
+/* intro: bewegend voorbeeld in de startkaart */
+.introv{position:relative;border-radius:18px;overflow:hidden;background:var(--bg2);margin-bottom:12px}
+#cIntro{display:block;width:100%;height:150px}
+.introchip{position:absolute;left:10px;top:8px;background:rgba(var(--accrgb),.16);color:var(--acc);border-radius:99px;padding:3px 10px;font-weight:700;font-size:13px}
+.introt{display:block;font:700 19px/1.2 'Bricolage Grotesque',sans-serif}
+.intros{margin:3px 0 0;color:var(--mute);font-size:14px;line-height:1.4}
+.introhr{border:0;border-top:1px solid var(--line);margin:12px 0 10px}
+#connect .m{color:var(--mute)}
+button.link{background:none;border:0;color:var(--acc);font-weight:600;font-size:14px;min-height:40px;padding:0 6px;display:block;margin:8px auto 0}
+/* rondleiding */
+#tour{position:fixed;inset:0;z-index:80}
+#tourHole{position:fixed;border:3px solid var(--acc);border-radius:24px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);transition:all .25s ease;pointer-events:none}
+#tourBub{position:fixed;left:16px;right:16px;max-width:340px;margin:0 auto;background:var(--acc);color:var(--accink);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);transition:top .25s ease}
+#tourBub p{margin:0 0 8px;font-weight:600;font-size:15px;line-height:1.35}
+.tourrow{display:flex;align-items:center;gap:6px}.tourrow span{flex:1;font-size:13px}
+#tourBub button.link{color:var(--accink);margin:0;font-weight:600;opacity:.8}
+#tourBub button.main{background:var(--accink);color:var(--acc);border:0;min-height:38px;font-size:14px;padding:0 14px}
+@media (max-height:700px){#cIntro{height:104px}.introhr{margin:8px 0 6px}}

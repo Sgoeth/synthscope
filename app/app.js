@@ -718,6 +718,52 @@ function loop() {
   raf = requestAnimationFrame(loop);
 }
 
+// ---------- intro: bewegend voorbeeld op het startscherm ----------
+function introAnim() {
+  const c = $('cIntro'); if (!c) return;
+  const SH = [['Zaag', (t) => 1 - 2 * (t % 1)], ['Blok', (t) => (t % 1 < 0.5 ? 0.8 : -0.8)], ['Puls 25%', (t) => (t % 1 < 0.25 ? 0.8 : -0.8)], ['Driehoek', (t) => 1 - 4 * Math.abs(((t + 0.25) % 1) - 0.5)], ['Sinus', (t) => Math.sin(2 * Math.PI * t)]];
+  const hist = []; let last = 0;
+  const frame = (now) => {
+    if ($('connect').hidden) return; // stopt vanzelf na Start
+    requestAnimationFrame(frame);
+    if (now - last < 33) return; last = now;
+    const { g, w, h, dpr } = prep(c), T = now / 1000, idx = Math.floor(T / 2.4) % SH.length, m = Math.min(1, (T % 2.4) / 0.8);
+    const a = SH[(idx + SH.length - 1) % SH.length][1], b = SH[idx][1];
+    $('introChip').textContent = SH[idx][0];
+    const pts = []; for (let i = 0; i <= 120; i++) { const t = (i / 120) * 2; pts.push((1 - m) * a(t) + m * b(t)); }
+    if (hist.length === 0 || now - (hist.lastAt || 0) > 140) { hist.unshift(pts); hist.lastAt = now; if (hist.length > 7) hist.pop(); }
+    const draw = (p, y0, alpha, lw, col) => { g.strokeStyle = col; g.globalAlpha = alpha; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath();
+      p.forEach((v, i) => { const x = 12 * dpr + (i / 120) * (w - 24 * dpr), y = y0 - v * h * 0.24; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
+    for (let k = hist.length - 1; k >= 1; k--) draw(hist[k], h * 0.56 - k * 7 * dpr, 0.1 + (hist.length - k) * 0.06, 1.2 * dpr, C.mute);
+    draw(pts, h * 0.56, 1, 3 * dpr, C.acc); g.globalAlpha = 1;
+  };
+  requestAnimationFrame(frame);
+}
+
+// ---------- rondleiding (4 stappen) ----------
+const TOUR = [
+  [() => document.querySelector('.panel.big'), 'Dit is het grote beeld: je geluid live. Draai aan een knop en kijk wat er verandert.'],
+  [() => document.querySelector('.panel.small'), 'Tik een klein beeld om het groot te maken. Met het rastericoon kies je een ander beeld.'],
+  [() => $('tabs'), 'Synth voor je klank, Beat voor je drumcomputer (tempo, swing, kick), A/B om klanken te vergelijken.'],
+  [() => $('dock'), 'Stilzetten om rustig te kijken, de rode knop om op te nemen. Je opnames vind je rechts.'],
+];
+let tourI = 0;
+function startTour() { if ($('stage').hidden) return; $('tour').hidden = false; tourGo(0); }
+function endTour() { $('tour').hidden = true; try { localStorage.setItem('ss-tour', '1'); } catch (e) {} }
+function tourGo(i) {
+  if (i >= TOUR.length) return endTour();
+  tourI = i; const el = TOUR[i][0](); if (!el) return tourGo(i + 1);
+  let r = el.getBoundingClientRect(); const pad = 6;
+  if (el.id === 'dock') { const btns = [...el.querySelectorAll('button')].map((b) => b.getBoundingClientRect()); r = { left: Math.min(...btns.map((b) => b.left)), top: Math.min(...btns.map((b) => b.top)), right: Math.max(...btns.map((b) => b.right)), bottom: Math.max(...btns.map((b) => b.bottom)) }; }
+  Object.assign($('tourHole').style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.right - r.left + pad * 2 + 'px', height: r.bottom - r.top + pad * 2 + 'px' });
+  $('tourText').textContent = TOUR[i][1];
+  $('tourStep').textContent = (i + 1) + ' van ' + TOUR.length;
+  $('tourNext').textContent = i === TOUR.length - 1 ? 'Klaar' : 'Volgende';
+  const bub = $('tourBub'), bh = bub.offsetHeight || 120, below = r.bottom + pad + 12;
+  bub.style.top = (below + bh < innerHeight - 8 ? below : Math.max(8, r.top - pad - 12 - bh)) + 'px';
+  $('tourNext').focus();
+}
+
 // ---------- golfvorm herkennen ----------
 // Elke basisvorm heeft een eigen patroon van boventonen:
 // sinus: geen · driehoek: alleen oneven, zakt snel (1/n²) · blok: alleen oneven (1/n)
@@ -1205,7 +1251,12 @@ function fail(e) {
 
 // ---------- knoppen ----------
 $('start').onclick = () => openInput().catch(fail);
-$('demo').onclick = () => openDemo();
+$('demo').onclick = async () => { await openDemo(); if (!localStorage.getItem('ss-tour')) setTimeout(startTour, 900); };
+$('howto').onclick = async () => { await openDemo(); setTimeout(startTour, 900); };
+$('tourNext').onclick = () => tourGo(tourI + 1);
+$('tourSkip').onclick = endTour;
+addEventListener('resize', () => { if (!$('tour').hidden) setTimeout(() => tourGo(tourI), 200); });
+introAnim();
 $('dev').onclick = openPicker;
 $('pickClose').onclick = () => $('pickDlg').close();
 $('settings').onclick = () => { renderSettings(); $('setDlg').showModal(); };
