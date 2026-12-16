@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=17">
+<link rel="stylesheet" href="app.css?v=18">
 </head>
 <body>
 <main>
@@ -193,8 +193,20 @@
 <dialog id="setDlg" class="g">
   <h2>Instellingen</h2>
   <div id="setBody"></div>
+  <details class="devs">
+    <summary>Met welke apparaten werkt het?</summary>
+    <p><b>Direct via USB-C</b> (kabel USB-C naar USB-C, geen hub):</p>
+    <ul>
+      <li>Roland AIRA Compact: S-1, T-8, J-6, E-4, P-6</li>
+      <li>Teenage Engineering OP-1 field; EP-133 K.O. II, EP-40, EP-1320 (nieuwste software, USB-audio aanzetten)</li>
+      <li>Elektron Digitakt en Digitone (eerste generatie)</li>
+      <li>Wisselende ervaringen: Roland TR-6S, Akai MPC One, Polyend Play+ en Tracker Mini, Elektron Digitakt II</li>
+    </ul>
+    <p><b>Via een audio-interface</b> (bijv. een kleine USB-C-interface): elk apparaat met een koptelefoon- of line-uitgang. Bijvoorbeeld Korg volca, Behringer TD-3, RD-6 en RD-9, Arturia MicroFreak en MiniFreak, Novation Circuit, modulair, keyboards en gitaar.</p>
+    <p><b>Via de microfoon</b> van je iPhone: alles, maar minder precies door de ruimte om je heen.</p>
+  </details>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

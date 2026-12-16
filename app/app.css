@@ -253,3 +253,9 @@ body.listmode .coachg{height:130px;flex:none}
 .vidlab{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .vidlab input{font:600 16px Figtree,sans-serif;color:var(--ink);background:var(--glass);border:1px solid var(--edge);border-radius:12px;padding:10px 12px}
 .vidprog{margin-top:10px}.vidprog div{width:0;height:100%;background:var(--acc);border-radius:inherit}
+
+/* apparatenlijst in instellingen */
+.devs{border-top:1px solid var(--line);margin:12px 0 10px;padding-top:10px;font-size:14px;line-height:1.45}
+.devs summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--acc)}
+.devs p{margin:8px 0 4px}.devs ul{margin:0;padding-left:20px;color:var(--mute)}.devs ul li{margin:2px 0}
+.devs p:not(:has(b)){color:var(--mute)}

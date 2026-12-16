@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id);
 const NOTES_S = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const NOTES_F = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
 const nn = (m) => (S.names === 'flat' ? NOTES_F : NOTES_S)[(m + 1200) % 12] + (Math.floor(m / 12) - 1);
-const USB_HINT = /s-?1|t-?8|roland|usb|aira/i;
+const USB_HINT = /s-?1|t-?8|j-?6|p-?6|e-?4|roland|aira|usb|op-?1|ep-?1|teenage|elektron|digitakt|digitone|syntakt|mpc|polyend|volt|motu|focusrite|scarlett|irig|audient|steinberg|interface/i; // USB-apparaten eerst kiezen
 
 // ---------- instellingen (bewaard op het toestel) ----------
 const DEF = {
