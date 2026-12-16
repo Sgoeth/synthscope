@@ -1,6 +1,6 @@
 {
-  "name": "SynthScope",
-  "short_name": "SynthScope",
+  "name": "Timbrescope",
+  "short_name": "Timbrescope",
   "description": "Zie wat je synth en drumcomputer doen: golf, spectrum, vorm en beat.",
   "lang": "nl",
   "start_url": "./",

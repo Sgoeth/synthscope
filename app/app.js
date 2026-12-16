@@ -1,4 +1,4 @@
-// SynthScope: zie wat je S-1 en T-8 doen.
+// Timbrescope: zie wat je S-1 en T-8 doen.
 // Live golf, spectrogram, spectrum, vorm herkennen, A/B vergelijken, beat-view en opnemen.
 // Deze webversie is het werkende prototype voor de latere iPhone-app.
 const $ = (id) => document.getElementById(id);
@@ -888,7 +888,7 @@ function toggleRec() {
   rec.onstop = () => {
     const blob = new Blob(recParts, { type: rec.mimeType || mime });
     const ext = blob.type.includes('webm') ? 'webm' : 'm4a';
-    recs.unshift({ blob, name: 'synthscope-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + ext, secs: Math.round((Date.now() - recStart) / 1000) });
+    recs.unshift({ blob, name: 'timbrescope-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + ext, secs: Math.round((Date.now() - recStart) / 1000) });
     if (recDest) { try { anT.disconnect(recDest); } catch (e) {} recDest = null; }
     rec = null; $('rec').classList.remove('on'); $('rec').setAttribute('aria-label', 'Opnemen');
     renderRecs(); $('recs').hidden = false;

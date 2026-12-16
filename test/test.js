@@ -141,7 +141,7 @@ async function record() {
 async function save() {
   if (!lastBlob) return;
   const ext = lastBlob.type.includes('webm') ? 'webm' : 'm4a';
-  const name = 'synthscope-test-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + ext;
+  const name = 'timbrescope-test-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + ext;
   const file = new File([lastBlob], name, { type: lastBlob.type });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }

@@ -8,17 +8,17 @@
 <script>try{var s=JSON.parse(localStorage.getItem('ss-settings')||'{}'),d=document.documentElement;if(s.theme=='dark'||s.theme=='light'||s.theme=='black')d.dataset.theme=s.theme;if(s.accent=='mint'||s.accent=='violet')d.dataset.accent=s.accent}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SynthScope">
+<meta name="apple-mobile-web-app-title" content="Timbrescope">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>SynthScope</title>
-<link rel="stylesheet" href="app.css?v=12">
+<title>Timbrescope</title>
+<link rel="stylesheet" href="app.css?v=13">
 </head>
 <body>
 <main>
   <header class="top">
-    <h1>SynthScope</h1>
+    <h1>Timbrescope</h1>
     <div class="topr">
       <button class="g icon" id="settings" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></button>
       <button class="g pill" id="dev" aria-label="Ingang kiezen"><i id="dot"></i><span id="devName">Geen ingang</span></button>
@@ -170,6 +170,6 @@
   <div id="setBody"></div>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
