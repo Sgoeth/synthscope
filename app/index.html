@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=20">
+<link rel="stylesheet" href="app.css?v=21">
 </head>
 <body>
 <main>
@@ -152,11 +152,19 @@
   </div>
 
   <section class="g card" id="recs" hidden>
-    <p class="recnote">Opnames blijven alleen staan tot je de app sluit. Tik op Bewaar/deel om ze te houden.</p>
-    <div class="lab"><b style="color:var(--ink);font-size:16px">Opnames</b><button class="mini" id="recsClose" aria-label="Opnames sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
-    <div class="row"><button class="main" id="saveLast">⟲ Bewaar 30 sec</button><button id="openFile">Open bestand</button></div>
-    <input type="file" id="fileIn" accept="audio/*,.wav,.m4a,.mp3,.aif,.aiff,.flac" hidden>
-    <ul id="recList"></ul>
+    <div class="lab sheethead"><div class="tabs sheettabs" role="group" aria-label="Bewaard"><button id="tabRecs" aria-pressed="true">Opnames</button><button id="tabSnd" aria-pressed="false">Klanken</button></div><button class="mini" id="recsClose" aria-label="Bewaard sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div id="paneRecs">
+      <div class="row"><button class="main" id="saveLast">⟲ Bewaar 30 sec</button><button id="openFile">Open bestand</button></div>
+      <input type="file" id="fileIn" accept="audio/*,.wav,.m4a,.mp3,.aif,.aiff,.flac" hidden>
+      <ul id="recList"></ul>
+      <p class="recnote" id="recNote">Opnames blijven op dit toestel staan. Bewaar/deel zet ze ook in Bestanden of stuurt ze door.</p>
+    </div>
+    <div id="paneSnd" hidden>
+      <button class="main" id="sndAdd">＋ Bewaar wat nu klinkt</button>
+      <div id="sndTags" class="chips sndtags"></div>
+      <ul id="sndList"></ul>
+      <p class="recnote">Een klank is een momentopname: golf, boventonen, noot en vorm. Voeg een foto van je knoppen toe, dan kun je hem later terugdraaien.</p>
+    </div>
   </section>
 </main>
 
@@ -167,7 +175,7 @@
 <footer class="dock" id="dock" hidden>
   <button class="g" id="freeze" aria-pressed="false">Stilzetten</button>
   <button class="rec" id="rec" aria-label="Opnemen"><span></span></button>
-  <button class="g" id="showRecs">Opnames</button>
+  <button class="g" id="showRecs">Bewaard</button>
 </footer>
 
 <dialog id="pickDlg" class="g">
@@ -183,6 +191,17 @@
   <div class="meter vidprog"><div id="vidProg"></div></div>
   <p id="vidMsg" class="recnote"></p>
   <div class="row"><button class="main" id="vidGo">Maak video</button><button class="main" id="vidShare" hidden>Deel of bewaar</button><button id="vidClose">Sluiten</button></div>
+</dialog>
+
+<dialog id="sndDlg" class="g snddlg">
+  <div class="lab anhead"><input id="sndName" class="sndname" maxlength="40" aria-label="Naam van de klank"><button class="mini" id="sndClose" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+  <p id="sndMeta" class="sndmeta"></p>
+  <canvas id="cSnd" aria-label="Golfvorm van de bewaarde klank"></canvas>
+  <div id="sndTagEdit" class="chips sndtags"></div>
+  <div class="sndphoto"><img id="sndImg" alt="Foto van je knopstanden" hidden><button id="sndPhoto">📷 Foto van je knoppen</button><input type="file" id="sndPhotoIn" accept="image/*" hidden></div>
+  <textarea id="sndNote" rows="3" placeholder="Bijv. cutoff op 10 uur, reso bijna vol, decay kort" aria-label="Notitie"></textarea>
+  <button class="main" id="sndCmp">Vergelijk met live</button>
+  <div class="row"><button id="sndShare">Deel</button><button id="sndDel">Verwijder</button></div>
 </dialog>
 
 <dialog id="anDlg" class="g andlg">
@@ -207,9 +226,10 @@
       <ul id="anIns" class="anins"></ul>
     </section>
     <section class="ancard">
-      <b>Opsplitsen</b>
-      <div class="ansplit"><button id="anSplitSec">Per stuk</button><button id="anSplitBand">Laag · midden · hoog</button><button id="anSplitDrop">Alleen de drop</button></div>
-      <p class="hint">Laag/midden/hoog splitst op toonhoogte, niet per instrument. Een kick met klik zit dus ook een beetje in hoog.</p>
+      <b>Knippen en exporteren</b>
+      <div id="anLoopRow" class="anloop"><small>Loop vanaf de streep, precies op de maat</small><div class="seg"><button data-bars="1">1 maat</button><button data-bars="2">2</button><button data-bars="4">4</button><button data-bars="8">8</button></div></div>
+      <div class="ansplit"><button id="anSplitSec">Per stuk</button><button id="anSplitBand">Laag · midden · hoog</button><button id="anSplitDrop">Alleen de drop</button><button id="anTrim">Stilte weg + fades</button></div>
+      <p class="hint">Bestanden krijgen BPM en toonsoort in de naam. Laag/midden/hoog splitst op toonhoogte, niet per instrument.</p>
     </section>
   </div>
 </dialog>
@@ -237,7 +257,8 @@
   </details>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
-<script src="app.js?v=20"></script>
-<script src="analyse.js?v=20"></script>
+<script src="app.js?v=21"></script>
+<script src="library.js?v=21"></script>
+<script src="analyse.js?v=21"></script>
 </body>
 </html>

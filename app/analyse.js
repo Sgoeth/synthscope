@@ -154,7 +154,7 @@ async function analyseRec(r, prog = () => {}) {
     let L4 = 4 * bestL; for (let L = 4 * bestL - 3; L <= 4 * bestL + 3; L++) if ((acv[L] || -1) > (acv[L4] || -1)) L4 = L; // 4 tellen: preciezer
     const z0 = acv[L4 - 1] || 0, z1 = acv[L4] || 0, z2 = acv[L4 + 1] || 0, d4 = (z0 - z2) / (2 * (z0 - 2 * z1 + z2)) || 0;
     const per = acv[L4] > 0.1 ? ((L4 + d4) * hs) / 4 : (bestL + d) * hs;
-    R.bpm = Math.round(60 / per); R.per = per; R.beatSure = acv[bestL];
+    const bp = 60 / per; R.bpm = Math.round(bp); R.per = Math.abs(bp - R.bpm) < 0.08 ? 60 / R.bpm : per; // apparaten draaien meestal op hele BPM R.beatSure = acv[bestL];
   }
   prog(0.84); await tick();
 
@@ -263,7 +263,7 @@ function sections(R) {
     const bar = 4 * R.per, inner = edges.slice(1, -1), snap = (t, z) => Math.round((t - z) / bar) * bar + z;
     let z = R.ph, bc = 1e9; // welke tel de '1' is: de keuze waarbij de wissels het best op de maat vallen
     for (let k = 0; k < 4; k++) { const zz = R.ph + k * R.per, c = inner.reduce((a, t) => a + Math.abs(t - snap(t, zz)), 0); if (c < bc) { bc = c; z = zz; } }
-    edges = edges.map((t, i) => (i === 0 || i === edges.length - 1 ? t : snap(t, z)));
+    edges = edges.map((t, i) => (i === 0 || i === edges.length - 1 ? t : snap(t, z))); R.z = z;
   }
   const sec = []; for (let i = 0; i + 1 < edges.length; i++) if (edges[i + 1] - edges[i] > 1) sec.push({ a: edges[i], b: edges[i + 1] });
   sec.forEach((s) => {
@@ -300,8 +300,8 @@ function sections(R) {
 }
 const secAt = (R, t) => R.sec.find((s) => t >= s.a && t < s.b) || R.sec[R.sec.length - 1];
 
-function sweeps(R) { // filter dat in ≥2 s minstens een octaaf opent of sluit
-  const fr = R.fr, v = fr.map((f) => (f.fc ? Math.log2(f.fc) : null)), sm = v.map((_, i) => { const w = v.slice(Math.max(0, i - 3), i + 4).filter((y) => y != null); return w.length >= 3 ? med(w) : null; });
+function sweeps(R) { // filter dat in ≥2 s minstens een octaaf opent of sluit (alleen bij een herkende synthklank)
+  const fr = R.fr, v = fr.map((f) => (f.fc && f.k && f.fc > f.f0 * 2 ? Math.log2(f.fc) : null)), sm = v.map((_, i) => { const w = v.slice(Math.max(0, i - 3), i + 4).filter((y) => y != null); return w.length >= 3 ? med(w) : null; });
   const out = []; let i = 0;
   while (i < sm.length) {
     if (sm[i] == null) { i++; continue; }
@@ -361,7 +361,7 @@ function summary(R) {
 
 // ---------- scherm ----------
 async function openAnalyse(r) {
-  AN.r = r; AN.cols = null; $('anTitle').textContent = r.name.replace(/^timbrescope-/, '').replace(/\.[a-z0-9]+$/, '');
+  AN.r = r; AN.cols = null; AN.loop = null; $('anTitle').textContent = r.name.replace(/^timbrescope-/, '').replace(/\.[a-z0-9]+$/, '');
   $('anBody').hidden = true; $('anBusy').hidden = false; $('anProg').style.width = '0%'; $('anMsg').textContent = 'Analyseren… (' + r.secs + ' sec)';
   if (!$('anDlg').open) $('anDlg').showModal();
   let R; try { R = await analyseRec(r, (p) => ($('anProg').style.width = p * 100 + '%')); } catch (e) { console.error(e); $('anMsg').textContent = 'Deze opname kan ik niet openen.'; return; }
@@ -384,6 +384,8 @@ async function openAnalyse(r) {
   const drop = R.sec.find((s) => /^Drop/.test(s.name));
   $('anSplitSec').textContent = 'Per stuk (' + R.sec.length + ')'; $('anSplitSec').hidden = R.sec.length < 2;
   $('anSplitDrop').hidden = !drop;
+  $('anLoopRow').hidden = !R.per; $('anTrim').textContent = 'Stilte weg + fades';
+  const ext = (r.name.match(/\.[a-z0-9]+$/i) || ['.wav'])[0]; r.shareName = smartName('', R, r) + ext; // delen met slimme naam
   if (AN.url) URL.revokeObjectURL(AN.url); AN.url = URL.createObjectURL(r.blob); AN.audio = new Audio(AN.url); AN.audio.onended = stopAnPlay; $('anPlay').textContent = '▶ Speel';
   requestAnimationFrame(drawAn);
 }
@@ -406,6 +408,7 @@ function drawAn() {
     g.fillStyle = mute; g.font = '600 ' + 11 * dpr + 'px Figtree, sans-serif'; g.textBaseline = 'top';
     if (x1 - x0 > 30 * dpr) g.fillText(s.name, x0 + 4 * dpr, wh + 22 * dpr, x1 - x0 - 6 * dpr);
   });
+  if (AN.loop) { g.fillStyle = acc2; g.globalAlpha = 0.16; g.fillRect((AN.loop.a / R.dur) * w, 0, ((AN.loop.b - AN.loop.a) / R.dur) * w, wh + 4 * dpr); g.globalAlpha = 1; }
   R.ins.forEach((i) => { if (i.t == null || i.type === 'tipOnly') return; g.fillStyle = i.type === 'warn' ? warn : i.type === 'ok' ? acc2 : acc; g.beginPath(); g.arc((i.t / R.dur) * w, wh + 10 * dpr, 4 * dpr, 0, 7); g.fill(); });
   const cx = (AN.t / R.dur) * w; g.fillStyle = acc2; g.fillRect(cx - dpr, 0, 2 * dpr, wh + 4 * dpr);
   $('anAt').textContent = mmss(AN.t) + ' / ' + mmss(R.dur);
@@ -441,9 +444,44 @@ function toggleAnPlay() {
 function stopAnPlay() { if (AN.audio) AN.audio.pause(); cancelAnimationFrame(AN.raf); $('anPlay').textContent = '▶ Speel'; }
 
 // ---------- knippen en opsplitsen ----------
-const baseName = () => AN.r.name.replace(/\.[a-z0-9]+$/, '');
-function cutWav(a, b, x) { const R = AN.cur, s = (x || R.x).slice(Math.floor(a * R.sr), Math.floor(b * R.sr)); return wavBlob([s], R.sr); }
-const secFile = (s, x, tag) => new File([cutWav(s.a, s.b, x)], baseName() + '-' + (tag || s.name.toLowerCase().replace(/\s+/g, '')) + '-' + mmss(s.a).replace(':', 'm') + '.wav', { type: 'audio/wav' });
+// slimme naam: bron_deel_124bpm_F#m (handig in Ableton en Bestanden)
+function shortBase(name) {
+  const n = name.replace(/\.[a-z0-9]+$/i, ''); let m;
+  if ((m = n.match(/^timbrescope-\d{4}-(\d\d)-(\d\d)-(\d\d)-(\d\d)/))) return 'jam-' + m[1] + m[2] + '-' + m[3] + m[4];
+  if ((m = n.match(/^timbrescope-laatste-\d+s-(\d\d)-(\d\d)/))) return 'laatste-' + m[1] + m[2];
+  return n.replace(/[^\w\-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'opname';
+}
+function keyTag(R) { return R.key ? R.key.name.replace('♯', '#').replace('♭', 'b').replace('-mineur', 'm').replace('-majeur', '') : ''; }
+function smartName(part, R = AN.cur, r = AN.r) {
+  return [shortBase(r.name), part, R && R.bpm ? R.bpm + 'bpm' : '', R ? keyTag(R) : ''].filter(Boolean).join('_');
+}
+const baseName = () => smartName('');
+function fadeIO(s, sr, fi, fo) { // korte fades tegen klikjes
+  const a = Math.min(s.length >> 1, Math.round(fi * sr)), b = Math.min(s.length >> 1, Math.round(fo * sr));
+  for (let i = 0; i < a; i++) s[i] *= i / a; for (let i = 0; i < b; i++) s[s.length - 1 - i] *= i / b;
+  return s;
+}
+function cutWav(a, b, x, fade = true) { const R = AN.cur, s = (x || R.x).slice(Math.floor(a * R.sr), Math.floor(b * R.sr)); return wavBlob([fade ? fadeIO(s, R.sr, 0.003, 0.003) : s], R.sr); }
+const secFile = (s, x, tag) => new File([cutWav(s.a, s.b, x)], smartName((tag || s.name.toLowerCase().replace(/\s+/g, '')) + '-' + mmss(s.a).replace(':', 'm')) + '.wav', { type: 'audio/wav' });
+function loopFile(bars) { // precies op de maat, vanaf de maatstreep bij de cursor; zonder fades zodat hij naadloos loopt
+  const R = AN.cur, bar = 4 * R.per, z = R.z != null ? R.z : R.ph || 0;
+  let a = z + Math.floor((AN.t - z) / bar + 1e-6) * bar; if (a < 0) a += bar;
+  if (a + bars * bar > R.dur) a = Math.max(z % bar, z + Math.floor((R.dur - bars * bar - z) / bar) * bar);
+  const n = Math.round(bars * bar * R.sr), i0 = Math.round(a * R.sr);
+  if (i0 < 0 || i0 + n > R.x.length) return null;
+  AN.loop = { a, b: a + bars * bar }; drawAn();
+  return new File([wavBlob([R.x.slice(i0, i0 + n)], R.sr)], smartName('loop-' + bars + (bars === 1 ? 'maat' : 'maten') + '-' + mmss(a).replace(':', 'm')) + '.wav', { type: 'audio/wav' });
+}
+async function trimRec() { // stilte aan begin en eind weg, met fades; wordt een nieuwe opname
+  const R = AN.cur, x = R.x, thr = 0.00316; // −50 dB
+  let a = 0, b = x.length - 1; while (a < b && Math.abs(x[a]) < thr) a++; while (b > a && Math.abs(x[b]) < thr) b--;
+  if (b - a < R.sr * 0.2) return;
+  a = Math.max(0, a - Math.round(R.sr * 0.01)); b = Math.min(x.length, b + Math.round(R.sr * 0.05));
+  const s = fadeIO(x.slice(a, b), R.sr, 0.005, 0.02), r0 = AN.r;
+  const r = await addRec({ blob: wavBlob([s], R.sr), name: smartName('bijgeknipt') + '.wav', secs: Math.round(s.length / R.sr) });
+  $('anTrim').textContent = 'Klaar: ' + (a / R.sr).toFixed(1).replace('.', ',') + ' sec vooraan, ' + ((x.length - b) / R.sr).toFixed(1).replace('.', ',') + ' sec achteraan weg';
+  if (AN.r === r0) setTimeout(() => openAnalyse(r), 900);
+}
 async function shareFiles(files) {
   if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   files.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }, i * 300));
@@ -482,9 +520,11 @@ addEventListener('resize', () => { AN.cols = null; drawAn(); });
 
 // ---------- bestand openen (bijv. een export uit Ableton of een opname uit Bestanden) ----------
 $('openFile').onclick = () => $('fileIn').click();
+document.querySelectorAll('#anLoopRow button').forEach((b) => (b.onclick = () => { const f = loopFile(+b.dataset.bars); if (f) shareFiles([f]); }));
+$('anTrim').onclick = trimRec;
 $('fileIn').onchange = async () => {
   const f = $('fileIn').files[0]; $('fileIn').value = ''; if (!f) return;
   let secs = 0; try { secs = Math.round((await decodeRec(f)).duration); } catch (e) { alert('Dit bestand kan ik niet openen. Probeer WAV, M4A, MP3 of AIFF.'); return; }
   const r = { blob: f, name: f.name, secs, saved: true }; // staat al op je toestel
-  recs.unshift(r); renderRecs(); $('recs').hidden = false; openAnalyse(r);
+  await addRec(r); openAnalyse(r);
 };

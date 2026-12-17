@@ -132,8 +132,7 @@ function wavBlob(chunks, sr) {
 function saveLast() {
   if (!ringLen) return;
   const secs = Math.round(ringLen / ctx.sampleRate);
-  recs.unshift({ blob: wavBlob(ring.slice(), ctx.sampleRate), name: 'timbrescope-laatste-' + secs + 's-' + new Date().toISOString().slice(11, 19).replace(/:/g, '-') + '.wav', secs });
-  renderRecs(); $('recs').hidden = false;
+  addRec({ blob: wavBlob(ring.slice(), ctx.sampleRate), name: 'timbrescope-laatste-' + secs + 's-' + new Date().toISOString().slice(11, 19).replace(/:/g, '-') + '.wav', secs });
 }
 
 // ---------- video voor social media (9:16) ----------
@@ -253,7 +252,7 @@ function lostInput() {
   document.body.classList.remove('live');
   $('stage').hidden = true; $('tabs').hidden = true; $('dock').hidden = true; $('ab').hidden = true; $('sTiles').hidden = true; $('bTiles').hidden = true; $('stageHint').hidden = true;
   $('connect').hidden = false; $('connectMsg').hidden = false;
-  $('connectMsg').textContent = 'De ingang is weggevallen (kabel los of apparaat uit). Sluit opnieuw aan en tik op Start.' + (recs.length ? ' Je opnames staan nog onder Opnames.' : '');
+  $('connectMsg').textContent = 'De ingang is weggevallen (kabel los of apparaat uit). Sluit opnieuw aan en tik op Start.' + (recs.length ? ' Je opnames staan onder Bewaard.' : '');
   setDevice('Geen ingang', '');
   cancelAnimationFrame(raf); keepAwake();
 }
@@ -1325,18 +1324,21 @@ function abSave() {
   const f0 = smooth.f0 || 0, n = waveWindow(f0), start = triggerEnd(tdW, n);
   const wave = Array.from(snapshot(tdW, start, n)).map((v) => Math.round(v * 1000) / 1000);
   const num = AB.reduce((m, x) => Math.max(m, x.num || 0), 0) + 1;
-  AB.unshift({ num, name: 'Klank ' + num, spec: specLog(), wave, f0, cent: Math.round(smooth.cent), shape: shapeBest, decay: Math.round(env.decayMs), at: Date.now() });
-  if (AB.length > 8) AB.pop();
+  AB.unshift({ num, name: 'Klank ' + num, spec: specLog(), wave, f0, cent: Math.round(smooth.cent), shape: shapeBest, decay: Math.round(env.decayMs), at: Date.now(),
+    dev: demoNodes ? 'Demo' : curInput ? curInput.label : '', bpm: view === 'beat' ? bpm() : 0, fc: filt.open ? 0 : Math.round(filt.fc || 0), tags: [], note: '' });
+  if (AB.length > 100) AB.pop();
+  if (typeof renderSnd === 'function') renderSnd();
   try { localStorage.setItem('ss-ab', JSON.stringify(AB)); } catch (e) {}
   abIdx = 0; renderAB();
 }
 function renderAB() {
   const box = $('abList'); box.innerHTML = '';
   AB.forEach((x, i) => {
+    if (i >= 6 && i !== abIdx) return; // alleen de nieuwste; de rest staat in Bewaard → Klanken
     const b = document.createElement('button'); b.textContent = x.name; b.setAttribute('aria-pressed', i === abIdx);
     b.onclick = () => { abIdx = abIdx === i ? -1 : i; renderAB(); };
     const del = document.createElement('button'); del.className = 'x'; del.setAttribute('aria-label', x.name + ' verwijderen'); del.textContent = '×';
-    del.onclick = () => { AB.splice(i, 1); if (abIdx >= AB.length) abIdx = AB.length - 1; if (abIdx === i) abIdx = -1; try { localStorage.setItem('ss-ab', JSON.stringify(AB)); } catch (e) {} renderAB(); };
+    del.onclick = () => { if (typeof delPhoto === 'function') delPhoto(x.num); AB.splice(i, 1); if (abIdx >= AB.length) abIdx = AB.length - 1; if (abIdx === i) abIdx = -1; try { localStorage.setItem('ss-ab', JSON.stringify(AB)); } catch (e) {} renderAB(); };
     box.append(b, del);
   });
   $('abCmp').hidden = abIdx < 0;
@@ -1381,21 +1383,24 @@ function toggleRec() {
   rec.onstop = () => {
     const blob = new Blob(recParts, { type: rec.mimeType || mime });
     const ext = blob.type.includes('webm') ? 'webm' : 'm4a';
-    recs.unshift({ blob, name: 'timbrescope-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + ext, secs: Math.round((Date.now() - recStart) / 1000) });
+    addRec({ blob, name: 'timbrescope-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + ext, secs: Math.round((Date.now() - recStart) / 1000) });
     if (recDest) { try { anT.disconnect(recDest); } catch (e) {} recDest = null; }
     rec = null; $('rec').classList.remove('on'); $('rec').setAttribute('aria-label', 'Opnemen');
-    renderRecs(); $('recs').hidden = false;
   };
   rec.start(); $('rec').classList.add('on'); $('rec').setAttribute('aria-label', 'Stop opname');
 }
 function renderRecs() {
   const ul = $('recList'); ul.innerHTML = '';
   recUrls.forEach((u) => URL.revokeObjectURL(u)); recUrls = [];
-  if (!recs.length) { ul.innerHTML = '<li>Nog geen opnames. Tik op de rode knop.</li>'; return; }
+  if (!recs.length) { ul.innerHTML = '<li class="empty">Nog geen opnames. Tik op de rode knop.</li>'; return; }
   recs.forEach((r) => {
     const li = document.createElement('li');
     const a = document.createElement('audio'); a.controls = true; a.src = URL.createObjectURL(r.blob); recUrls.push(a.src);
-    const t = document.createElement('div'); t.textContent = r.name + ' · ' + r.secs + ' sec' + (r.saved ? ' · bewaard' : '');
+    const t = document.createElement('div'); t.className = 'rechead';
+    const tn = document.createElement('span'); tn.textContent = r.name + ' · ' + r.secs + ' sec' + (r.saved ? ' · gedeeld' : '') + (r.stored === false ? ' · niet bewaard' : '');
+    const del = document.createElement('button'); del.className = 'mini'; del.setAttribute('aria-label', r.name + ' verwijderen'); del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"></path></svg>';
+    del.onclick = () => { if (confirm('Opname ' + r.name + ' verwijderen?')) delRec(r); };
+    t.append(tn, del);
     const ab = document.createElement('button'); ab.className = 'main'; ab.textContent = 'Analyseer'; ab.onclick = () => openAnalyse(r);
     const b = document.createElement('button'); b.textContent = r.saved ? 'Deel opnieuw' : 'Bewaar/deel'; b.onclick = () => share(r);
     const vb = document.createElement('button'); vb.textContent = 'Video'; vb.onclick = () => openVideo(r);
@@ -1404,7 +1409,7 @@ function renderRecs() {
   });
 }
 async function share(r) {
-  const file = new File([r.blob], r.name, { type: r.blob.type });
+  const file = new File([r.blob], r.shareName || r.name, { type: r.blob.type }); // na analyse: naam met BPM en toonsoort
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: r.name }); r.saved = true; renderRecs(); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
@@ -1612,7 +1617,7 @@ $('saveLast').onclick = saveLast;
 $('vidGo').onclick = makeVideo; $('vidShare').onclick = shareVideo;
 $('vidClose').onclick = () => { $('vidDlg').close(); };
 $('abSave').onclick = abSave;
-addEventListener('beforeunload', (e) => { if (recs.some((r) => !r.saved)) { e.preventDefault(); e.returnValue = ''; } }); // opnames staan alleen in het geheugen
+addEventListener('beforeunload', (e) => { if (recs.some((r) => r.stored === false && !r.saved)) { e.preventDefault(); e.returnValue = ''; } }); // alleen als bewaren op het toestel mislukte
 initPanels();
 addEventListener('resize', () => requestAnimationFrame(drawShapeIcons)); // draaien of volledig scherm
 $('slotClose').onclick = () => $('slotDlg').close();
