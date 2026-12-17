@@ -400,3 +400,7 @@ button.main{font-weight:700}
 .ancard{background:transparent}
 body.live main{padding-bottom:calc(env(safe-area-inset-bottom) + 106px)}
 @media (orientation:landscape) and (max-height:600px){body.live:not(.listmode) main{padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}}
+.top h1{display:flex;align-items:center;gap:9px}
+.logo{width:26px;height:26px;border-radius:6px;flex:none;border:1px solid var(--edge)}
+@media (max-width:380px){.logo{width:22px;height:22px;border-radius:5px}.top h1{gap:7px}body.live h1{letter-spacing:.07em}}
+@media (max-width:370px){body.live h1{font-size:13px!important;letter-spacing:.04em}body.live .logo{width:20px;height:20px}body.live .top h1{gap:6px}body.live .topr{gap:5px}body.live .grootbtn{padding:0 9px}}
