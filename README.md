@@ -116,6 +116,12 @@ Vanaf 760 px breed en 600 px hoog: één groot beeld en vier kleine tegelijk (Sy
 Alles staat in `assets/affiliates.js`. Vul daar per regel de `url` in. Lege url = die link wordt niet getoond; zijn ze allemaal leeg, dan is het hele blok weg.
 Ze verschijnen alleen in: de app (Instellingen > Met welke apparaten werkt het?), de landingspagina en `usb-c-setup/`. Altijd met `rel="noopener sponsored"` en een korte uitleg dat het affiliate-links zijn.
 
+## Advertentieblok (staat uit)
+
+Alleen in de drie gidsen, tussen de uitleg en de vragen. Nooit in `app/` of op de startpagina.
+Aanzetten in `assets/ads.js`: `enabled: true` en `client` + `slot` uit AdSense. Staat het uit, dan laadt er niets van Google en neemt het blok geen ruimte in.
+Voor AdSense nodig: een eigen domein (AdSense wil `ads.txt` in de root, dat kan niet op `sgoeth.github.io/timbrescope/`) en een cookiemelding met toestemming (verplicht in de EU).
+
 ## Zoekmachines
 
 - Elke pagina heeft een eigen title, description, canonical, Open Graph en Twitter-kaart. Landingspagina: JSON-LD SoftwareApplication + FAQPage; gidsen: FAQPage.

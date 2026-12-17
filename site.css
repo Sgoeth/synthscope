@@ -71,3 +71,8 @@ footer{border-top:1px solid var(--edge);padding:24px 0 40px;font-size:13px;color
 footer .wrap>p{margin:6px 0}
 footer nav{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px}
 footer a{color:var(--dim)}
+
+/* Eén advertentieblok in de gidsen. Verborgen tot assets/ads.js het aanzet; dan vaste hoogte, zodat de pagina niet verspringt. */
+.adslot{border-top:1px solid var(--edge);padding:20px 0}
+.adslot .adlabel{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}
+.adslot .adbox{min-height:250px;max-height:320px;overflow:hidden}
