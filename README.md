@@ -72,3 +72,7 @@ Een webapp kan geen widgets maken. Ontwerp ligt klaar in `docs/widgets-mockup.pn
 - A · Snelstart (klein): opent direct Synth of Beat.
 - B · Knop in bedieningspaneel + toegangsscherm: "Bewaar laatste 30 sec" of opname starten.
 - C · Laatste sound (middel): golf van de laatste opname, met "Vergelijk live" en "Video".
+
+## Geparkeerd: brede indeling voor iPad en Mac
+
+Op iPad en Mac werkt de app, maar staat hij in een smalle kolom (560 px). Later: een indeling met meer beelden naast elkaar.
