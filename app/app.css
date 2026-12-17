@@ -328,3 +328,11 @@ body.focused .scrub{display:none}
 .readout{max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}
 body.frozen .stagehint{visibility:hidden}
 @media (orientation:landscape) and (max-height:600px){.scrubtop>span{display:none}}
+/* tipregel: één zin advies onderin het grote beeld */
+.tipline{flex:none;margin:6px 0 0;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);display:flex;align-items:center;gap:7px}
+.tipline::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--mute);opacity:.6}
+.tipline.ok::before{background:var(--acc2);opacity:1}
+.tipline.act::before{background:var(--acc);opacity:1}
+.tipline.bad{color:#e5484d;font-weight:600}.tipline.bad::before{background:#e5484d;opacity:1}
+.tipline span{overflow:hidden;text-overflow:ellipsis}
+.panel.small .tipline{display:none}

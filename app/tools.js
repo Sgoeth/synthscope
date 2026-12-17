@@ -154,3 +154,48 @@ $('cScrub').addEventListener('pointerdown', (e) => { $('cScrub').setPointerCaptu
 $('cScrub').addEventListener('pointermove', (e) => { if (e.buttons) scrubFrom(e); });
 $('scrubSave').onclick = saveImage;
 addEventListener('resize', () => { if (SC.buf) requestAnimationFrame(scrubDraw); });
+
+// ---------- tipregel: één korte tip, alleen als de meting zeker is ----------
+const TIP = { at: 0, key: '', pick: 0, notes: [] };
+function tipText(now) {
+  if (isFinite(peakHold) && peakHold > -1) return ['bad', 'Te hard: zet je toestel zachter'];
+  if (view === 'synth') {
+    const n = lastF0 && smooth.f0 ? noteOf(smooth.f0) : null;
+    TIP.notes.push(n ? { t: now, name: n.name, c: n.cents } : { t: now }); while (TIP.notes.length > 6) TIP.notes.shift();
+    const ok = n && TIP.notes.length === 6 && TIP.notes.every((x) => x.name && x.name === n.name);
+    if (!ok) return ['', 'Houd één noot vast voor een stemcheck'];
+    const cs = TIP.notes.map((x) => x.c), spread = Math.max(...cs) - Math.min(...cs);
+    if (spread > 12) return ['', n.name + ' beweegt: houd de toon stil'];
+    const c = Math.round(cs.reduce((a, b) => a + b, 0) / cs.length);
+    if (Math.abs(c) < 10) return ['ok', n.name + ' zuiver gestemd ✓'];
+    return ['act', n.name + ' ' + Math.abs(c) + ' cent te ' + (c > 0 ? 'hoog: Tune iets omlaag' : 'laag: Tune iets omhoog')];
+  }
+  if (view === 'beat') {
+    const tips = [], k = kickNote(), sw = swingNow(now);
+    if (k && kickHzList.length >= 3 && Math.max(...kickHzList) / Math.min(...kickHzList) < 1.03) {
+      const m = kickMatch(k, now);
+      if (m.startsWith('Speel')) tips.push([Math.abs(k.cents) <= 15 ? 'ok' : 'act', 'Kick op ' + k.name + ' · speel je bas in Synth']);
+      else if (m.includes('✓')) tips.push(['ok', 'Kick ' + k.name + ' past bij je bas ✓']);
+      else { const d = +m.match(/(\d+) halve/)[1], up = m.includes('te laag'); tips.push(['act', 'Kick ' + d + ' halve to' + (d === 1 ? 'on' : 'nen') + ' te ' + (up ? 'laag: Tune omhoog' : 'hoog: Tune omlaag')]); }
+    }
+    if (sw) {
+      const p = Math.round(sw);
+      tips.push(['ok', p < 53 ? 'Recht (' + p + '%): Shuffle hoger voor groove' : p < 57 ? p + '% swing: licht swingend' : p < 64 ? p + '% swing: garage-gevoel' : p + '% swing: bijna triool']);
+    }
+    if (!tips.length) return ['', 'Speel kick en hats op de 16e voor tips'];
+    return tips[Math.floor(now / 6000) % tips.length]; // twee tips: om de 6 sec wisselen
+  }
+  return null;
+}
+setInterval(() => {
+  const el = $('tip'); if (!el) return;
+  const live = document.body.classList.contains('live') && view !== 'ab';
+  el.hidden = !live; if (!live || frozen) return;
+  const big = document.querySelector('.stage .panel.big:not([hidden])');
+  if (big && el.parentElement !== big) { const h = big.querySelector('.hint.explain'); big.insertBefore(el, h || null); }
+  const now = performance.now(), t = tipText(now); if (!t) return;
+  const key = t.join('|');
+  if (key === TIP.key) return;
+  if (t[0] !== 'bad' && now - TIP.at < 2500) return; // rustig: hooguit elke 2,5 sec een nieuwe tip
+  TIP.key = key; TIP.at = now; el.className = 'tipline ' + t[0]; el.innerHTML = '<span></span>'; el.firstChild.textContent = t[1];
+}, 250);
