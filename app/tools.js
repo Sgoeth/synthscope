@@ -199,3 +199,31 @@ setInterval(() => {
   if (t[0] !== 'bad' && now - TIP.at < 2500) return; // rustig: hooguit elke 2,5 sec een nieuwe tip
   TIP.key = key; TIP.at = now; el.className = 'tipline ' + t[0]; el.innerHTML = '<span></span>'; el.firstChild.textContent = t[1];
 }, 250);
+
+// ---------- Groot-stand ----------
+function grootApply() {
+  const live = document.body.classList.contains('live'), can = live && view !== 'ab' && S.layout !== 'list';
+  const on = can && !!S.groot;
+  if (document.body.classList.contains('groot') !== on) document.body.classList.toggle('groot', on);
+  const br = $('bigread'), gb = $('groot'), pr = String(!!S.groot), cl = 'bigread ' + view;
+  if (br.hidden !== !on) br.hidden = !on; if (gb.hidden !== !can) gb.hidden = !can;
+  if (gb.getAttribute('aria-pressed') !== pr) gb.setAttribute('aria-pressed', pr); if (br.className !== cl) br.className = cl;
+}
+$('groot').onclick = () => { S.groot = !S.groot; save(); grootApply(); };
+const BR = { at: 0 };
+function brSet(el, txt, cls) { if (el.textContent !== txt) el.textContent = txt; const c = cls || ''; if (el.className !== c) el.className = c; }
+function brDot(c) { const d = $('brDot'); if (c == null) { d.hidden = true; return; } d.hidden = false; d.style.left = 50 + (Math.max(-50, Math.min(50, c)) / 50) * 50 + '%'; d.style.background = Math.abs(c) < 10 ? 'var(--acc2)' : 'var(--acc)'; }
+setInterval(() => {
+  grootApply(); if ($('bigread').hidden || frozen) return;
+  const now = performance.now(), cs = (c) => (c > 0 ? '+' : c < 0 ? '−' : '±') + Math.abs(c) + ' ct';
+  if (view === 'synth') {
+    if (lastF0 && smooth.f0) { BR.at = now; const n = noteOf(smooth.f0), k = Math.abs(n.cents) < 10 ? 'ok' : 'act';
+      brSet($('brV1'), n.name); brSet($('brC1'), cs(n.cents), k); brDot(n.cents); }
+    else if (now - BR.at > 1500) { brSet($('brV1'), '–', 'off'); brSet($('brC1'), ''); brDot(null); }
+  } else if (view === 'beat') {
+    const k = kickNote(), sw = swingNow(now);
+    if (k) { brSet($('brV1'), k.name, Math.abs(k.cents) <= 10 ? 'ok' : 'act'); brDot(k.cents); } else { brSet($('brV1'), '–', 'off'); brDot(null); }
+    brSet($('brV2'), sw ? Math.round(sw) + '%' : '–', sw ? '' : 'off');
+    if ($('brL1').textContent !== 'Kick') $('brL1').textContent = 'Kick';
+  }
+}, 120);

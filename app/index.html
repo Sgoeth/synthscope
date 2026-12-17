@@ -13,13 +13,14 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=27">
+<link rel="stylesheet" href="app.css?v=29">
 </head>
 <body>
 <main>
   <header class="top">
     <h1>Timbrescope</h1>
     <div class="topr">
+      <button class="g icon grootbtn" id="groot" aria-pressed="false" aria-label="Groot: grote getallen om op afstand te lezen" title="Groot" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><text x="1" y="19" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="19">A</text><text x="14" y="19" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="11">a</text></svg></button>
       <button class="g icon" id="settings" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></button>
       <button class="g pill" id="dev" aria-label="Ingang kiezen"><i id="dot"></i><span id="devName">Geen ingang</span></button>
     </div>
@@ -62,6 +63,10 @@
     <p class="hint explain">Bewaar een klank die je goed vindt. Tik erop en draai aan je knoppen tot de meter vol is: dan heb je hem terug.</p>
   </section>
 
+  <div id="bigread" class="bigread" aria-live="off" hidden>
+    <div class="brrow"><div class="br"><span class="brl" id="brL1">Noot</span><b id="brV1">–</b></div><em id="brC1"></em><div class="br" id="brBox2"><span class="brl">Swing</span><b id="brV2">–</b></div></div>
+    <div class="brmeter"><i></i><b id="brDot" hidden></b></div>
+  </div>
   <div id="stage" class="stage" hidden>
   <section class="g card panel" data-p="wave">
     <div class="lab"><span>Golfvorm</span><span class="r"><span id="noteSmall">–</span><button class="mini" data-focus aria-label="Golfvorm groot tonen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button></span></div>
@@ -263,9 +268,9 @@
   </details>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
-<script src="app.js?v=27"></script>
-<script src="library.js?v=27"></script>
-<script src="analyse.js?v=27"></script>
-<script src="tools.js?v=27"></script>
+<script src="app.js?v=29"></script>
+<script src="library.js?v=29"></script>
+<script src="analyse.js?v=29"></script>
+<script src="tools.js?v=29"></script>
 </body>
 </html>

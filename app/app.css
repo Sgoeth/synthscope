@@ -336,3 +336,30 @@ body.frozen .stagehint{visibility:hidden}
 .tipline.bad{color:#e5484d;font-weight:600}.tipline.bad::before{background:#e5484d;opacity:1}
 .tipline span{overflow:hidden;text-overflow:ellipsis}
 .panel.small .tipline{display:none}
+/* Groot-stand: één groot getal + het grote beeld, voor aflezen op armlengte */
+.grootbtn svg{width:24px;height:24px}
+@media (max-width:420px){body.live h1{font-size:21px}.topr{gap:6px}}
+.grootbtn[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:transparent}
+.bigread{flex:none;padding:0 4px}
+.brrow{display:flex;justify-content:center;align-items:baseline;gap:14px}
+.br{display:flex;flex-direction:column;align-items:center;min-width:0}
+.brl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.br b{font:700 clamp(60px,21vw,104px)/.95 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.br b.off{color:var(--mute);opacity:.5}
+#brC1{font:700 clamp(26px,8vw,38px)/1 'Bricolage Grotesque',sans-serif;font-style:normal}
+.ok{color:var(--acc2)!important}.act{color:var(--acc)!important}
+.bigread.synth .br .brl,.bigread.synth #brBox2{display:none}
+.bigread.beat #brC1{display:none}
+.bigread.beat .brrow{justify-content:space-around}
+.bigread.beat .br b{font-size:clamp(52px,17vw,84px)}
+.brmeter{position:relative;height:12px;border-radius:99px;background:var(--track);margin:12px 8px 4px}
+.brmeter i{position:absolute;left:50%;top:-7px;bottom:-7px;width:3px;margin-left:-1.5px;background:var(--acc2);border-radius:2px}
+.brmeter b{position:absolute;top:50%;width:24px;height:24px;border-radius:50%;transform:translate(-50%,-50%);transition:left .15s}
+body.groot .stage .panel.small,body.groot #sTiles,body.groot #bTiles,body.groot .stagehint,body.groot .stage .panel.big .hint.explain{display:none!important}
+body.groot .stage{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"m"!important}
+body.groot .tipline{font-size:15px;font-weight:600}
+@media (orientation:landscape) and (max-height:600px){
+  body.groot.live:not(.listmode) #bigread{grid-column:2;grid-row:2;align-self:center}
+  body.groot.live:not(.listmode) .br b{font-size:72px}
+  body.groot.live:not(.listmode) .bigread.beat .br b{font-size:52px}
+}
