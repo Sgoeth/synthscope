@@ -340,6 +340,7 @@ const env = { level: -120, peak: 0, peakAt: 0, decayMs: 0, armed: false };
 const hits = [], kickOnsets = [];
 const bands = { low: { avg: 0, last: 0 }, mid: { avg: 0, last: 0 }, high: { avg: 0, last: 0 } };
 const kickHzList = [];
+let clipAt = 0; // laatste keer dat het signaal echt tegen 0 dB werd afgekapt (3 samples op rij)
 let peakHold = -Infinity, peakHoldAt = 0, kickShot = null, kickHz = 0, kickDecay = 0;
 const FAST = 2048; // nieuwste ±43 ms voor piek en niveau
 
@@ -350,7 +351,8 @@ function analyse(now) {
   for (let i = 0; i < spec.length; i++) specLin[i] = Math.pow(10, spec[i] / 20);
 
   let pk = 0, rms = 0;
-  for (let i = 0; i < tdW.length; i++) { const v = Math.abs(tdW[i]); if (v > pk) pk = v; rms += tdW[i] * tdW[i]; }
+  let run = 0;
+  for (let i = 0; i < tdW.length; i++) { const v = Math.abs(tdW[i]); if (v > pk) pk = v; rms += tdW[i] * tdW[i]; if (v >= 0.99) { if (++run === 3) clipAt = now; } else run = 0; }
   rms = Math.sqrt(rms / tdW.length);
   const pdb = pk > 0 ? 20 * Math.log10(pk) : -Infinity;
   if (pdb > peakHold || now - peakHoldAt > 1500) { peakHold = pdb; peakHoldAt = now; }
@@ -865,7 +867,7 @@ function setPeak(el, sub) {
   if (!isFinite(peakHold)) { el.textContent = tx('stil'); el.className = ''; return; }
   el.textContent = peakHold.toFixed(1).replace('.', DEC) + ' dB';
   el.className = peakHold > -1 ? 'bad' : peakHold > -6 ? 'warn' : '';
-  if (sub) sub.textContent = peakHold > -1 ? tx('te hard: zachter zetten') : tx('goed niveau');
+  if (sub) sub.textContent = performance.now() - clipAt < 2500 ? tx('clipping: zachter zetten') : peakHold > -1 ? tx('bijna 0 dB') : tx('goed niveau');
 }
 
 let smooth = { f0: 0, cent: 0 }, lastF0 = 0, lastPitchAt = 0, pitchClarity = 0;

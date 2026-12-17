@@ -158,7 +158,8 @@ addEventListener('resize', () => { if (SC.buf) requestAnimationFrame(scrubDraw);
 // ---------- tipregel: één korte tip, alleen als de meting zeker is ----------
 const TIP = { at: 0, key: '', pick: 0, notes: [] };
 function tipText(now) {
-  if (isFinite(peakHold) && peakHold > -1) return ['bad', tx('Te hard: zet je toestel zachter')];
+  if (now - clipAt < 2500) return ['bad', tx('Clipping: zet je toestel zachter')]; // echt afgekapt: direct en rood
+  if (isFinite(peakHold) && peakHold > -1) return ['act', tx('Bijna 0 dB: iets zachter geeft ruimte')];
   if (view === 'synth') {
     const n = lastF0 && smooth.f0 ? noteOf(smooth.f0) : null;
     TIP.notes.push(n ? { t: now, name: n.name, c: n.cents } : { t: now }); while (TIP.notes.length > 6) TIP.notes.shift();

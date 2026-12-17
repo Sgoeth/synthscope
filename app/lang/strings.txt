@@ -54,7 +54,6 @@ zojuist‖just now‖gerade‖à l'instant‖ahora‖今‖agora
 Speel een noot…‖Play a note…‖Spiel eine Note…‖Jouez une note…‖Toca una nota…‖音を弾いてください…‖Toque uma nota…
 Wacht op een kick…‖Waiting for a kick…‖Warte auf einen Kick…‖En attente d'un kick…‖Esperando un kick…‖キックを待っています…‖Esperando um kick…
 stil‖silent‖still‖silence‖silencio‖無音‖silêncio
-te hard: zachter zetten‖too loud: turn it down‖zu laut: leiser stellen‖trop fort : baissez‖demasiado alto: bájalo‖大きすぎ:音量を下げて‖alto demais: abaixe
 goed niveau‖good level‖guter Pegel‖bon niveau‖buen nivel‖適正レベル‖bom nível
 zuiver‖in tune‖sauber‖juste‖afinado‖正確‖afinado
 iets ernaast‖slightly off‖etwas daneben‖un peu faux‖un poco desafinado‖少しずれ‖um pouco fora
@@ -299,7 +298,6 @@ golf‖cycle‖Welle‖cycle‖ciclo‖波‖ciclo
 golven‖cycles‖Wellen‖cycles‖ciclos‖波‖ciclos
 Zoom: bas (30 Hz – 2 kHz)‖Zoom: bass (30 Hz – 2 kHz)‖Zoom: Bass (30 Hz – 2 kHz)‖Zoom : basse (30 Hz – 2 kHz)‖Zoom: bajo (30 Hz – 2 kHz)‖ズーム:ベース(30Hz–2kHz)‖Zoom: grave (30 Hz – 2 kHz)
 Zoom: alles (30 Hz – 16 kHz)‖Zoom: all (30 Hz – 16 kHz)‖Zoom: alles (30 Hz – 16 kHz)‖Zoom : tout (30 Hz – 16 kHz)‖Zoom: todo (30 Hz – 16 kHz)‖ズーム:全体(30Hz–16kHz)‖Zoom: tudo (30 Hz – 16 kHz)
-Te hard: zet je toestel zachter‖Too loud: turn your device down‖Zu laut: dreh dein Gerät leiser‖Trop fort : baissez votre appareil‖Demasiado alto: baja tu equipo‖大きすぎ:機材の音量を下げて‖Alto demais: abaixe o aparelho
 Houd één noot vast voor een stemcheck‖Hold one note for a tuning check‖Halte eine Note für einen Stimmcheck‖Tenez une note pour vérifier l'accord‖Mantén una nota para comprobar la afinación‖チューニング確認には1音を伸ばして‖Segure uma nota para checar a afinação
 {n} beweegt: houd de toon stil‖{n} is moving: hold the pitch steady‖{n} schwankt: halte den Ton ruhig‖{n} bouge : stabilisez la note‖{n} se mueve: mantén el tono fijo‖{n}が揺れています:音程を固定して‖{n} está variando: segure a altura
 {n} zuiver gestemd‖{n} in tune‖{n} sauber gestimmt‖{n} juste‖{n} afinado‖{n} 正確‖{n} afinado
@@ -399,3 +397,7 @@ Wisselende ervaringen: Roland TR-6S, Akai MPC One, Polyend Play+ en Tracker Mini
 twijfel: gemengd of sterk gefilterd‖unsure: mixed or heavily filtered‖unsicher: gemischt oder stark gefiltert‖incertain : mélange ou très filtré‖dudoso: mezcla o muy filtrado‖不確か:混在または強いフィルター‖incerto: misto ou muito filtrado
 {p}% zeker‖{p}% sure‖{p} % sicher‖{p} % sûr‖{p} % seguro‖確度{p}%‖{p}% certeza
 Golfvorm, filter en groove van je synth of drumcomputer, live gemeten.‖Waveform, filter and groove of your synth or drum machine, measured live.‖Wellenform, Filter und Groove deines Synths oder deiner Drum Machine, live gemessen.‖Forme d'onde, filtre et groove de votre synthé ou boîte à rythmes, mesurés en direct.‖Forma de onda, filtro y groove de tu sinte o caja de ritmos, medidos en directo.‖シンセやドラムマシンの波形、フィルター、グルーヴをリアルタイムで測定。‖Forma de onda, filtro e groove do seu synth ou bateria eletrônica, medidos ao vivo.
+clipping: zachter zetten‖clipping: turn down‖Clipping: leiser drehen‖saturation : baissez‖clipping: baja el volumen‖クリップ:音量を下げて‖clipping: abaixe
+bijna 0 dB‖close to 0 dB‖fast 0 dB‖proche de 0 dB‖cerca de 0 dB‖0dB付近‖perto de 0 dB
+Clipping: zet je toestel zachter‖Clipping: turn your device down‖Clipping: dreh dein Gerät leiser‖Saturation : baissez votre appareil‖Clipping: baja el volumen de tu equipo‖クリップ:機材の音量を下げて‖Clipping: abaixe o volume do aparelho
+Bijna 0 dB: iets zachter geeft ruimte‖Close to 0 dB: a bit quieter gives headroom‖Fast 0 dB: etwas leiser gibt Reserve‖Proche de 0 dB : un peu moins fort laisse de la marge‖Cerca de 0 dB: un poco más bajo da margen‖0dB付近:少し下げると余裕ができます‖Perto de 0 dB: um pouco mais baixo dá folga

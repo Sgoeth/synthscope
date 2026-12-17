@@ -54,7 +54,6 @@ I18N.ja = {
 "Speel een noot…": "音を弾いてください…",
 "Wacht op een kick…": "キックを待っています…",
 "stil": "無音",
-"te hard: zachter zetten": "大きすぎ:音量を下げて",
 "goed niveau": "適正レベル",
 "zuiver": "正確",
 "iets ernaast": "少しずれ",
@@ -297,7 +296,6 @@ I18N.ja = {
 "golven": "波",
 "Zoom: bas (30 Hz – 2 kHz)": "ズーム:ベース(30Hz–2kHz)",
 "Zoom: alles (30 Hz – 16 kHz)": "ズーム:全体(30Hz–16kHz)",
-"Te hard: zet je toestel zachter": "大きすぎ:機材の音量を下げて",
 "Houd één noot vast voor een stemcheck": "チューニング確認には1音を伸ばして",
 "{n} beweegt: houd de toon stil": "{n}が揺れています:音程を固定して",
 "{n} zuiver gestemd": "{n} 正確",
@@ -395,5 +393,9 @@ I18N.ja = {
 "<b>Via de microfoon</b> van je iPhone: alles, maar minder precies door de ruimte om je heen.": "iPhoneの<b>マイク経由</b>:何でも使えますが、周囲の環境の影響で精度は下がります。",
 "twijfel: gemengd of sterk gefilterd": "不確か:混在または強いフィルター",
 "{p}% zeker": "確度{p}%",
-"Golfvorm, filter en groove van je synth of drumcomputer, live gemeten.": "シンセやドラムマシンの波形、フィルター、グルーヴをリアルタイムで測定。"
+"Golfvorm, filter en groove van je synth of drumcomputer, live gemeten.": "シンセやドラムマシンの波形、フィルター、グルーヴをリアルタイムで測定。",
+"clipping: zachter zetten": "クリップ:音量を下げて",
+"bijna 0 dB": "0dB付近",
+"Clipping: zet je toestel zachter": "クリップ:機材の音量を下げて",
+"Bijna 0 dB: iets zachter geeft ruimte": "0dB付近:少し下げると余裕ができます"
 };

@@ -51,7 +51,6 @@ I18N.es = {
 "Speel een noot…": "Toca una nota…",
 "Wacht op een kick…": "Esperando un kick…",
 "stil": "silencio",
-"te hard: zachter zetten": "demasiado alto: bájalo",
 "goed niveau": "buen nivel",
 "zuiver": "afinado",
 "iets ernaast": "un poco desafinado",
@@ -292,7 +291,6 @@ I18N.es = {
 "golven": "ciclos",
 "Zoom: bas (30 Hz – 2 kHz)": "Zoom: bajo (30 Hz – 2 kHz)",
 "Zoom: alles (30 Hz – 16 kHz)": "Zoom: todo (30 Hz – 16 kHz)",
-"Te hard: zet je toestel zachter": "Demasiado alto: baja tu equipo",
 "Houd één noot vast voor een stemcheck": "Mantén una nota para comprobar la afinación",
 "{n} beweegt: houd de toon stil": "{n} se mueve: mantén el tono fijo",
 "{n} zuiver gestemd": "{n} afinado",
@@ -389,5 +387,9 @@ I18N.es = {
 "<b>Via de microfoon</b> van je iPhone: alles, maar minder precies door de ruimte om je heen.": "<b>Con el micrófono</b> del iPhone: todo, pero menos preciso por la sala que te rodea.",
 "twijfel: gemengd of sterk gefilterd": "dudoso: mezcla o muy filtrado",
 "{p}% zeker": "{p} % seguro",
-"Golfvorm, filter en groove van je synth of drumcomputer, live gemeten.": "Forma de onda, filtro y groove de tu sinte o caja de ritmos, medidos en directo."
+"Golfvorm, filter en groove van je synth of drumcomputer, live gemeten.": "Forma de onda, filtro y groove de tu sinte o caja de ritmos, medidos en directo.",
+"clipping: zachter zetten": "clipping: baja el volumen",
+"bijna 0 dB": "cerca de 0 dB",
+"Clipping: zet je toestel zachter": "Clipping: baja el volumen de tu equipo",
+"Bijna 0 dB: iets zachter geeft ruimte": "Cerca de 0 dB: un poco más bajo da margen"
 };
