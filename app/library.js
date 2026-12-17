@@ -151,3 +151,53 @@ $('sndDel').onclick = () => {
   if (x.photo) delPhoto(x.num); saveAB(); sndCur = null; $('sndDlg').close(); renderSnd(); renderAB();
 };
 loadRecs();
+
+// ---------- voorbeeld-opname in de demo ----------
+// Een gemaakte track (F♯-mineur, 124 BPM, swing 58%) om te laten zien wat de analyse doet. Niet bewaard op het toestel.
+async function makeExample() {
+  const sr = 44100, beat = 60 / 124, bar = beat * 4, s16 = beat / 4, dur = bar * 24;
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OAC(1, Math.ceil(sr * dur), sr), out = oc.createGain(); out.connect(oc.destination);
+  const nb = oc.createBuffer(1, sr * 0.2, sr), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const F = (m) => 440 * Math.pow(2, (m - 69) / 12), bassNotes = [42, 42, 45, 42, 42, 42, 49, 40]; // F♯2 A2 C♯3 E2
+  const parts = [[0, 4, 'intro'], [4, 8, 'build'], [8, 16, 'drop'], [16, 20, 'break'], [20, 24, 'drop2']];
+  const note = (t, m, len, fc, q, gain) => {
+    const o = oc.createOscillator(), f = oc.createBiquadFilter(), g = oc.createGain(); o.type = 'sawtooth'; o.frequency.value = F(m);
+    f.type = 'lowpass'; f.frequency.value = fc; f.Q.value = q;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.004); g.gain.setTargetAtTime(gain * 0.6, t + 0.01, 0.08); g.gain.setTargetAtTime(0, t + len - 0.03, 0.01);
+    o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + len + 0.05);
+  };
+  const noise = (t, type, fq, q, gain, dec) => {
+    const n = oc.createBufferSource(), f = oc.createBiquadFilter(), g = oc.createGain(); n.buffer = nb; f.type = type; f.frequency.value = fq; f.Q.value = q;
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dec); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + dec + 0.02);
+  };
+  for (const [a, z, nm] of parts) {
+    for (let b = a; b < z; b++) for (let k = 0; k < 4; k++) {
+      const t = b * bar + k * beat, i = (b * 4 + k) % 8, p = (b - a) / (z - a);
+      if (nm === 'break') { if (k === 0) note(t, bassNotes[i] - 12 + 12, bar - 0.05, 900, 1, 0.12); continue; }
+      const fc = nm === 'intro' ? 500 : nm === 'build' ? 500 * Math.pow(10, p + k / 16) : nm === 'drop' ? 2200 : 3500;
+      note(t + beat / 2, bassNotes[i], beat / 2 - 0.02, fc, nm === 'intro' ? 1 : 4, nm === 'intro' ? 0.16 : 0.24); // bas op de offbeat
+      if (nm === 'drop' || nm === 'drop2') { // kick F♯1, clap op 2 en 4
+        const o = oc.createOscillator(), g = oc.createGain(); o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(46.25, t + 0.07);
+        g.gain.setValueAtTime(nm === 'drop2' ? 0.95 : 0.8, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42); o.connect(g).connect(out); o.start(t); o.stop(t + 0.44);
+        if (k % 2) noise(t, 'bandpass', 1500, 1.2, 0.45, 0.18);
+      }
+      for (let h = 0; h < 4; h++) { // hats op de 16e met 58% swing
+        const ht = t + Math.floor(h / 2) * 2 * s16 + (h % 2 ? 0.58 * 2 * s16 : 0);
+        noise(ht, 'highpass', 8000, 0.7, (nm === 'intro' ? 0.06 : 0.1) * (h === 2 ? 1.8 : 1), 0.045);
+      }
+    }
+  }
+  const buf = await oc.startRendering(), x = buf.getChannelData(0);
+  let pk = 1e-3; for (let i = 0; i < x.length; i++) pk = Math.max(pk, Math.abs(x[i]));
+  for (let i = 0; i < x.length; i++) x[i] *= 0.94 / pk; // piek op −0,5 dB
+  return { blob: wavBlob([x], sr), name: 'Voorbeeld-track-demo.wav', secs: Math.round(dur), example: true, at: Date.now() };
+}
+let exampleBusy = false;
+async function addExample() {
+  if (exampleBusy || recs.some((r) => r.example)) return; exampleBusy = window.exampleBusyNow = true; renderRecs();
+  try { const r = await makeExample(); recs.push(r); recs.sort((a, b) => (b.example ? 1 : 0) - (a.example ? 1 : 0) || b.at - a.at); renderRecs(); $('showRecs').classList.add('dotnew'); } catch (e) {}
+  exampleBusy = window.exampleBusyNow = false; renderRecs();
+}
+const _openDemo = openDemo;
+openDemo = async (...a) => { await _openDemo(...a); setTimeout(addExample, 50); };
+$('showRecs').addEventListener('click', () => $('showRecs').classList.remove('dotnew'));

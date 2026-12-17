@@ -41,6 +41,12 @@ Grenzen (eerlijk):
 - Laag/midden/hoog splitst op toonhoogte, niet per instrument.
 - Nog niet getest met echte opnames van de S-1 en T-8.
 
+## Demo
+
+- De synth-demo speelt twee octaven hoger (A3–A4), zodat je hem ook via de iPhone-speaker hoort. Testhaakjes (`DEMO_TEST`) spelen op de oude hoogte, zodat de metingen vergelijkbaar blijven. Herkenning gemeten: gelijk of iets beter.
+- In de demo staat onder Bewaard een voorbeeld-opname (46 sec, F♯-mineur, 124 BPM, swing 58%) om de analyse te laten zien. Analyse vindt: 124 BPM, F♯-mineur, swing 58%, kick F♯1 past, intro/opbouw/drop/break/drop 2 op de maat.
+- Stilteschakelaar iPhone: de demo zet het geluid op het mediakanaal ('playback'), anders hoor je niets.
+
 ## Bewaren op het toestel (`app/library.js`)
 
 Opnames en foto's staan in IndexedDB, klanken in localStorage. Ze blijven staan na sluiten.

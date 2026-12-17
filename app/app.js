@@ -210,6 +210,7 @@ function drawVidFrame(g, w, h, st) {
 async function openInput(deviceId) {
   stopAll();
   if ('audioSession' in navigator) { try { navigator.audioSession.type = 'play-and-record'; } catch (e) {} }
+  if (_unmute) { _unmute.pause(); _unmute = null; }
   const a = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 }, latency: { ideal: 0 } };
   if (deviceId) a.deviceId = { exact: deviceId };
   stream = await navigator.mediaDevices.getUserMedia({ audio: a });
@@ -259,6 +260,7 @@ function lostInput() {
 
 async function openDemo() {
   stopAll();
+  unmuteIOS();
   await setupCtx();
   const out = ctx.createGain(); out.gain.value = 0.5;
   connectAll(out); out.connect(ctx.destination);
@@ -300,7 +302,8 @@ async function openDemo() {
         else if (shp === 's135') o.setPeriodicWave(partialWave('s135', [1, 0, 1 / 3, 0, 1 / 5]));
         else if (shp === 'noise') { o.type = 'sine'; const n = ctx.createBufferSource(), ng = ctx.createGain(); n.buffer = noiseBuf; n.loop = true; ng.gain.value = 0.5; n.connect(ng).connect(f); n.start(t); n.stop(t + spb * 3.7); }
         else o.type = shp;
-        o.frequency.value = 440 * Math.pow(2, (seq[(s / 2) % 8] - 69) / 12);
+        const up = beat || window.DEMO_TEST ? 0 : window.DEMO_OCT != null ? window.DEMO_OCT : 24; // synth-demo hoger: een iPhone-speaker laat onder ±200 Hz bijna niets horen
+        o.frequency.value = 440 * Math.pow(2, (seq[(s / 2) % 8] + up - 69) / 12);
         const sweep = 0.5 + 0.5 * Math.sin((t - demoNodes.start) * 0.35);
         f.type = 'lowpass';
         if (beat) { f.Q.value = 9; f.frequency.value = 200 + sweep * 2600; } else { f.Q.value = 1; f.frequency.value = 2500 + sweep * 6000; }
@@ -322,6 +325,15 @@ async function openDemo() {
   go();
 }
 
+// iPhone: met de stilteschakelaar aan is webgeluid standaard stil. 'playback' (Safari 16.4+) of een stil
+// <audio>-element zet het geluid op het mediakanaal, zodat je de demo wel hoort.
+let _unmute = null;
+function unmuteIOS() {
+  if ('audioSession' in navigator) { try { navigator.audioSession.type = 'playback'; } catch (e) {} return; }
+  if (_unmute) return;
+  const b = wavBlob([new Float32Array(4410)], 44100); _unmute = new Audio(URL.createObjectURL(b)); _unmute.loop = true; _unmute.volume = 0.01;
+  _unmute.setAttribute('playsinline', ''); _unmute.play().catch(() => {});
+}
 const _waves = {};
 function pulseWave(d = 0.25) {
   // pulsgolf: de browser heeft die niet ingebouwd, dus zelf opbouwen uit boventonen
@@ -1085,6 +1097,7 @@ const TOUR = [
   [() => document.querySelector('.panel.small'), 'Tik een klein beeld om het groot te maken. Met het rastericoon kies je een ander beeld.'],
   [() => $('tabs'), 'Synth voor je klank, Beat voor je drumcomputer (tempo, swing, kick), A/B om klanken te vergelijken.'],
   [() => $('dock'), 'Stilzetten om rustig te kijken, de rode knop om op te nemen. Je opnames vind je rechts.'],
+  [() => (demoNodes ? $('showRecs') : null), 'Onder Bewaard staat een voorbeeld-opname. Tik op Analyseer: dan zie je wat de app van een opname maakt.'],
 ];
 let tourI = 0;
 function startTour() { if ($('stage').hidden) return; $('tour').hidden = false; tourGo(0); }
@@ -1391,13 +1404,13 @@ function toggleRec() {
 }
 function renderRecs() {
   const ul = $('recList'); ul.innerHTML = '';
-  recUrls.forEach((u) => URL.revokeObjectURL(u)); recUrls = [];
-  if (!recs.length) { ul.innerHTML = '<li class="empty">Nog geen opnames. Tik op de rode knop.</li>'; return; }
+  const old = recUrls; recUrls = []; setTimeout(() => old.forEach((u) => URL.revokeObjectURL(u)), 4000); // later vrijgeven: anders breekt een speler die net laadt
+  if (!recs.length) { ul.innerHTML = '<li class="empty">' + (window.exampleBusyNow ? 'Voorbeeld-opname wordt klaargezet…' : 'Nog geen opnames. Tik op de rode knop.') + '</li>'; return; }
   recs.forEach((r) => {
     const li = document.createElement('li');
     const a = document.createElement('audio'); a.controls = true; a.src = URL.createObjectURL(r.blob); recUrls.push(a.src);
     const t = document.createElement('div'); t.className = 'rechead';
-    const tn = document.createElement('span'); tn.textContent = r.name + ' · ' + r.secs + ' sec' + (r.saved ? ' · gedeeld' : '') + (r.stored === false ? ' · niet bewaard' : '');
+    const tn = document.createElement('span'); tn.textContent = (r.example ? 'Voorbeeld · ' : '') + r.name + ' · ' + r.secs + ' sec' + (r.saved ? ' · gedeeld' : '') + (r.stored === false ? ' · niet bewaard' : '');
     const del = document.createElement('button'); del.className = 'mini'; del.setAttribute('aria-label', r.name + ' verwijderen'); del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"></path></svg>';
     del.onclick = () => { if (confirm('Opname ' + r.name + ' verwijderen?')) delRec(r); };
     t.append(tn, del);
