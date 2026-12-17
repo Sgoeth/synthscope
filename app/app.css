@@ -247,7 +247,7 @@ body.listmode .coachg{height:130px;flex:none}
 #coachNums{font-size:12px}
 
 /* video */
-#saveLast{width:100%;margin-top:10px}
+#saveLast{width:auto;margin-top:0}#recs .row:has(#saveLast){margin-top:10px}
 .vidwrap{display:flex;justify-content:center;margin:10px 0}
 #cVid{width:auto;height:min(46vh,380px);aspect-ratio:9/16;border-radius:14px;background:#0B0D10}
 .vidlab{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
@@ -286,3 +286,4 @@ dialog.andlg{width:min(96vw,560px);max-height:92vh;overflow:auto;padding:14px;ov
 .ansplit{display:flex;flex-wrap:wrap;gap:8px}.ansplit button{flex:1 1 auto;font-size:14px;min-height:42px}
 #recList .ar3 button{flex:1}
 .andlg .ancard button:not(.main){border-color:var(--line)}
+#recs .row:has(#saveLast) button{white-space:nowrap;font-size:15px;padding:0 10px;flex:1}

@@ -479,3 +479,12 @@ $('anSplitBand').onclick = () => shareFiles(splitBands());
 $('anSplitDrop').onclick = () => { const s = AN.cur.sec.find((x) => /^Drop/.test(x.name)); if (s) shareFiles([secFile(s)]); };
 $('anShare').onclick = shareSummary;
 addEventListener('resize', () => { AN.cols = null; drawAn(); });
+
+// ---------- bestand openen (bijv. een export uit Ableton of een opname uit Bestanden) ----------
+$('openFile').onclick = () => $('fileIn').click();
+$('fileIn').onchange = async () => {
+  const f = $('fileIn').files[0]; $('fileIn').value = ''; if (!f) return;
+  let secs = 0; try { secs = Math.round((await decodeRec(f)).duration); } catch (e) { alert('Dit bestand kan ik niet openen. Probeer WAV, M4A, MP3 of AIFF.'); return; }
+  const r = { blob: f, name: f.name, secs, saved: true }; // staat al op je toestel
+  recs.unshift(r); renderRecs(); $('recs').hidden = false; openAnalyse(r);
+};
