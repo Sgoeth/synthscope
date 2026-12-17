@@ -250,10 +250,6 @@ body.listmode .coachg{height:130px;flex:none}
 
 /* video */
 #saveLast{width:auto;margin-top:0}#recs .row:has(#saveLast){margin-top:10px}
-.vidwrap{display:flex;justify-content:center;margin:10px 0}
-#cVid{width:auto;height:min(46vh,380px);aspect-ratio:9/16;border-radius:14px;background:#0B0D10}
-.vidlab{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
-.vidlab input{font:600 16px Figtree,sans-serif;color:var(--ink);background:var(--glass);border:1px solid var(--edge);border-radius:12px;padding:10px 12px}
 .vidprog{margin-top:10px}.vidprog div{width:0;height:100%;background:var(--acc);border-radius:inherit}
 
 /* apparatenlijst in instellingen */
@@ -285,7 +281,6 @@ dialog.andlg{width:min(96vw,560px);max-height:92vh;overflow:auto;padding:14px;ov
 .anins i{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font:700 12px Figtree,sans-serif;font-style:normal;background:rgba(var(--accrgb),.16);color:var(--acc)}
 .anins li.an-warn i{background:rgba(255,154,92,.18);color:var(--warn)}
 .anins li.an-ok i{background:rgba(124,196,255,.18);color:var(--good)}
-.ansplit{display:flex;flex-wrap:wrap;gap:8px}.ansplit button{flex:1 1 auto;font-size:14px;min-height:42px}
 #recList .ar3 button{flex:1}
 .andlg .ancard button:not(.main){border-color:var(--line)}
 #recs .row:has(#saveLast) button{white-space:nowrap;font-size:15px;padding:0 10px;flex:1}
@@ -301,16 +296,12 @@ dialog.andlg{width:min(96vw,560px);max-height:92vh;overflow:auto;padding:14px;ov
 .sndcard div{display:flex;flex-direction:column;min-width:0;position:relative;flex:1}
 .sndcard b{font-size:15px}.sndcard small{color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sndcard .tagline{font-size:12px;font-weight:700;color:var(--acc)}
-.sndcard .hasphoto{position:absolute;right:0;top:0;font-style:normal;font-size:13px}
 dialog.snddlg{width:min(96vw,480px);max-height:92vh;overflow:auto}
 .sndname{font:700 20px 'Bricolage Grotesque',sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:1px dashed var(--line);padding:4px 0;flex:1;min-width:0}
 .sndmeta{font-size:13px;color:var(--mute);margin:0 0 8px}
 #cSnd{height:120px;background:var(--track);border-radius:14px}
-.sndphoto{margin:10px 0;display:flex;flex-direction:column;gap:8px}
-.sndphoto img{width:100%;max-height:260px;object-fit:cover;border-radius:14px}
 #sndNote{width:100%;font:15px/1.4 Figtree,sans-serif;color:var(--ink);background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:10px 12px;resize:vertical}
 .snddlg .row{margin-top:8px}
-.anloop{margin-bottom:10px}.anloop small{display:block;margin-bottom:6px}
 .seg{display:flex;gap:6px}.seg button{flex:1;min-height:42px;font-size:14px;padding:0 6px;border-color:var(--line)}
 #showRecs{position:relative}#showRecs.dotnew::after{content:'';position:absolute;top:8px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 /* terugkijken, lezen, zoomen */

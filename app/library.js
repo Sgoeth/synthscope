@@ -1,5 +1,5 @@
-// Timbrescope · bewaren op het toestel (opnames, foto's) en het klankdagboek
-// Opnames en foto's staan in IndexedDB. Klanken (A/B) staan in localStorage ('ss-ab'), foto's apart in IndexedDB.
+// Timbrescope · bewaren op het toestel (opnames) en het klankdagboek
+// Opnames staan in IndexedDB. Klanken (A/B) staan in localStorage ('ss-ab'). Store 'photos' blijft voor oude foto's.
 'use strict';
 const DB = {
   p: null,
@@ -47,7 +47,7 @@ share = async (r) => { await _share(r); if (r.saved && r.id) DB.put('recs', { id
 
 // ---------- klankdagboek ----------
 const TAGS = ['Bas', 'Lead', 'Pad', 'Acid', 'Kick', 'Hat', 'Perc', 'FX'];
-let sndFilter = '', sndCur = null, photoUrls = [];
+let sndFilter = '', sndCur = null;
 const saveAB = () => { try { localStorage.setItem('ss-ab', JSON.stringify(AB)); } catch (e) {} };
 const fmtDate = (t) => new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
 function sndMeta(x) {
@@ -80,46 +80,23 @@ function renderSnd() {
     const d = document.createElement('div'), b = document.createElement('b'), m = document.createElement('small');
     b.textContent = x.name; m.textContent = sndMeta(x); d.append(b, m);
     if ((x.tags || []).length) { const t = document.createElement('span'); t.className = 'tagline'; t.textContent = x.tags.join(' · '); d.appendChild(t); }
-    if (x.photo) { const p = document.createElement('i'); p.className = 'hasphoto'; p.textContent = '📷'; p.setAttribute('aria-label', 'met foto'); d.appendChild(p); }
     li.append(c, d); li.onclick = li.onkeydown = (e) => { if (e.type === 'keydown' && e.key !== 'Enter') return; openSnd(x); };
     ul.appendChild(li); requestAnimationFrame(() => drawWaveIn(c, x.wave));
   });
 }
 async function openSnd(x) {
-  sndCur = x; photoUrls.forEach((u) => URL.revokeObjectURL(u)); photoUrls = [];
+  sndCur = x;
   $('sndName').value = x.name; $('sndMeta').textContent = sndMeta(x) + (x.dev ? '' : '');
   $('sndNote').value = x.note || '';
   const te = $('sndTagEdit'); te.innerHTML = '';
   TAGS.forEach((t) => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-pressed', (x.tags || []).includes(t)); b.onclick = () => { x.tags = x.tags || []; const i = x.tags.indexOf(t); i >= 0 ? x.tags.splice(i, 1) : x.tags.push(t); b.setAttribute('aria-pressed', i < 0); saveAB(); }; te.appendChild(b); });
-  $('sndImg').hidden = true; $('sndPhoto').textContent = '📷 Foto van je knoppen';
-  if (x.photo) { try { const blob = await DB.get('photos', x.num); if (blob) { const u = URL.createObjectURL(blob); photoUrls.push(u); $('sndImg').src = u; $('sndImg').hidden = false; $('sndPhoto').textContent = 'Andere foto'; } } catch (e) {} }
   $('sndCmp').textContent = ctx ? 'Vergelijk met live' : 'Vergelijk met live (eerst aansluiten)'; $('sndCmp').disabled = !ctx;
   if (!$('sndDlg').open) $('sndDlg').showModal();
   requestAnimationFrame(() => drawWaveIn($('cSnd'), x.wave, true));
 }
 function closeSnd() { if (sndCur) { sndCur.name = $('sndName').value.trim() || sndCur.name; sndCur.note = $('sndNote').value; saveAB(); } $('sndDlg').close(); renderSnd(); renderAB(); }
-async function shrinkPhoto(file) { // max 1280 px, JPEG: past ruim op het toestel
-  const img = await createImageBitmap(file).catch(() => null); if (!img) return file;
-  const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return new Promise((r) => c.toBlob((b) => r(b || file), 'image/jpeg', 0.85));
-}
+// oude foto's (functie bestaat niet meer) opruimen bij verwijderen
 function delPhoto(num) { DB.del('photos', num).catch(() => {}); }
-function shareSnd() { // kaart 1080×1350 met golf, gegevens, notitie
-  const x = sndCur; if (!x) return; closeSndFields();
-  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const g = cv.getContext('2d'), acc = VID_ACC[S.accent] || VID_ACC.amber;
-  const gr = g.createLinearGradient(0, 0, 0, 1350); gr.addColorStop(0, '#1F232A'); gr.addColorStop(1, '#0B0D10'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
-  g.textBaseline = 'top'; g.fillStyle = '#F2F4F7'; g.font = "700 72px 'Bricolage Grotesque', sans-serif"; g.fillText(x.name, 80, 110, 920);
-  g.fillStyle = '#A3ABB5'; g.font = '600 34px Figtree, sans-serif'; g.fillText(sndMeta(x), 80, 210, 920);
-  let mx = 1e-3; x.wave.forEach((v) => (mx = Math.max(mx, Math.abs(v))));
-  g.strokeStyle = acc; g.lineWidth = 10; g.lineJoin = 'round'; g.shadowColor = acc; g.shadowBlur = 30; g.beginPath();
-  x.wave.forEach((v, i) => { const px = 80 + (i / (x.wave.length - 1)) * 920, py = 560 - (v / mx) * 220; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); g.shadowBlur = 0;
-  g.fillStyle = '#F2F4F7'; g.font = '600 38px Figtree, sans-serif'; let y = 880, line = '';
-  for (const w of (x.note || '').split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > 920 && line) { g.fillText(line, 80, y); y += 52; line = w; } else line = t; }
-  if (line) g.fillText(line, 80, y);
-  g.fillStyle = '#A3ABB5'; g.font = '600 30px Figtree, sans-serif'; g.textAlign = 'right'; g.fillText('Timbrescope', 1000, 1270);
-  cv.toBlob((b) => b && shareFiles([new File([b], x.name.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.png', { type: 'image/png' })]), 'image/png');
-}
 function closeSndFields() { if (sndCur) { sndCur.name = $('sndName').value.trim() || sndCur.name; sndCur.note = $('sndNote').value; saveAB(); } }
 
 $('tabRecs').onclick = () => showPane('recs');
@@ -133,18 +110,10 @@ $('sndAdd').onclick = () => {
 $('sndClose').onclick = closeSnd;
 $('sndDlg').addEventListener('cancel', (e) => { e.preventDefault(); closeSnd(); });
 $('sndName').oninput = closeSndFields; $('sndNote').oninput = closeSndFields;
-$('sndPhoto').onclick = () => $('sndPhotoIn').click();
-$('sndPhotoIn').onchange = async () => {
-  const f = $('sndPhotoIn').files[0]; $('sndPhotoIn').value = ''; if (!f || !sndCur) return;
-  closeSndFields(); // eerst naam en notitie vasthouden
-  try { await DB.put('photos', await shrinkPhoto(f), sndCur.num); sndCur.photo = true; saveAB(); openSnd(sndCur); }
-  catch (e) { $('sndPhoto').textContent = 'Foto bewaren lukte niet'; }
-};
 $('sndCmp').onclick = () => {
   const i = AB.indexOf(sndCur); closeSnd(); if (i < 0 || !ctx) return;
   $('recs').hidden = true; abIdx = i; showView('ab'); renderAB();
 };
-$('sndShare').onclick = shareSnd;
 $('sndDel').onclick = () => {
   const x = sndCur; if (!x || !confirm(x.name + ' verwijderen?')) return;
   const i = AB.indexOf(x); if (i >= 0) AB.splice(i, 1); if (abIdx >= AB.length || abIdx === i) abIdx = -1;

@@ -9,7 +9,7 @@ Webapp zonder build-stap (HTML, CSS en JavaScript). Werkend prototype voor de la
 
 ## Inhoud
 
-- `app/`: de app. Golf met historie, vorm herkennen (incl. pulsbreedte), toonhoogte over tijd, spectrogram, spectrum, knop-coach (envelope, filter, LFO), A/B vergelijken, beat-view met swing en kick-stemming, opnemen, laatste 30 sec bewaren, opname analyseren, bestand openen (WAV, M4A, MP3, AIFF), loop op de maat, bijknippen met fades, slimme bestandsnamen, klankdagboek (foto, notitie, labels, vergelijk met live), terugkijken na Stilzetten (30 sec), beeld bewaren (PNG), tikken om te lezen, knijpen om te zoomen, opnames blijven bewaard op het toestel, video 9:16, intro en rondleiding, instellingen.
+- `app/`: de app. Golf met historie, vorm herkennen (incl. pulsbreedte), toonhoogte over tijd, spectrogram, spectrum, knop-coach (envelope, filter, LFO), A/B vergelijken, beat-view met swing en kick-stemming, opnemen, laatste 30 sec bewaren, opname analyseren, bestand openen (WAV, M4A, MP3, AIFF), slimme bestandsnamen, klankdagboek (notitie, labels, vergelijk met live), terugkijken na Stilzetten (30 sec), beeld bewaren (PNG), tikken om te lezen, knijpen om te zoomen, opnames blijven bewaard op het toestel, intro en rondleiding, instellingen.
 - `apparaten-en-app-store.md`: welke apparaten werken (met bronnen) en voorstel voor App Store-tekst en zoekwoorden.
 - `test/`: USB-test. Checkt of de iPhone het geluid van de S-1 / T-8 via USB-C binnenkrijgt.
 - `fonts/`: Bricolage Grotesque en Figtree (gedeeld door app en test).
@@ -31,14 +31,13 @@ Testhaakje: `window.DEMO_TEST` (vaste cutoff, LFO, ADSR, golfvorm) en `window.DE
 
 ## Opname analyseren (`app/analyse.js`)
 
-Na een opname: Opnames → Analyseer. Bovenaan een samenvatting met 3 tips, daaronder een tijdlijn om door te scrubben (noot, vorm, filter, niveau per moment), inzichten en opsplitsen (per stuk, laag/midden/hoog, alleen de drop).
+Na een opname: Opnames → Analyseer. Bovenaan een samenvatting met 3 tips, daaronder een tijdlijn om door te scrubben (noot, vorm, filter, niveau per moment), en inzichten.
 
 Getest met een gemaakte track (intro, opbouw met filter, drop, break, drop 2): tempo 118/124/132 BPM goed, swing 50/58/67% goed, stukken precies op de maat, filter-opbouw gevonden, toonsoort F♯-mineur goed, clipping gevonden.
 
 Grenzen (eerlijk):
 - Stuknamen (intro, opbouw, drop, break) zijn een gok op basis van niveau en kick.
 - Kick-toon alleen als de losse kicks het eens zijn. Speelt de bas er hard doorheen, dan zegt de app "niet zeker".
-- Laag/midden/hoog splitst op toonhoogte, niet per instrument.
 - Nog niet getest met echte opnames van de S-1 en T-8.
 
 ## Demo
@@ -49,13 +48,16 @@ Grenzen (eerlijk):
 
 ## Bewaren op het toestel (`app/library.js`)
 
-Opnames en foto's staan in IndexedDB, klanken in localStorage. Ze blijven staan na sluiten.
+Opnames staan in IndexedDB, klanken in localStorage. Ze blijven staan na sluiten.
 Let op: Safari kan opgeslagen gegevens van websites opruimen als je de site 7 dagen niet gebruikt. Zet de app op je beginscherm, dan geldt dat niet. Belangrijke opnames: altijd ook Bewaar/deel.
 
 ## Tipregel en Jam-stand (`app/tools.js`)
 - Tipregel: één korte tip onderin het grote beeld (stemming, kick-toon, swing, te hard). Alleen als de meting stabiel is; wisselt hooguit elke 2,5 sec.
 - Jam-stand (knop Jam bovenin; uitleg in de demo-tour en een eenmalige hint na 1 minuut spelen met een echte ingang): groot getal + het grote beeld, de rest verdwijnt. Synth: noot + cent. Beat: kick-toon + swing. Bedoeld om op armlengte af te lezen tijdens het spelen. Mockup: `docs/groot-mockup.png` (variant B gekozen).
 - Volgorde daarna: digitale clipping als tip → nazoeken of kick + bas samen via USB binnenkomen → pas dan kick/bas-check. Geparkeerd: drive-herkenning, S-1-hints, auto-hold.
+
+## Weggehaald (focus)
+Video 9:16 voor social media, knippen en exporteren (loops, splitsen, stilte weg), foto + deelplaatje bij klanken. Oude foto's worden nog opgeruimd bij verwijderen.
 
 ## Ontwerp
 

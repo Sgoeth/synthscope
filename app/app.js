@@ -135,77 +135,8 @@ function saveLast() {
   addRec({ blob: wavBlob(ring.slice(), ctx.sampleRate), name: 'timbrescope-laatste-' + secs + 's-' + new Date().toISOString().slice(11, 19).replace(/:/g, '-') + '.wav', secs });
 }
 
-// ---------- video voor social media (9:16) ----------
-// De opname wordt opnieuw afgespeeld (stil) en tegelijk getekend en opgenomen. Duurt even lang als de opname.
+// kleuren voor gedeelde plaatjes (analyse-samenvatting)
 const VID_ACC = { amber: '#FFB547', mint: '#5EE0C8', violet: '#B79CFF' };
-let vidBusy = null;
-function openVideo(r) {
-  vidBusy = { r }; $('vidTitle').value = S.vtitle || ''; $('vidProg').style.width = '0%';
-  $('vidMsg').textContent = r.secs + ' sec · staand 9:16 · duurt ' + r.secs + ' sec om te maken'; $('vidGo').hidden = false; $('vidShare').hidden = true; $('vidGo').disabled = false;
-  drawVidFrame($('cVid').getContext('2d'), 720, 1280, { title: $('vidTitle').value || 'Timbrescope', hist: [], note: '', prog: 0 });
-  $('vidDlg').showModal();
-}
-async function makeVideo() {
-  const r = vidBusy.r, title = $('vidTitle').value.trim(); S.vtitle = title; save();
-  $('vidGo').disabled = true; $('vidMsg').textContent = 'Video maken… laat de app open.';
-  let buf; try { buf = await ctx.decodeAudioData(await r.blob.arrayBuffer()); } catch (e) { $('vidMsg').textContent = 'Deze opname kan ik niet openen als video.'; return; }
-  const cv = $('cVid'), g = cv.getContext('2d');
-  const src = ctx.createBufferSource(); src.buffer = buf;
-  const anV = ctx.createAnalyser(); anV.fftSize = 4096; const td = new Float32Array(anV.fftSize);
-  const dest = ctx.createMediaStreamDestination(); src.connect(anV); src.connect(dest);
-  const vs = cv.captureStream(30); vs.addTrack(dest.stream.getAudioTracks()[0]);
-  const mime = ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
-  let mr; try { mr = new MediaRecorder(vs, mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : undefined); } catch (e) { $('vidMsg').textContent = 'Video opnemen werkt niet in deze browser.'; return; }
-  const parts = []; mr.ondataavailable = (e) => e.data.size && parts.push(e.data);
-  const st = { title: title || 'Timbrescope', hist: [], note: '', prog: 0, lastSnap: 0, lastPitch: 0, f0: 0 };
-  let raf = 0; const t0 = ctx.currentTime + 0.1;
-  const frame = () => {
-    raf = requestAnimationFrame(frame);
-    const el = ctx.currentTime - t0; st.prog = Math.max(0, Math.min(1, el / buf.duration));
-    anV.getFloatTimeDomainData(td); const now = performance.now();
-    if (now - st.lastPitch > 100) { st.lastPitch = now; st.f0 = pitch(td, ctx.sampleRate); if (st.f0) { const n = noteOf(st.f0); st.note = n.name + ' · ' + fmtHz(st.f0); } }
-    let pk = 0; for (let i = td.length - 1024; i < td.length; i++) pk = Math.max(pk, Math.abs(td[i]));
-    if (pk > 0.003 && now - st.lastSnap > 110) { st.lastSnap = now; st.hist.unshift(vidSnap(td, st.f0)); if (st.hist.length > 9) st.hist.pop(); } // bij stilte: laatste golf laten staan
-    drawVidFrame(g, cv.width, cv.height, st); $('vidProg').style.width = st.prog * 100 + '%';
-  };
-  mr.onstop = () => {
-    cancelAnimationFrame(raf);
-    const ext = (mr.mimeType || mime).includes('mp4') ? 'mp4' : 'webm';
-    vidBusy.video = new File([new Blob(parts, { type: mr.mimeType || mime })], r.name.replace(/\.[a-z0-9]+$/, '') + '-video.' + ext, { type: mr.mimeType || mime });
-    $('vidMsg').textContent = 'Klaar: ' + Math.round(vidBusy.video.size / 1e5) / 10 + ' MB. Deel naar Instagram, TikTok of Foto\'s.';
-    $('vidGo').hidden = true; $('vidShare').hidden = false; $('vidProg').style.width = '100%';
-  };
-  src.onended = () => setTimeout(() => mr.state !== 'inactive' && mr.stop(), 250);
-  mr.start(1000); src.start(t0); frame();
-}
-async function shareVideo() {
-  const f = vidBusy && vidBusy.video; if (!f) return;
-  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: f.name }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-}
-function vidSnap(td, f0) { // 2 perioden vanaf een stijgende nuldoorgang, 240 punten
-  const sr = ctx.sampleRate, per = f0 ? sr / f0 : 400, len = Math.min(td.length / 2, Math.round(per * 2));
-  let st = td.length - len - 1; for (let i = td.length - len - 2; i > td.length - len - 2 - per && i > 1; i--) if (td[i - 1] < 0 && td[i] >= 0) { st = i; break; }
-  let mx = 1e-4; for (let i = st; i < st + len; i++) mx = Math.max(mx, Math.abs(td[i]));
-  const out = new Float32Array(240); for (let i = 0; i < 240; i++) out[i] = td[st + Math.floor((i / 239) * (len - 1))] / mx;
-  return out;
-}
-function drawVidFrame(g, w, h, st) {
-  const acc = VID_ACC[S.accent] || VID_ACC.amber, gr = g.createLinearGradient(0, 0, 0, h);
-  gr.addColorStop(0, '#1F232A'); gr.addColorStop(1, '#0B0D10'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#F2F4F7'; g.font = "700 56px 'Bricolage Grotesque', sans-serif"; g.textBaseline = 'top'; g.fillText(st.title, 56, 110, w - 112);
-  g.fillStyle = '#A3ABB5'; g.font = '600 32px Figtree, sans-serif'; g.fillText(st.note || ' ', 56, 186);
-  const x0 = 56, x1 = w - 56, mid = h * 0.56, amp = h * 0.13;
-  for (let k = st.hist.length - 1; k >= 0; k--) {
-    const p = st.hist[k], y0 = mid - k * 34; g.beginPath();
-    for (let i = 0; i < p.length; i++) { const x = x0 + (i / (p.length - 1)) * (x1 - x0), y = y0 - p[i] * amp; i ? g.lineTo(x, y) : g.moveTo(x, y); }
-    g.lineJoin = 'round'; g.lineCap = 'round';
-    if (k === 0) { g.strokeStyle = acc; g.lineWidth = 9; g.shadowColor = acc; g.shadowBlur = 28; } else { g.strokeStyle = 'rgba(163,171,181,' + (0.55 - k * 0.055) + ')'; g.lineWidth = 3; g.shadowBlur = 0; }
-    g.stroke(); g.shadowBlur = 0;
-  }
-  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(56, h - 150, w - 112, 8); g.fillStyle = acc; g.fillRect(56, h - 150, (w - 112) * st.prog, 8);
-  g.fillStyle = '#A3ABB5'; g.font = '600 28px Figtree, sans-serif'; g.textAlign = 'right'; g.fillText('Timbrescope', w - 56, h - 120); g.textAlign = 'left';
-}
 
 async function openInput(deviceId) {
   stopAll();
@@ -1450,8 +1381,7 @@ function renderRecs() {
     t.append(tn, del);
     const ab = document.createElement('button'); ab.className = 'main'; ab.textContent = 'Analyseer'; ab.onclick = () => openAnalyse(r);
     const b = document.createElement('button'); b.textContent = r.saved ? 'Deel opnieuw' : 'Bewaar/deel'; b.onclick = () => share(r);
-    const vb = document.createElement('button'); vb.textContent = 'Video'; vb.onclick = () => openVideo(r);
-    const row = document.createElement('div'); row.className = 'row ar3'; row.append(ab, b, vb);
+    const row = document.createElement('div'); row.className = 'row'; row.append(ab, b);
     li.append(t, a, row); ul.appendChild(li);
   });
 }
@@ -1661,8 +1591,6 @@ $('freeze').onclick = () => { frozen = !frozen; $('freeze').setAttribute('aria-p
 $('rec').onclick = toggleRec;
 $('showRecs').onclick = () => { $('recs').hidden = !$('recs').hidden; renderRecs(); };
 $('saveLast').onclick = saveLast;
-$('vidGo').onclick = makeVideo; $('vidShare').onclick = shareVideo;
-$('vidClose').onclick = () => { $('vidDlg').close(); };
 $('abSave').onclick = abSave;
 addEventListener('beforeunload', (e) => { if (recs.some((r) => r.stored === false && !r.saved)) { e.preventDefault(); e.returnValue = ''; } }); // alleen als bewaren op het toestel mislukte
 initPanels();
