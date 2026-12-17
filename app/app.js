@@ -1435,7 +1435,7 @@ const SETTINGS_UI = [
   { lang: true, t: 'Taal', s: 'De app start opnieuw in de gekozen taal.' },
   { h: 'Uiterlijk' },
   { k: 'accent', t: 'Kleur', s: 'Accentkleur van de hele app.', o: [['amber', SW('#FFB547') + 'Amber'], ['mint', SW('#5EE0C8') + 'Mint'], ['violet', SW('#B79CFF') + 'Violet']] },
-  { k: 'theme', t: 'Weergave', s: 'Automatisch volgt je iPhone. Zwart is echt zwart: rustig in het donker en zuinig op een OLED-scherm.', o: [['auto', 'Automatisch'], ['dark', 'Donker'], ['light', 'Licht'], ['black', 'Zwart']] },
+  { k: 'theme', t: 'Weergave', s: 'Automatisch volgt je toestel. Zwart is echt zwart: rustig in het donker en zuinig op een OLED-scherm.', o: [['auto', 'Automatisch'], ['dark', 'Donker'], ['light', 'Licht'], ['black', 'Zwart']] },
   { k: 'text', t: 'Tekstgrootte', s: 'Groter is makkelijker af te lezen op afstand.', o: [['normaal', 'Normaal'], ['groot', 'Groot']] },
   { h: 'Indeling' },
   { k: 'layout', t: 'Indeling', s: 'Groot + 2 klein: alles op één scherm. Alles onder elkaar: scrollen, alle beelden tegelijk.', o: [['stage', 'Groot + 2 klein'], ['list', 'Alles onder elkaar']] },
@@ -1456,7 +1456,7 @@ const SETTINGS_UI = [
   { k: 'a4', t: 'Stemtoon A4', s: 'Verandert de nootnaam en de cents. De meting zelf blijft hetzelfde.', o: [[440, '440 Hz'], [442, '442 Hz'], [432, '432 Hz']] },
   { k: 'names', t: 'Nootnamen', s: 'Kruisen of mollen.', o: [['sharp', 'C♯ D♯ F♯'], ['flat', 'D♭ E♭ G♭']] },
   { h: 'Overig' },
-  { k: 'wake', t: 'Scherm aan houden', s: 'Je iPhone gaat niet op slot zolang de app luistert.', o: [[true, 'Aan'], [false, 'Uit']] },
+  { k: 'wake', t: 'Scherm aan houden', s: 'Je scherm gaat niet op slot zolang de app luistert.', o: [[true, 'Aan'], [false, 'Uit']] },
   { reset: 'all', t: 'Alles terugzetten', s: 'Alle instellingen en de indeling terug naar standaard. Bewaarde A/B-klanken blijven.', b: 'Alles terugzetten' },
 ];
 
@@ -1517,7 +1517,17 @@ function toggleFocus(card) {
   requestAnimationFrame(drawShapeIcons);
 }
 
-function vis(k) { return S.layout === 'list' ? VIEW_PANELS[view].includes(k) : S.slots[view].includes(k); }
+// brede schermen (tablet, laptop): groot beeld + vier kleine tegelijk
+const WIDE = matchMedia('(min-width: 760px) and (min-height: 600px)');
+const WIDE_ORDER = { synth: ['wave', 'shape', 'sgram', 'change', 'spec', 'ptrack'], ab: ['spec', 'wave', 'change', 'shape', 'sgram', 'ptrack'], beat: ['kick', 'groove', 'lanes', 'bands'] };
+let shown = [];
+function shownPanels() {
+  if (S.layout === 'list') return VIEW_PANELS[view];
+  if (!WIDE.matches) return S.slots[view];
+  const main = S.slots[view][0];
+  return [main, ...WIDE_ORDER[view].filter((k) => k !== main)].slice(0, 5);
+}
+function vis(k) { return shown.includes(k); }
 function showView(v) {
   if (v === 'beat' && view !== 'beat') { kickOnsets.length = 0; swingVals.length = 0; kickHzList.length = 0; } // opnieuw meten
   view = v;
@@ -1527,14 +1537,15 @@ function showView(v) {
 }
 // groot beeld bovenaan, twee kleine eronder (liggend: ernaast)
 function layout() {
-  const list = S.layout === 'list', sl = list ? VIEW_PANELS[view] : S.slots[view];
+  const list = S.layout === 'list', sl = shownPanels(); shown = sl;
+  document.body.classList.toggle('wide', !list && WIDE.matches); $('stage').dataset.n = sl.length;
   document.querySelectorAll('.panel').forEach((p) => {
     let i = sl.indexOf(p.dataset.p);
     if (list && i > 0) i = 0; // alles groot, onder elkaar
     p.style.order = list ? sl.indexOf(p.dataset.p) : '';
     p.hidden = i < 0;
     p.classList.toggle('big', i === 0); p.classList.toggle('small', i > 0);
-    p.style.gridArea = ['m', 'a', 'b'][i] || '';
+    p.style.gridArea = ['m', 'a', 'b', 'c', 'd'][i] || '';
     p.setAttribute('aria-label', i > 0 ? PANELS[p.dataset.p] + ': ' + tx('tik om groot te maken') : PANELS[p.dataset.p]);
   });
   $('ab').hidden = view !== 'ab';
@@ -1555,8 +1566,10 @@ async function keepAwake() {
 document.addEventListener('visibilitychange', keepAwake);
 function swapToMain(k) {
   const sl = S.slots[view], i = sl.indexOf(k);
-  if (i <= 0) return;
-  [sl[0], sl[i]] = [sl[i], sl[0]]; save(); layout();
+  if (i === 0) return;
+  if (i > 0) [sl[0], sl[i]] = [sl[i], sl[0]];
+  else { sl.unshift(k); sl.length = 3; } // breed scherm: een extra beeld wordt het grote
+  save(); layout();
 }
 function openSlotPicker(k) {
   const list = $('slotList'); list.innerHTML = '';
@@ -1618,6 +1631,7 @@ $('abSave').onclick = abSave;
 addEventListener('beforeunload', (e) => { if (recs.some((r) => r.stored === false && !r.saved)) { e.preventDefault(); e.returnValue = ''; } }); // alleen als bewaren op het toestel mislukte
 initPanels();
 addEventListener('resize', () => requestAnimationFrame(drawShapeIcons)); // draaien of volledig scherm
+WIDE.addEventListener('change', () => { if (document.body.classList.contains('live')) layout(); });
 $('slotClose').onclick = () => $('slotDlg').close();
 $('recsClose').onclick = () => ($('recs').hidden = true);
 document.querySelectorAll('[data-focus]').forEach((b) => {

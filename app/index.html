@@ -6,15 +6,18 @@
 <meta name="theme-color" content="#0D0E0F" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ECEDEA" media="(prefers-color-scheme: light)">
 <script>try{var s=JSON.parse(localStorage.getItem('ss-settings')||'{}'),d=document.documentElement;if(s.theme=='dark'||s.theme=='light'||s.theme=='black')d.dataset.theme=s.theme;if(s.accent=='mint'||s.accent=='violet')d.dataset.accent=s.accent}catch(e){}</script>
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="See what your synth or drum machine is doing: waveform, overtones, filter and groove, measured live over USB-C. Built for Roland S-1 and T-8.">
+<link rel="canonical" href="https://sgoeth.github.io/timbrescope/app/">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Timbrescope">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=40"></script>
+<script src="i18n.js?v=41"></script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=40">
+<link rel="stylesheet" href="app.css?v=41">
 </head>
 <body>
 <main>
@@ -34,7 +37,7 @@
     <hr class="introhr">
     <b>Aansluiten</b>
     <ol>
-      <li>Synth of drumcomputer via USB-C in je iPhone. <span class="m">S-1: aanzetten met <b>[C (EXIT)]</b> ingedrukt.</span></li>
+      <li>Synth of drumcomputer via USB-C in je telefoon, tablet of laptop. <span class="m">S-1: aanzetten met <b>[C (EXIT)]</b> ingedrukt.</span></li>
       <li>Tik op Start en sta microfoon toe.</li>
     </ol>
     <div class="row">
@@ -250,14 +253,15 @@
       <li>Wisselende ervaringen: Roland TR-6S, Akai MPC One, Polyend Play+ en Tracker Mini, Elektron Digitakt II</li>
     </ul>
     <p><b>Via een audio-interface</b> (bijv. een kleine USB-C-interface): elk apparaat met een koptelefoon- of line-uitgang. Bijvoorbeeld Korg volca, Behringer TD-3, RD-6 en RD-9, Arturia MicroFreak en MiniFreak, Novation Circuit, modulair, keyboards en gitaar.</p>
-    <p><b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): je iPhone neemt één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.</p>
-    <p><b>Via de microfoon</b> van je iPhone: alles, maar minder precies door de ruimte om je heen.</p>
+    <p><b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.</p>
+    <p><b>Via de microfoon</b> van je toestel: alles, maar minder precies door de ruimte om je heen.</p>
   </details>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
-<script src="app.js?v=40"></script>
-<script src="library.js?v=40"></script>
-<script src="analyse.js?v=40"></script>
-<script src="tools.js?v=40"></script>
+<script src="app.js?v=41"></script>
+<script src="library.js?v=41"></script>
+<script src="analyse.js?v=41"></script>
+<script src="tools.js?v=41"></script>
+<script>if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

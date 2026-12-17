@@ -412,3 +412,25 @@ body.live main{padding-bottom:calc(env(safe-area-inset-bottom) + 106px)}
 .nosig ul{margin:0;padding-left:18px}
 .nosig small{display:block;margin-top:6px;color:var(--mute);font-size:12px}
 body.bigtext .nosig{font-size:15px}
+
+/* ---------- tablet en laptop: groot beeld + vier kleine ---------- */
+body.live.wide main{max-width:1280px}
+body.wide #connect{max-width:560px;width:100%;margin:0 auto}
+body.wide .stage{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"m m" "a b" "c d"}
+body.wide .stage[data-n="4"]{grid-template-areas:"m m" "a b" "c c"}
+body.wide .tiles.strip{max-width:none}
+body.wide .dock{max-width:1280px;margin:0 auto}
+body.wide .dock>.g{max-width:240px}
+@media (min-aspect-ratio:4/3){
+  body.wide .stage{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"m a b" "m c d"}
+  body.wide .stage[data-n="4"]{grid-template-areas:"m a b" "m c c"}
+}
+/* kleine beelden op een groot scherm: uitleg en details mogen blijven */
+body.wide .panel.small .lab{font-size:12.5px}
+body.wide .panel.small .shapes,body.wide .panel.small .pw,body.wide .panel.small .tags{display:flex!important}
+body.wide .panel.small .shapes{display:grid!important}
+body.wide .panel.small .coachlog,body.wide .panel.small #coachNums{display:block!important}
+/* ---------- Jam: strak voor een 9:16-schermopname ---------- */
+body.groot #tabs{display:none!important}
+body.groot .stage .panel.big{border-left:0;border-right:0;border-radius:0}
+body.groot .stage .panel.big .lab .mini{display:none}

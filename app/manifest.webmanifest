@@ -1,8 +1,14 @@
 {
+  "id": "./",
   "name": "Timbrescope",
   "short_name": "Timbrescope",
-  "description": "Zie wat je synth en drumcomputer doen: golf, spectrum, vorm en beat.",
-  "lang": "nl",
+  "description": "See what your synth or drum machine is doing: waveform, overtones, filter and groove, measured live over USB-C.",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "music",
+    "utilities"
+  ],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,8 +16,23 @@
   "background_color": "#0D0E0F",
   "theme_color": "#0D0E0F",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
