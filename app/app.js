@@ -997,23 +997,27 @@ function drawGroove(now, sw, k) {
     g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + r * 0.8 * Math.cos(a), cy - r * 0.8 * Math.sin(a)); g.stroke();
   }
   g.fillStyle = C.ink; g.beginPath(); g.arc(cx, cy, 5 * dpr, 0, 7); g.fill();
-  g.font = f(big ? 24 : 17, 700); g.fillText(sw ? Math.round(sw) + '%' : '–', cx, cy + (big ? 24 : 20) * dpr * TS());
-  if (big || !sw) { g.font = f(12); g.fillStyle = C.mute;
+  const noSwTxt = swingInfo === 'offbeat' ? (big ? tx('zet hats op de 16e om swing te zien') : tx('hats op 16e nodig')) : '';
+  if (!big && !sw && noSwTxt) { g.font = f(12); g.fillStyle = C.mute; g.fillText(noSwTxt, cx, cy + 20 * dpr * TS()); } // klein: uitleg op de plek van het getal, niet over de kick-regel
+  else { g.font = f(big ? 24 : 17, 700); g.fillText(sw ? Math.round(sw) + '%' : '–', cx, cy + (big ? 24 : 20) * dpr * TS()); }
+  if (big) { g.font = f(12); g.fillStyle = C.mute;
     g.fillText(sw ? swingWord(sw) : swingInfo === 'offbeat' ? (big ? tx('zet hats op de 16e om swing te zien') : tx('hats op 16e nodig')) : big ? tx('wacht op hats…') : '', cx, cy + 46 * dpr * TS()); }
   // kick-stemming
   const ty = gh + 36 * dpr * TS(), x0 = 12 * dpr, x1 = w - 12 * dpr, mid = (x0 + x1) / 2;
   g.strokeStyle = 'rgba(' + C.linergb + ',.16)'; g.lineWidth = 6 * dpr; g.beginPath(); g.moveTo(x0, ty); g.lineTo(x1, ty); g.stroke();
   g.lineWidth = 1.5 * dpr;
   for (let c = -50; c <= 50; c += 10) { const x = mid + (c / 50) * (x1 - mid); g.strokeStyle = c ? C.mute : C.acc2; g.beginPath(); g.moveTo(x, ty - (c ? 6 : 10) * dpr); g.lineTo(x, ty + (c ? 6 : 10) * dpr); g.stroke(); }
-  g.textAlign = 'left'; g.fillStyle = C.mute; g.font = f(12);
-  g.fillText('Kick', x0, ty - 20 * dpr);
+  const kTxt = k ? k.name + '  ' + (k.cents > 0 ? '+' : k.cents < 0 ? '−' : '±') + Math.abs(k.cents) + ' cent' : tx('wacht op een kick…');
+  g.font = f(13, 700); const kW = g.measureText(kTxt).width; g.font = f(12);
+  g.textAlign = 'left'; g.fillStyle = C.mute;
+  if (g.measureText('Kick').width + kW + 10 * dpr < x1 - x0) g.fillText('Kick', x0, ty - 20 * dpr); // alleen als het naast de waarde past
   if (k) {
     const x = mid + (Math.max(-50, Math.min(50, k.cents)) / 50) * (x1 - mid);
     g.fillStyle = Math.abs(k.cents) <= 10 ? C.acc2 : C.acc; g.beginPath(); g.arc(x, ty, 8 * dpr, 0, 7); g.fill();
     g.textAlign = 'right'; g.fillStyle = C.ink; g.font = f(13, 700);
-    g.fillText(k.name + '  ' + (k.cents > 0 ? '+' : k.cents < 0 ? '−' : '±') + Math.abs(k.cents) + ' cent', x1, ty - 20 * dpr);
+    g.fillText(kTxt, x1, ty - 20 * dpr);
     if (big) { g.textAlign = 'center'; g.fillStyle = C.mute; g.font = f(12); g.fillText(kickMatch(k, now), mid, ty + 26 * dpr); }
-  } else { g.textAlign = 'right'; g.fillText(tx('wacht op een kick…'), x1, ty - 20 * dpr); }
+  } else { g.textAlign = 'right'; g.fillText(kTxt, x1, ty - 20 * dpr); }
 }
 
 function updateBeat(now) {
