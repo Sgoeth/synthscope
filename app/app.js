@@ -2,6 +2,7 @@
 // Live golf, spectrogram, spectrum, vorm herkennen, A/B vergelijken, beat-view en opnemen.
 // Deze webversie is het werkende prototype voor de latere iPhone-app.
 const $ = (id) => document.getElementById(id);
+i18nDom(document.body); // vaste teksten in de pagina naar de gekozen taal
 const NOTES_S = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const NOTES_F = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
 const nn = (m) => (S.names === 'flat' ? NOTES_F : NOTES_S)[(m + 1200) % 12] + (Math.floor(m / 12) - 1);
@@ -18,14 +19,14 @@ const DEF = {
 };
 // snel = direct reageren, rustig = makkelijker aflezen
 const SPEEDS = {
-  snel: { smooth: 0.15, hold: 400, pitchEvery: 50, shapeMix: 0.6, label: 'Snel' },
-  normaal: { smooth: 0.45, hold: 800, pitchEvery: 80, shapeMix: 0.4, label: 'Normaal' },
-  rustig: { smooth: 0.75, hold: 1500, pitchEvery: 120, shapeMix: 0.25, label: 'Rustig' },
+  snel: { smooth: 0.15, hold: 400, pitchEvery: 50, shapeMix: 0.6, label: tx('Snel') },
+  normaal: { smooth: 0.45, hold: 800, pitchEvery: 80, shapeMix: 0.4, label: tx('Normaal') },
+  rustig: { smooth: 0.75, hold: 1500, pitchEvery: 120, shapeMix: 0.25, label: tx('Rustig') },
 };
 const RANGES = { vol: [30, 16000], bas: [30, 2000] };
 let S = load('ss-settings', DEF);
 S = Object.assign({}, DEF, S, { show: Object.assign({}, DEF.show, S.show || {}), slots: JSON.parse(JSON.stringify(Object.assign({}, DEF.slots, S.slots || {}))) });
-const PANELS = { wave: 'Golf', shape: 'Vorm', ptrack: 'Toonhoogte over tijd', sgram: 'Spectrogram', spec: 'Spectrum', change: 'Knop-coach', lanes: 'Wie speelt wanneer', kick: 'Kicks', bands: 'Laag / midden / hoog', groove: 'Swing + kick-stemming' };
+const PANELS = { wave: tx('Golf'), shape: tx('Vorm'), ptrack: tx('Toonhoogte over tijd'), sgram: tx('Spectrogram'), spec: tx('Spectrum'), change: tx('Knop-coach'), lanes: tx('Wie speelt wanneer'), kick: tx('Kicks'), bands: tx('Laag / midden / hoog'), groove: tx('Swing + kick-stemming') };
 const SYNTH_P = ['wave', 'shape', 'ptrack', 'sgram', 'spec', 'change'];
 const VIEW_PANELS = { synth: SYNTH_P, ab: SYNTH_P, beat: ['kick', 'groove', 'lanes', 'bands'] };
 if (S.slots.beat.join() === 'kick,lanes,bands') S.slots.beat = DEF.slots.beat.slice(); // oude standaard: nieuwe meter tonen
@@ -132,7 +133,7 @@ function wavBlob(chunks, sr) {
 function saveLast() {
   if (!ringLen) return;
   const secs = Math.round(ringLen / ctx.sampleRate);
-  addRec({ blob: wavBlob(ring.slice(), ctx.sampleRate), name: 'timbrescope-laatste-' + secs + 's-' + new Date().toISOString().slice(11, 19).replace(/:/g, '-') + '.wav', secs });
+  addRec({ blob: wavBlob(ring.slice(), ctx.sampleRate), name: 'timbrescope-last-' + secs + 's-' + new Date().toISOString().slice(11, 19).replace(/:/g, '-') + '.wav', secs });
 }
 
 // kleuren voor gedeelde plaatjes (analyse-samenvatting)
@@ -148,7 +149,7 @@ async function openInput(deviceId) {
   await setupCtx();
   src = ctx.createMediaStreamSource(stream);
   connectAll(src);
-  const track = stream.getAudioTracks()[0], label = track.label || 'Ingang';
+  const track = stream.getAudioTracks()[0], label = track.label || tx('Ingang');
   curInput = { id: deviceId || track.getSettings().deviceId || null, label };
   track.onended = () => lostInput();
   setDevice(label, USB_HINT.test(label) ? 'usb' : 'mic');
@@ -184,8 +185,8 @@ function lostInput() {
   document.body.classList.remove('live');
   $('stage').hidden = true; $('tabs').hidden = true; $('dock').hidden = true; $('ab').hidden = true; $('sTiles').hidden = true; $('bTiles').hidden = true; $('stageHint').hidden = true;
   $('connect').hidden = false; $('connectMsg').hidden = false;
-  $('connectMsg').textContent = 'De ingang is weggevallen (kabel los of apparaat uit). Sluit opnieuw aan en tik op Start.' + (recs.length ? ' Je opnames staan onder Bewaard.' : '');
-  setDevice('Geen ingang', '');
+  $('connectMsg').textContent = tx('De ingang is weggevallen (kabel los of apparaat uit). Sluit opnieuw aan en tik op Start.') + (recs.length ? ' ' + tx('Je opnames staan onder Bewaard.') : '');
+  setDevice(tx('Geen ingang'), '');
   cancelAnimationFrame(raf); keepAwake();
 }
 
@@ -326,7 +327,7 @@ function noteOf(f) {
   const m = 69 + 12 * Math.log2(f / S.a4), r = Math.round(m);
   return { name: nn(r), cents: Math.round((m - r) * 100) };
 }
-function fmtHz(f) { return f >= 1000 ? (f / 1000).toFixed(1).replace('.', ',') + ' kHz' : Math.round(f) + ' Hz'; }
+function fmtHz(f) { return f >= 1000 ? (f / 1000).toFixed(1).replace('.', DEC) + ' kHz' : Math.round(f) + ' Hz'; }
 function bandEnergy(lo, hi) {
   const bw = ctx.sampleRate / anM.fftSize;
   let s = 0; const a = Math.max(1, Math.floor(lo / bw)), b = Math.min(specLin.length - 1, Math.ceil(hi / bw));
@@ -591,16 +592,16 @@ function drawDiff(old) {
     const x = xOf(filt.fc); g.setLineDash([4 * dpr, 3 * dpr]); g.strokeStyle = C.acc2; g.lineWidth = 1.5 * dpr;
     g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); g.setLineDash([]);
     g.fillStyle = C.acc2; g.font = '600 ' + 11 * TS() * dpr + 'px Figtree, sans-serif'; g.textBaseline = 'top';
-    const t = 'cutoff ≈ ' + fmtHz(filt.fc), tw = g.measureText(t).width; g.fillText(t, Math.min(x + 4 * dpr, w - tw - 2 * dpr), 2 * dpr);
+    const t = tx('cutoff') + ' ≈ ' + fmtHz(filt.fc), tw = g.measureText(t).width; g.fillText(t, Math.min(x + 4 * dpr, w - tw - 2 * dpr), 2 * dpr);
   }
 }
 function explainChange(before, after, now) {
   if (!before || !after || env.level < -70) return;
   const r = after / before; let t = '';
-  if (r > 1.35) t = 'Er komt meer hoog bij: het klinkt <b>helderder</b>. Dat doet de cutoff (filter) open draaien, of een fellere golfvorm.';
-  else if (r < 0.74) t = 'Er gaat hoog af: het klinkt <b>doffer en ronder</b>. Typisch voor de cutoff dichtdraaien.';
+  if (r > 1.35) t = tx('Er komt meer hoog bij: het klinkt <b>helderder</b>. Dat doet de cutoff (filter) open draaien, of een fellere golfvorm.');
+  else if (r < 0.74) t = tx('Er gaat hoog af: het klinkt <b>doffer en ronder</b>. Typisch voor de cutoff dichtdraaien.');
   if (t) { $('diffText').innerHTML = t; lastChangeAt = now; }
-  else if (now - lastChangeAt > 6000) $('diffText').textContent = 'Stabiel. Draai aan een knop en kijk hier.';
+  else if (now - lastChangeAt > 6000) $('diffText').textContent = tx('Stabiel. Draai aan een knop en kijk hier.');
 }
 
 // ---------- knop-coach: envelope, filter, LFO ----------
@@ -760,13 +761,13 @@ function melodyPeriodic(per) {
 function syncName(rate) {
   if (!lastBpmVal) return '';
   const q = lastBpmVal / 60, r = rate / q;
-  const opts = [[0.25, '1 maat'], [0.5, '1/2'], [1, '1/4'], [1.5, '1/4 triool'], [2, '1/8'], [3, '1/8 triool'], [4, '1/16']];
-  for (const [v, nm] of opts) if (Math.abs(r / v - 1) < 0.06) return nm + ' bij ' + lastBpmVal + ' BPM';
+  const opts = [[0.25, tx('1 maat')], [0.5, '1/2'], [1, '1/4'], [1.5, tx('1/4 triool')], [2, '1/8'], [3, tx('1/8 triool')], [4, '1/16']];
+  for (const [v, nm] of opts) if (Math.abs(r / v - 1) < 0.06) return tx('{n} bij {b} BPM', { n: nm, b: lastBpmVal });
   return '';
 }
 function coachParams() { const e = envNow(), l = lfoNow(); return { e, fc: filt.open ? 'open' : filt.fc, reso: filt.reso, lfo: l, shape: shapeBest, cent: smooth.cent }; }
 const coachLog = [];
-const ms = (v) => (v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + ' s' : Math.round(v) + ' ms');
+const ms = (v) => (v >= 1000 ? (v / 1000).toFixed(1).replace('.', DEC) + ' s' : Math.round(v) + ' ms');
 function coachSay(now, head, body) {
   $('diffText').innerHTML = '<b>' + head + '</b> ' + body; lastChangeAt = now;
   if (!coachLog.length || coachLog[0].head !== head || now - coachLog[0].t > 4000) coachLog.unshift({ t: now, head, body });
@@ -778,37 +779,37 @@ function coach(now, old) {
   const a = old.p, b = coachParams(); if (!a) return;
   const ea = a.e, eb = b.e;
   if (ea && eb && ea.decay != null && eb.decay != null && Math.abs(eb.decay - ea.decay) > Math.max(30, ea.decay * 0.3))
-    return coachSay(now, 'Je draaide aan Decay:', ms(ea.decay) + ' → ' + ms(eb.decay) + '. ' + (eb.decay < ea.decay ? 'De noot is korter en strakker, goed voor een plukkende bas.' : 'De noot klinkt langer door, voller en zachter.'));
+    return coachSay(now, tx('Je draaide aan Decay:'), ms(ea.decay) + ' → ' + ms(eb.decay) + '. ' + (eb.decay < ea.decay ? tx('De noot is korter en strakker, goed voor een plukkende bas.') : tx('De noot klinkt langer door, voller en zachter.')));
   if (ea && eb && ea.attack != null && eb.attack != null && Math.abs(eb.attack - ea.attack) > Math.max(10, ea.attack))
-    return coachSay(now, 'Attack ' + (eb.attack > ea.attack ? 'langer:' : 'korter:'), ms(ea.attack) + ' → ' + ms(eb.attack) + '. ' + (eb.attack > ea.attack ? 'Zachter begin, de noot zwelt aan.' : 'Harder begin, meer klik.'));
+    return coachSay(now, eb.attack > ea.attack ? tx('Attack langer:') : tx('Attack korter:'), ms(ea.attack) + ' → ' + ms(eb.attack) + '. ' + (eb.attack > ea.attack ? tx('Zachter begin, de noot zwelt aan.') : tx('Harder begin, meer klik.')));
   if (ea && eb && Math.abs((eb.sus || 0) - (ea.sus || 0)) > 15)
-    return coachSay(now, 'Sustain ' + (eb.sus > ea.sus ? 'omhoog:' : 'omlaag:'), (ea.sus || 0) + '% → ' + (eb.sus || 0) + '%. ' + (eb.sus > ea.sus ? 'De noot blijft langer op volume.' : 'De noot zakt na de aanslag verder weg.'));
+    return coachSay(now, eb.sus > ea.sus ? tx('Sustain omhoog:') : tx('Sustain omlaag:'), (ea.sus || 0) + '% → ' + (eb.sus || 0) + '%. ' + (eb.sus > ea.sus ? tx('De noot blijft langer op volume.') : tx('De noot zakt na de aanslag verder weg.')));
   const fa = a.fc === 'open' ? 16000 : a.fc, fb = b.fc === 'open' ? 16000 : b.fc;
   if (fa && fb && Math.abs(Math.log2(fb / fa)) > 0.5)
-    return coachSay(now, 'Filter ' + (fb > fa ? 'open:' : 'dicht:'), (a.fc === 'open' ? 'open' : fmtHz(fa)) + ' → ' + (b.fc === 'open' ? 'open' : fmtHz(fb)) + '. ' + (fb > fa ? 'Er komt meer hoog bij, het klinkt helderder.' : 'Er gaat hoog af, het klinkt doffer en ronder.'));
+    return coachSay(now, fb > fa ? tx('Filter open:') : tx('Filter dicht:'), (a.fc === 'open' ? tx('open') : fmtHz(fa)) + ' → ' + (b.fc === 'open' ? tx('open') : fmtHz(fb)) + '. ' + (fb > fa ? tx('Er komt meer hoog bij, het klinkt helderder.') : tx('Er gaat hoog af, het klinkt doffer en ronder.')));
   if (!a.reso !== !b.reso)
-    return coachSay(now, 'Resonantie ' + (b.reso ? 'omhoog:' : 'weg:'), b.reso ? 'piek bij ' + fmtHz(b.reso) + '. Dat geeft het fluitende "acid"-randje.' : 'de piek bij het filter is weg, het klinkt gladder.');
-  if (!a.lfo && b.lfo) return coachSay(now, 'LFO op het filter:', b.lfo.rate.toFixed(1).replace('.', ',') + ' Hz' + (b.lfo.sync ? ' (≈ ' + b.lfo.sync + ')' : '') + '. De klank beweegt ritmisch van dof naar helder.');
-  if (a.lfo && !b.lfo) return coachSay(now, 'LFO uit:', 'de klank staat weer stil.');
-  if (a.shape && b.shape && a.shape !== b.shape) return coachSay(now, 'Golfvorm:', SHAPES[a.shape].name + ' → ' + SHAPES[b.shape].name + '. ' + SHAPES[b.shape].say);
+    return coachSay(now, b.reso ? tx('Resonantie omhoog:') : tx('Resonantie weg:'), b.reso ? tx('piek bij {f}. Dat geeft het fluitende "acid"-randje.', { f: fmtHz(b.reso) }) : tx('de piek bij het filter is weg, het klinkt gladder.'));
+  if (!a.lfo && b.lfo) return coachSay(now, tx('LFO op het filter:'), b.lfo.rate.toFixed(1).replace('.', DEC) + ' Hz' + (b.lfo.sync ? ' (≈ ' + b.lfo.sync + ')' : '') + '. ' + tx('De klank beweegt ritmisch van dof naar helder.'));
+  if (a.lfo && !b.lfo) return coachSay(now, tx('LFO uit:'), tx('de klank staat weer stil.'));
+  if (a.shape && b.shape && a.shape !== b.shape) return coachSay(now, tx('Golfvorm:'), SHAPES[a.shape].name + ' → ' + SHAPES[b.shape].name + '. ' + SHAPES[b.shape].say);
   explainChange(a.cent, b.cent, now);
 }
 function coachLogRender(now) {
   const el = $('coachLog'); if (!el || !vis('change')) return;
   if (now - (el.at || 0) < 500) return; el.at = now;
-  const ago = (t) => { const s = Math.round((now - t) / 1000); return s < 3 ? 'zojuist' : s < 60 ? s + ' s' : Math.round(s / 60) + ' min'; };
+  const ago = (t) => { const s = Math.round((now - t) / 1000); return s < 3 ? tx('zojuist') : s < 60 ? s + ' s' : Math.round(s / 60) + ' min'; };
   el.innerHTML = coachLog.slice(1, 4).map((x) => '<li><span>' + ago(x.t) + '</span> ' + x.head + ' ' + x.body.split('. ')[0] + '</li>').join('');
   const e = envNow(), l = lfoNow(), parts = [];
   if (e) parts.push('A ' + ms(e.attack || 0), 'D ' + (e.decay == null ? '–' : ms(e.decay)), 'S ' + (e.sus || 0) + '%', 'R ' + (e.release == null ? '–' : ms(e.release)));
   parts.push('filter ' + (filt.open ? 'open' : filt.fc ? '≈ ' + fmtHz(filt.fc) : '–') + (filt.reso ? ' · reso' : ''));
-  if (l) parts.push('LFO ' + l.rate.toFixed(1).replace('.', ',') + ' Hz');
+  if (l) parts.push('LFO ' + l.rate.toFixed(1).replace('.', DEC) + ' Hz');
   $('coachNums').textContent = parts.join(' · ');
 }
 function drawEnv() {
   const c = $('cEnv'); if (!c || !c.offsetParent) return;
   const { g, w, h, dpr } = prep(c); const nt = notes[notes.length - 1];
   g.font = '600 ' + 11 * TS() * dpr + 'px Figtree, sans-serif'; g.textBaseline = 'top';
-  if (!nt) { g.fillStyle = C.mute; g.fillText('Speel een noot…', 4 * dpr, 4 * dpr); return; }
+  if (!nt) { g.fillStyle = C.mute; g.fillText(tx('Speel een noot…'), 4 * dpr, 4 * dpr); return; }
   const p = nt.pts, pk = p[nt.ip].db, T = Math.min(1.5, p[p.length - 1].t - p[0].t) || 0.1;
   const X = (t) => ((t - p[0].t) / T) * w, Y = (db) => h - Math.max(0, Math.min(1, (db - (pk - 45)) / 45)) * (h - 16 * dpr);
   g.beginPath(); g.moveTo(0, h); p.forEach((q) => { if (q.t - p[0].t <= T) g.lineTo(X(q.t), Y(q.db)); }); g.lineTo(X(Math.min(p[p.length - 1].t, p[0].t + T)), h);
@@ -840,7 +841,7 @@ function drawLanes(now) {
 const kickHist = [];
 function drawKick() {
   const c = $('cKick');
-  if (!kickHist.length) { const { g, h, dpr } = prep(c); g.fillStyle = C.mute; g.font = 13 * dpr + 'px Figtree, sans-serif'; g.fillText('Wacht op een kick…', 8 * dpr, h / 2); return; }
+  if (!kickHist.length) { const { g, h, dpr } = prep(c); g.fillStyle = C.mute; g.font = 13 * dpr + 'px Figtree, sans-serif'; g.fillText(tx('Wacht op een kick…'), 8 * dpr, h / 2); return; }
   if (!frozen) kickLive.forEach(kickLiveDraw);
   drawStack(c, kickHist, 16);
 }
@@ -860,10 +861,10 @@ function resonance() {
   return best > 12 ? at : 0;
 }
 function setPeak(el, sub) {
-  if (!isFinite(peakHold)) { el.textContent = 'stil'; el.className = ''; return; }
-  el.textContent = peakHold.toFixed(1).replace('.', ',') + ' dB';
+  if (!isFinite(peakHold)) { el.textContent = tx('stil'); el.className = ''; return; }
+  el.textContent = peakHold.toFixed(1).replace('.', DEC) + ' dB';
   el.className = peakHold > -1 ? 'bad' : peakHold > -6 ? 'warn' : '';
-  if (sub) sub.textContent = peakHold > -1 ? 'te hard: zachter zetten' : 'goed niveau';
+  if (sub) sub.textContent = peakHold > -1 ? tx('te hard: zachter zetten') : tx('goed niveau');
 }
 
 let smooth = { f0: 0, cent: 0 }, lastF0 = 0, lastPitchAt = 0, pitchClarity = 0;
@@ -883,14 +884,14 @@ function updateSynth(now) {
   if (f0) {
     const n = noteOf(smooth.f0), sign = n.cents > 0 ? '+' : '';
     $('tNote').innerHTML = n.name + '<em class="' + (Math.abs(n.cents) < 10 ? 'ok' : 'warn') + '">' + sign + n.cents + ' ct</em>';
-    $('tNoteSub').textContent = fmtHz(smooth.f0) + (Math.abs(n.cents) < 10 ? ', zuiver' : ', iets ernaast');
+    $('tNoteSub').textContent = fmtHz(smooth.f0) + ', ' + (Math.abs(n.cents) < 10 ? tx('zuiver') : tx('iets ernaast'));
     $('noteSmall').textContent = n.name + ' · ' + fmtHz(smooth.f0) + (shapeBest ? ' · ' + shapeShort : '');
   }
   if (smooth.cent && env.level > -70) {
     $('tBright').textContent = fmtHz(smooth.cent);
     $('tBrightSub').textContent = brightWord(smooth.cent);
   }
-  $('centSmall').textContent = res ? 'resonantie ≈ ' + fmtHz(res) : '';
+  $('centSmall').textContent = res ? tx('resonantie') + ' ≈ ' + fmtHz(res) : '';
   if (env.decayMs) $('tDecay').textContent = env.decayMs >= 3000 ? 'lang' : Math.round(env.decayMs) + ' ms';
   setPeak($('tPeak'), $('tPeakSub'));
 
@@ -903,7 +904,7 @@ function updateSynth(now) {
   coachLogRender(now);
   if (view === 'ab') updateAB(now);
 }
-const brightWord = (c) => (c < 400 ? 'dof en rond' : c < 1500 ? 'warm' : c < 4000 ? 'helder' : 'scherp');
+const brightWord = (c) => tx(c < 400 ? 'dof en rond' : c < 1500 ? 'warm' : c < 4000 ? 'helder' : 'scherp');
 
 // ---------- swing ----------
 // Hats worden per sample gemeten (los hoogdoorlaat-pad). Swing = hoe lang de eerste 16e duurt t.o.v. het paar:
@@ -939,7 +940,7 @@ function swingNow(now) {
   const v = swingVals.map((x) => x.v).sort((a, b) => a - b);
   return v[v.length >> 1] * 100;
 }
-const swingWord = (p) => (p < 53 ? 'recht' : p < 57 ? 'licht swingend' : p < 64 ? 'garage-gevoel' : 'triool-gevoel');
+const swingWord = (p) => tx(p < 53 ? 'recht' : p < 57 ? 'licht swingend' : p < 64 ? 'garage-gevoel' : 'triool-gevoel');
 function kickNote() {
   if (!kickHzList.length) return null;
   const v = kickHzList.slice().sort((a, b) => a - b), f = v[v.length >> 1];
@@ -952,14 +953,20 @@ function rootFromTrack(now) {
   const cnt = new Array(12).fill(0); runs.forEach((m) => cnt[(m + 1200) % 12]++);
   const pc = cnt.indexOf(Math.max(...cnt)); synthRoot = { pc, t: now };
 }
-function kickMatch(k, now) {
-  if (!synthRoot || now - synthRoot.t > 15 * 60000) return 'Speel eerst je baslijn in Synth: dan zie je of de kick erbij past.';
-  const names = S.names === 'flat' ? NOTES_F : NOTES_S, root = names[synthRoot.pc];
+// kick t.o.v. de grondtoon van de synth: { none } of { d } in halve tonen (0 = past, 7 = kwint, anders −6…+6)
+function kickRel(k, now) {
+  if (!synthRoot || now - synthRoot.t > 15 * 60000) return { none: true };
+  const names = S.names === 'flat' ? NOTES_F : NOTES_S;
   let d = ((k.m - synthRoot.pc) % 12 + 12) % 12;
-  if (d === 0) return 'Grondtoon synth ' + root + ': kick past ✓';
-  if (d === 7) return 'Grondtoon synth ' + root + ': kick op de kwint ✓';
-  if (d > 6) d -= 12;
-  return 'Grondtoon synth ' + root + ': kick ' + Math.abs(d) + ' halve to' + (Math.abs(d) === 1 ? 'on' : 'nen') + (d > 0 ? ' te hoog' : ' te laag');
+  if (d !== 0 && d !== 7 && d > 6) d -= 12;
+  return { d, root: names[synthRoot.pc] };
+}
+function kickMatch(k, now) {
+  const m = kickRel(k, now), d = m.d, root = m.root;
+  if (m.none) return tx('Speel eerst je baslijn in Synth: dan zie je of de kick erbij past.');
+  if (d === 0) return tx('Grondtoon synth {r}: kick past ✓', { r: root });
+  if (d === 7) return tx('Grondtoon synth {r}: kick op de kwint ✓', { r: root });
+  return tx(Math.abs(d) === 1 ? (d > 0 ? 'Grondtoon synth {r}: kick 1 halve toon te hoog' : 'Grondtoon synth {r}: kick 1 halve toon te laag') : (d > 0 ? 'Grondtoon synth {r}: kick {n} halve tonen te hoog' : 'Grondtoon synth {r}: kick {n} halve tonen te laag'), { r: root, n: Math.abs(d) });
 }
 function drawGroove(now, sw, k) {
   const { g, w, h, dpr } = prep($('cGroove'));
@@ -970,7 +977,7 @@ function drawGroove(now, sw, k) {
     g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = C.ink; g.font = f(17, 700);
     g.fillText(sw ? Math.round(sw) + '%' : '–', x0, y1);
     g.textAlign = 'right'; g.font = f(13, 700); g.fillStyle = k ? C.ink : C.mute;
-    g.fillText(k ? k.name + ' ' + (k.cents > 0 ? '+' : k.cents < 0 ? '−' : '±') + Math.abs(k.cents) + ' ct' : 'kick…', x1, y1);
+    g.fillText(k ? k.name + ' ' + (k.cents > 0 ? '+' : k.cents < 0 ? '−' : '±') + Math.abs(k.cents) + ' ct' : tx('kick…'), x1, y1);
     g.lineCap = 'round'; g.strokeStyle = 'rgba(' + C.linergb + ',.16)'; g.lineWidth = 6 * dpr; g.beginPath(); g.moveTo(x0, ty); g.lineTo(x1, ty); g.stroke();
     g.lineWidth = 1.5 * dpr; g.strokeStyle = C.acc2; g.beginPath(); g.moveTo(mid, ty - 8 * dpr); g.lineTo(mid, ty + 8 * dpr); g.stroke();
     if (k) { const x = mid + (Math.max(-50, Math.min(50, k.cents)) / 50) * (x1 - mid); g.fillStyle = Math.abs(k.cents) <= 10 ? C.acc2 : C.acc; g.beginPath(); g.arc(x, ty, 7 * dpr, 0, 7); g.fill(); }
@@ -983,7 +990,7 @@ function drawGroove(now, sw, k) {
     g.strokeStyle = col; g.beginPath(); g.arc(cx, cy, r, -ang(a) + 0.001, -ang(b), false); g.stroke();
   });
   g.fillStyle = C.mute; g.font = f(11); g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (big) [[50, 'recht'], [58, 'garage'], [67, 'triool']].forEach(([p, t]) => { const a = ang(p); g.fillText(t, cx + (r + 22 * dpr) * Math.cos(a), cy - (r + 16 * dpr) * Math.sin(a)); });
+  if (big) [[50, tx('recht')], [58, tx('garage')], [67, tx('triool')]].forEach(([p, t]) => { const a = ang(p); g.fillText(t, cx + (r + 22 * dpr) * Math.cos(a), cy - (r + 16 * dpr) * Math.sin(a)); });
   if (sw) {
     const a = ang(sw); g.strokeStyle = C.ink; g.lineWidth = 3.5 * dpr;
     g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + r * 0.8 * Math.cos(a), cy - r * 0.8 * Math.sin(a)); g.stroke();
@@ -991,7 +998,7 @@ function drawGroove(now, sw, k) {
   g.fillStyle = C.ink; g.beginPath(); g.arc(cx, cy, 5 * dpr, 0, 7); g.fill();
   g.font = f(big ? 24 : 17, 700); g.fillText(sw ? Math.round(sw) + '%' : '–', cx, cy + (big ? 24 : 20) * dpr * TS());
   if (big || !sw) { g.font = f(12); g.fillStyle = C.mute;
-    g.fillText(sw ? swingWord(sw) : swingInfo === 'offbeat' ? (big ? 'zet hats op de 16e om swing te zien' : 'hats op 16e nodig') : big ? 'wacht op hats…' : '', cx, cy + 46 * dpr * TS()); }
+    g.fillText(sw ? swingWord(sw) : swingInfo === 'offbeat' ? (big ? tx('zet hats op de 16e om swing te zien') : tx('hats op 16e nodig')) : big ? tx('wacht op hats…') : '', cx, cy + 46 * dpr * TS()); }
   // kick-stemming
   const ty = gh + 36 * dpr * TS(), x0 = 12 * dpr, x1 = w - 12 * dpr, mid = (x0 + x1) / 2;
   g.strokeStyle = 'rgba(' + C.linergb + ',.16)'; g.lineWidth = 6 * dpr; g.beginPath(); g.moveTo(x0, ty); g.lineTo(x1, ty); g.stroke();
@@ -1005,7 +1012,7 @@ function drawGroove(now, sw, k) {
     g.textAlign = 'right'; g.fillStyle = C.ink; g.font = f(13, 700);
     g.fillText(k.name + ' · ' + (k.cents > 0 ? '+' : k.cents < 0 ? '−' : '±') + Math.abs(k.cents) + ' cent', x1, ty - 20 * dpr);
     if (big) { g.textAlign = 'center'; g.fillStyle = C.mute; g.font = f(12); g.fillText(kickMatch(k, now), mid, ty + 26 * dpr); }
-  } else { g.textAlign = 'right'; g.fillText('wacht op een kick…', x1, ty - 20 * dpr); }
+  } else { g.textAlign = 'right'; g.fillText(tx('wacht op een kick…'), x1, ty - 20 * dpr); }
 }
 
 function updateBeat(now) {
@@ -1036,7 +1043,7 @@ function loop() {
 // ---------- intro: bewegend voorbeeld op het startscherm ----------
 function introAnim() {
   const c = $('cIntro'); if (!c) return;
-  const SH = [['Zaag', (t) => 1 - 2 * (t % 1)], ['Blok', (t) => (t % 1 < 0.5 ? 0.8 : -0.8)], ['Puls 25%', (t) => (t % 1 < 0.25 ? 0.8 : -0.8)], ['Driehoek', (t) => 1 - 4 * Math.abs(((t + 0.25) % 1) - 0.5)], ['Sinus', (t) => Math.sin(2 * Math.PI * t)]];
+  const SH = [[tx('Zaag'), (t) => 1 - 2 * (t % 1)], [tx('Blok'), (t) => (t % 1 < 0.5 ? 0.8 : -0.8)], [tx('Puls') + ' 25%', (t) => (t % 1 < 0.25 ? 0.8 : -0.8)], [tx('Driehoek'), (t) => 1 - 4 * Math.abs(((t + 0.25) % 1) - 0.5)], [tx('Sinus'), (t) => Math.sin(2 * Math.PI * t)]];
   const hist = []; let last = 0;
   const frame = (now) => {
     if ($('connect').hidden) return; // stopt vanzelf na Start
@@ -1057,12 +1064,12 @@ function introAnim() {
 
 // ---------- rondleiding (4 stappen) ----------
 const TOUR = [
-  [() => document.querySelector('.panel.big'), 'Dit is het grote beeld: je geluid live. Tik erop om een waarde te lezen, knijp om te zoomen.'],
-  [() => document.querySelector('.panel.small'), 'Tik een klein beeld om het groot te maken. Met het rastericoon kies je een ander beeld.'],
-  [() => $('tabs'), 'Synth voor je klank, Beat voor je drumcomputer (tempo, swing, kick), A/B om klanken te vergelijken.'],
-  [() => $('dock'), 'Stilzetten: terugkijken (30 sec) en een beeld bewaren. De rode knop neemt op. Je opnames en klanken vind je rechts.'],
-  [() => { const b = $('groot'); if (b.hidden) return null; try { localStorage.setItem('ss-jamhint', '1'); } catch (e) {} return b; }, 'Jam: grote cijfers en het grote beeld. Handig als je telefoon verderop staat en je aan de knoppen draait.'],
-  [() => (demoNodes ? $('showRecs') : null), 'Onder Bewaard staat een voorbeeld-opname. Tik op Analyseer: dan zie je wat de app van een opname maakt.'],
+  [() => document.querySelector('.panel.big'), tx('Dit is het grote beeld: je geluid live. Tik erop om een waarde te lezen, knijp om te zoomen.')],
+  [() => document.querySelector('.panel.small'), tx('Tik een klein beeld om het groot te maken. Met het rastericoon kies je een ander beeld.')],
+  [() => $('tabs'), tx('Synth voor je klank, Beat voor je drumcomputer (tempo, swing, kick), A/B om klanken te vergelijken.')],
+  [() => $('dock'), tx('Stilzetten: terugkijken (30 sec) en een beeld bewaren. De rode knop neemt op. Je opnames en klanken vind je rechts.')],
+  [() => { const b = $('groot'); if (b.hidden) return null; try { localStorage.setItem('ss-jamhint', '1'); } catch (e) {} return b; }, tx('Jam: grote cijfers en het grote beeld. Handig als je telefoon verderop staat en je aan de knoppen draait.')],
+  [() => (demoNodes ? $('showRecs') : null), tx('Onder Bewaard staat een voorbeeld-opname. Tik op Analyseer: dan zie je wat de app van een opname maakt.')],
 ];
 let tourI = 0;
 function startTour() { if ($('stage').hidden) return; $('tour').hidden = false; tourGo(0); }
@@ -1074,8 +1081,8 @@ function tourGo(i) {
   if (el.id === 'dock') { const btns = [...el.querySelectorAll('button')].map((b) => b.getBoundingClientRect()); r = { left: Math.min(...btns.map((b) => b.left)), top: Math.min(...btns.map((b) => b.top)), right: Math.max(...btns.map((b) => b.right)), bottom: Math.max(...btns.map((b) => b.bottom)) }; }
   Object.assign($('tourHole').style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.right - r.left + pad * 2 + 'px', height: r.bottom - r.top + pad * 2 + 'px' });
   $('tourText').textContent = TOUR[i][1];
-  $('tourStep').textContent = (i + 1) + ' van ' + TOUR.length;
-  $('tourNext').textContent = i === TOUR.length - 1 ? 'Klaar' : 'Volgende';
+  $('tourStep').textContent = tx('{i} van {n}', { i: i + 1, n: TOUR.length });
+  $('tourNext').textContent = i === TOUR.length - 1 ? tx('Klaar') : tx('Volgende');
   const bub = $('tourBub'), bh = bub.offsetHeight || 120, below = r.bottom + pad + 12;
   bub.style.top = (below + bh < innerHeight - 8 ? below : Math.max(8, r.top - pad - 12 - bh)) + 'px';
   $('tourNext').focus();
@@ -1086,17 +1093,17 @@ function tourGo(i) {
 // sinus: geen · driehoek: alleen oneven, zakt snel (1/n²) · blok: alleen oneven (1/n)
 // zaag: alle (1/n) · puls (25%): alle, maar elke 4e valt weg.
 const SHAPES = {
-  sine: { name: 'Sinus', h: (n) => (n === 1 ? 1 : 0), say: 'Zuiver, geen boventonen. Zacht en rond, zoals een sub-bas.', f: (t) => Math.sin(2 * Math.PI * t) },
-  triangle: { name: 'Driehoek', h: (n) => (n % 2 ? 1 / (n * n) : 0), say: 'Weinig boventonen, alleen oneven. Zacht, een beetje fluitachtig.', f: (t) => 1 - 4 * Math.abs(((t + 0.25) % 1) - 0.5) },
-  square: { name: 'Blok', h: (n) => (n % 2 ? 1 / n : 0), say: 'Alleen oneven boventonen. Hol en houterig, klassiek voor bas en lead.', f: (t) => (t % 1 < 0.5 ? 1 : -1) },
-  pulse: { name: 'Puls 25%', h: (n) => Math.abs(Math.sin(Math.PI * n * 0.25)) / n, say: 'Puls van 25%: elke 4e boventoon valt weg. Dunner en nasaler dan een blok. Draai aan PW om te schuiven.', f: (t) => (t % 1 < 0.25 ? 1 : -1) },
-  saw: { name: 'Zaag', h: (n) => 1 / n, say: 'Alle boventonen. Fel en vol: de basis van veel techno-bassen en pads.', f: (t) => 1 - 2 * (t % 1) },
+  sine: { name: tx('Sinus'), h: (n) => (n === 1 ? 1 : 0), say: tx('Zuiver, geen boventonen. Zacht en rond, zoals een sub-bas.'), f: (t) => Math.sin(2 * Math.PI * t) },
+  triangle: { name: tx('Driehoek'), h: (n) => (n % 2 ? 1 / (n * n) : 0), say: tx('Weinig boventonen, alleen oneven. Zacht, een beetje fluitachtig.'), f: (t) => 1 - 4 * Math.abs(((t + 0.25) % 1) - 0.5) },
+  square: { name: tx('Blok'), h: (n) => (n % 2 ? 1 / n : 0), say: tx('Alleen oneven boventonen. Hol en houterig, klassiek voor bas en lead.'), f: (t) => (t % 1 < 0.5 ? 1 : -1) },
+  pulse: { name: tx('Puls') + ' 25%', h: (n) => Math.abs(Math.sin(Math.PI * n * 0.25)) / n, say: tx('Puls van 25%: elke 4e boventoon valt weg. Dunner en nasaler dan een blok. Draai aan PW om te schuiven.'), f: (t) => (t % 1 < 0.25 ? 1 : -1) },
+  saw: { name: tx('Zaag'), h: (n) => 1 / n, say: tx('Alle boventonen. Fel en vol: de basis van veel techno-bassen en pads.'), f: (t) => 1 - 2 * (t % 1) },
   // extra vormen: alleen in de tweede stap, zodat de geteste basisherkenning niet verandert
-  p33: { x: 1, name: 'Puls 33%', h: pw(0.33), say: 'Puls van 33%: elke 3e boventoon valt weg. Net iets dunner dan een blok.' },
-  p16: { x: 1, name: 'Puls 16%', h: pw(0.16), say: 'Smalle puls (16%): rond de 6e boventoon wordt het stil. Dun en nasaal.' },
-  p12: { x: 1, name: 'Puls 12%', h: pw(0.12), say: 'Heel smalle puls (12%): rond de 8e boventoon wordt het stil. Dun, bijna zoemend.' },
-  s12: { x: 1, name: 'Sine 1,2', h: (n) => [0, 1, 0.5][n] || 0, say: 'Sinus plus zijn octaaf. Zacht, maar voller dan een sinus. Een beetje orgel.' },
-  s135: { x: 1, name: 'Sine 1,3,5', h: (n) => [0, 1, 0, 1 / 3, 0, 1 / 5][n] || 0, say: 'Sinus met de 3e en 5e boventoon. Klinkt als een zacht, rond blok.' },
+  p33: { x: 1, name: tx('Puls') + ' 33%', h: pw(0.33), say: tx('Puls van 33%: elke 3e boventoon valt weg. Net iets dunner dan een blok.') },
+  p16: { x: 1, name: tx('Puls') + ' 16%', h: pw(0.16), say: tx('Smalle puls (16%): rond de 6e boventoon wordt het stil. Dun en nasaal.') },
+  p12: { x: 1, name: tx('Puls') + ' 12%', h: pw(0.12), say: tx('Heel smalle puls (12%): rond de 8e boventoon wordt het stil. Dun, bijna zoemend.') },
+  s12: { x: 1, name: 'Sine 1,2', h: (n) => [0, 1, 0.5][n] || 0, say: tx('Sinus plus zijn octaaf. Zacht, maar voller dan een sinus. Een beetje orgel.') },
+  s135: { x: 1, name: 'Sine 1,3,5', h: (n) => [0, 1, 0, 1 / 3, 0, 1 / 5][n] || 0, say: tx('Sinus met de 3e en 5e boventoon. Klinkt als een zacht, rond blok.') },
 };
 function pw(d) { return (n) => Math.abs(Math.sin(Math.PI * n * d)) / (n * Math.sin(Math.PI * d)); }
 const PW_KEYS = { square: '50', p33: '33', pulse: '25', p16: '16', p12: '12' };
@@ -1184,10 +1191,10 @@ function updateShape(f0, now) {
   $('tagS12').classList.toggle('on', pct >= 35 && k === 's12');
   $('tagS135').classList.toggle('on', pct >= 35 && k === 's135');
   $('tagNoise').classList.toggle('on', noisy);
-  const name = filt && (k === 'p16' || k === 'p12') ? 'Smalle puls' : SHAPES[k].name;
+  const name = filt && (k === 'p16' || k === 'p12') ? tx('Smalle puls') : SHAPES[k].name;
   shapeShort = pct < 35 ? '' : name + (ruleOnly ? '' : ' ' + pct + '%'); // ook boven de golf tonen
   $('shapeConf').textContent = pct < 35 ? 'twijfel: gemengd of sterk gefilterd' : name + (noisy ? ' + ruis' : '') + (ruleOnly ? '' : ' · ' + pct + '% zeker');
-  $('shapeText').textContent = SHAPES[k].say + (noisy ? ' Er zit ook ruis bij.' : '') + (filt ? ' Het filter staat flink dicht, dus de hoge boventonen zijn weg' + (k === 'p16' || k === 'p12' ? ': de precieze breedte is dan niet te zien.' : '.') : '');
+  $('shapeText').textContent = SHAPES[k].say + (noisy ? ' ' + tx('Er zit ook ruis bij.') : '') + (filt ? ' ' + (k === 'p16' || k === 'p12' ? tx('Het filter staat flink dicht, dus de hoge boventonen zijn weg: de precieze breedte is dan niet te zien.') : tx('Het filter staat flink dicht, dus de hoge boventonen zijn weg.')) : '');
   if (vis('shape')) drawHarm(shapeSmooth, k);
 }
 function drawHarm(rel, k) {
@@ -1232,20 +1239,20 @@ function trackRuns() { // één noot = stuk zonder stilte en zonder sprong van m
 }
 function trackLabel() {
   const pts = track.filter((p) => p.m != null);
-  if (pts.length < 8) return { text: 'speel een paar noten', notes: [] };
+  if (pts.length < 8) return { text: tx('speel een paar noten'), notes: [] };
   let glide = 0; for (let i = 1; i < pts.length; i++) { const d = Math.abs(pts[i].m - pts[i - 1].m); if (d > 0.12 && d < 1) glide++; }
   const notes = trackRuns().filter((n, i, a) => i === 0 || n !== a[i - 1]), uniq = [...new Set(notes)];
-  if (glide > pts.length * 0.4) return { text: 'glijdend: LFO op de toonhoogte', notes: uniq };
-  if (uniq.length === 1) return { text: 'vaste toon: ' + noteName(uniq[0]), notes: uniq };
+  if (glide > pts.length * 0.4) return { text: tx('glijdend: LFO op de toonhoogte'), notes: uniq };
+  if (uniq.length === 1) return { text: tx('vaste toon:') + ' ' + noteName(uniq[0]), notes: uniq };
   for (let p = 2; p <= 6; p++) { // kleinste herhaling zoeken
     if (notes.length < p * 2) break;
     const tail = notes.slice(-p * 2);
     if (tail.slice(0, p).every((n, i) => n === tail[p + i]) && new Set(tail.slice(0, p)).size > 1) {
       const cyc = tail.slice(p), lo = cyc.indexOf(Math.min(...cyc)), ordered = cyc.slice(lo).concat(cyc.slice(0, lo));
-      return { text: 'patroon: ' + ordered.map(noteName).join(' · '), notes: uniq };
+      return { text: tx('patroon:') + ' ' + ordered.map(noteName).join(' · '), notes: uniq };
     }
   }
-  if (uniq.length >= 4) return { text: 'willekeurig: wisselende noten', notes: uniq };
+  if (uniq.length >= 4) return { text: tx('willekeurig: wisselende noten'), notes: uniq };
   return { text: uniq.map(noteName).join(' · '), notes: uniq };
 }
 let trackInfo = { text: '', notes: [] };
@@ -1264,7 +1271,7 @@ function drawTrack(now) {
   }
   g.stroke(); g.globalAlpha = 1;
   g.font = 10 * TS() * dpr + 'px system-ui, sans-serif'; g.fillStyle = C.mute;
-  g.fillText('−' + S.trackSec + ' s', 2 * dpr, h - 3 * dpr); g.fillText('nu', w - 16 * dpr, h - 3 * dpr);
+  g.fillText('−' + S.trackSec + ' s', 2 * dpr, h - 3 * dpr); g.textAlign = 'right'; g.fillText(tx('nu'), w - 2 * dpr, h - 3 * dpr); g.textAlign = 'left';
   if (!ms.length) return;
   let lo = Math.floor(Math.min(...ms)), hi = Math.ceil(Math.max(...ms));
   if (hi - lo < 7) { const mid = (lo + hi) / 2; lo = Math.floor(mid - 3.5); hi = Math.ceil(mid + 3.5); }
@@ -1298,11 +1305,11 @@ function specLog() { // 160 punten, 30 Hz tot 16 kHz, in dB
   return out;
 }
 function abSave() {
-  if (!ctx || env.level < -70) { $('abInfo').textContent = 'speel eerst een klank'; return; }
+  if (!ctx || env.level < -70) { $('abInfo').textContent = tx('speel eerst een klank'); return; }
   const f0 = smooth.f0 || 0, n = waveWindow(f0), start = triggerEnd(tdW, n);
   const wave = Array.from(snapshot(tdW, start, n)).map((v) => Math.round(v * 1000) / 1000);
   const num = AB.reduce((m, x) => Math.max(m, x.num || 0), 0) + 1;
-  AB.unshift({ num, name: 'Klank ' + num, spec: specLog(), wave, f0, cent: Math.round(smooth.cent), shape: shapeBest, decay: Math.round(env.decayMs), at: Date.now(),
+  AB.unshift({ num, name: tx('Klank') + ' ' + num, spec: specLog(), wave, f0, cent: Math.round(smooth.cent), shape: shapeBest, decay: Math.round(env.decayMs), at: Date.now(),
     dev: demoNodes ? 'Demo' : curInput ? curInput.label : '', bpm: view === 'beat' ? bpm() : 0, fc: filt.open ? 0 : Math.round(filt.fc || 0), tags: [], note: '' });
   if (AB.length > 100) AB.pop();
   if (typeof renderSnd === 'function') renderSnd();
@@ -1315,16 +1322,16 @@ function renderAB() {
     if (i >= 6 && i !== abIdx) return; // alleen de nieuwste; de rest staat in Bewaard → Klanken
     const b = document.createElement('button'); b.textContent = x.name; b.setAttribute('aria-pressed', i === abIdx);
     b.onclick = () => { abIdx = abIdx === i ? -1 : i; renderAB(); };
-    const del = document.createElement('button'); del.className = 'x'; del.setAttribute('aria-label', x.name + ' verwijderen'); del.textContent = '×';
+    const del = document.createElement('button'); del.className = 'x'; del.setAttribute('aria-label', tx('{n} verwijderen', { n: x.name })); del.textContent = '×';
     del.onclick = () => { if (typeof delPhoto === 'function') delPhoto(x.num); AB.splice(i, 1); if (abIdx >= AB.length) abIdx = AB.length - 1; if (abIdx === i) abIdx = -1; try { localStorage.setItem('ss-ab', JSON.stringify(AB)); } catch (e) {} renderAB(); };
     box.append(b, del);
   });
   $('abCmp').hidden = abIdx < 0;
-  $('abInfo').textContent = abIdx < 0 ? (AB.length ? 'tik een klank om te vergelijken' : 'bewaar een klank') : 'stippellijn = ' + AB[abIdx].name;
+  $('abInfo').textContent = abIdx < 0 ? (AB.length ? tx('tik een klank om te vergelijken') : tx('bewaar een klank')) : tx('stippellijn') + ' = ' + AB[abIdx].name;
 }
 function updateAB(now) {
   const x = abSel(); if (!x) return;
-  if (env.level < -70) { $('abPct').textContent = 'stil'; return; }
+  if (env.level < -70) { $('abPct').textContent = tx('stil'); return; }
   // hoe dicht zit je erbij: vorm van het spectrum (klankkleur), los van het volume
   const live = specLog();
   const rel = (arr) => { const mx = Math.max(...arr); return arr.map((v) => Math.max(-60, v - mx)); };
@@ -1336,14 +1343,14 @@ function updateAB(now) {
   $('abMeter').style.background = abMatch > 85 ? 'var(--acc2)' : 'var(--acc)';
   $('abPct').textContent = Math.round(abMatch) + '%';
   const rows = [
-    ['Helderheid', x.cent ? fmtHz(x.cent) : '–', smooth.cent ? fmtHz(smooth.cent) + (x.cent ? (smooth.cent > x.cent * 1.15 ? ' · te helder' : smooth.cent < x.cent * 0.87 ? ' · te dof' : ' · goed') : '') : '–'],
-    ['Vorm', x.shape ? SHAPES[x.shape].name : '–', shapeBest ? SHAPES[shapeBest].name : '–'],
-    ['Noot', x.f0 ? noteOf(x.f0).name : '–', smooth.f0 ? noteOf(smooth.f0).name : '–'],
+    [tx('Helderheid'), x.cent ? fmtHz(x.cent) : '–', smooth.cent ? fmtHz(smooth.cent) + (x.cent ? ' · ' + tx(smooth.cent > x.cent * 1.15 ? 'te helder' : smooth.cent < x.cent * 0.87 ? 'te dof' : 'goed') : '') : '–'],
+    [tx('Vorm'), x.shape ? SHAPES[x.shape].name : '–', shapeBest ? SHAPES[shapeBest].name : '–'],
+    [tx('Noot'), x.f0 ? noteOf(x.f0).name : '–', smooth.f0 ? noteOf(smooth.f0).name : '–'],
     ['Decay', x.decay ? x.decay + ' ms' : '–', env.decayMs ? Math.round(env.decayMs) + ' ms' : '–'],
   ];
   if (now - (updateAB.t || 0) > 200) {
     updateAB.t = now;
-    $('abRows').innerHTML = rows.map((r) => '<span>' + r[0] + '</span><b>' + r[1] + '</b><i>nu</i><b>' + r[2] + '</b>').join('');
+    $('abRows').innerHTML = rows.map((r) => '<span>' + r[0] + '</span><b>' + r[1] + '</b><i>' + tx('nu') + '</i><b>' + r[2] + '</b>').join('');
   }
 }
 
@@ -1363,24 +1370,24 @@ function toggleRec() {
     const ext = blob.type.includes('webm') ? 'webm' : 'm4a';
     addRec({ blob, name: 'timbrescope-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + ext, secs: Math.round((Date.now() - recStart) / 1000) });
     if (recDest) { try { anT.disconnect(recDest); } catch (e) {} recDest = null; }
-    rec = null; $('rec').classList.remove('on'); $('rec').setAttribute('aria-label', 'Opnemen');
+    rec = null; $('rec').classList.remove('on'); $('rec').setAttribute('aria-label', tx('Opnemen'));
   };
-  rec.start(); $('rec').classList.add('on'); $('rec').setAttribute('aria-label', 'Stop opname');
+  rec.start(); $('rec').classList.add('on'); $('rec').setAttribute('aria-label', tx('Stop opname'));
 }
 function renderRecs() {
   const ul = $('recList'); ul.innerHTML = '';
   const old = recUrls; recUrls = []; setTimeout(() => old.forEach((u) => URL.revokeObjectURL(u)), 4000); // later vrijgeven: anders breekt een speler die net laadt
-  if (!recs.length) { ul.innerHTML = '<li class="empty">' + (window.exampleBusyNow ? 'Voorbeeld-opname wordt klaargezet…' : 'Nog geen opnames. Tik op de rode knop.') + '</li>'; return; }
+  if (!recs.length) { ul.innerHTML = '<li class="empty">' + (window.exampleBusyNow ? tx('Voorbeeld-opname wordt klaargezet…') : tx('Nog geen opnames. Tik op de rode knop.')) + '</li>'; return; }
   recs.forEach((r) => {
     const li = document.createElement('li');
     const a = document.createElement('audio'); a.controls = true; a.src = URL.createObjectURL(r.blob); recUrls.push(a.src);
     const t = document.createElement('div'); t.className = 'rechead';
-    const tn = document.createElement('span'); tn.textContent = (r.example ? 'Voorbeeld · ' : '') + r.name + ' · ' + r.secs + ' sec' + (r.saved ? ' · gedeeld' : '') + (r.stored === false ? ' · niet bewaard' : '');
-    const del = document.createElement('button'); del.className = 'mini'; del.setAttribute('aria-label', r.name + ' verwijderen'); del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"></path></svg>';
-    del.onclick = () => { if (confirm('Opname ' + r.name + ' verwijderen?')) delRec(r); };
+    const tn = document.createElement('span'); tn.textContent = (r.example ? tx('Voorbeeld') + ' · ' : '') + r.name + ' · ' + r.secs + ' sec' + (r.saved ? ' · ' + tx('gedeeld') : '') + (r.stored === false ? ' · ' + tx('niet bewaard') : '');
+    const del = document.createElement('button'); del.className = 'mini'; del.setAttribute('aria-label', tx('{n} verwijderen', { n: r.name })); del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"></path></svg>';
+    del.onclick = () => { if (confirm(tx('Opname {n} verwijderen?', { n: r.name }))) delRec(r); };
     t.append(tn, del);
-    const ab = document.createElement('button'); ab.className = 'main'; ab.textContent = 'Analyseer'; ab.onclick = () => openAnalyse(r);
-    const b = document.createElement('button'); b.textContent = r.saved ? 'Deel opnieuw' : 'Bewaar/deel'; b.onclick = () => share(r);
+    const ab = document.createElement('button'); ab.className = 'main'; ab.textContent = tx('Analyseer'); ab.onclick = () => openAnalyse(r);
+    const b = document.createElement('button'); b.textContent = r.saved ? tx('Deel opnieuw') : tx('Bewaar/deel'); b.onclick = () => share(r);
     const row = document.createElement('div'); row.className = 'row'; row.append(ab, b);
     li.append(t, a, row); ul.appendChild(li);
   });
@@ -1402,12 +1409,12 @@ async function openPicker() {
   const cur = stream ? stream.getAudioTracks()[0].getSettings().deviceId : null;
   devs.forEach((d, i) => {
     const b = document.createElement('button');
-    b.textContent = (d.label || 'Ingang ' + (i + 1)) + (USB_HINT.test(d.label) ? '  · USB' : '');
+    b.textContent = (d.label || tx('Ingang') + ' ' + (i + 1)) + (USB_HINT.test(d.label) ? '  · USB' : '');
     b.setAttribute('aria-pressed', d.deviceId === cur);
     b.onclick = () => { $('pickDlg').close(); openInput(d.deviceId).catch(fail); };
     list.appendChild(b);
   });
-  const demo = document.createElement('button'); demo.textContent = 'Demo (zonder apparaat)';
+  const demo = document.createElement('button'); demo.textContent = tx('Demo (zonder apparaat)');
   demo.setAttribute('aria-pressed', !!demoNodes);
   demo.onclick = () => { $('pickDlg').close(); openDemo(); };
   list.appendChild(demo);
@@ -1417,6 +1424,8 @@ async function openPicker() {
 // ---------- instellingen ----------
 const SW = (c) => '<i class="sw" style="background:' + c + '"></i>';
 const SETTINGS_UI = [
+  { h: 'Taal' },
+  { lang: true, t: 'Taal', s: 'De app start opnieuw in de gekozen taal.' },
   { h: 'Uiterlijk' },
   { k: 'accent', t: 'Kleur', s: 'Accentkleur van de hele app.', o: [['amber', SW('#FFB547') + 'Amber'], ['mint', SW('#5EE0C8') + 'Mint'], ['violet', SW('#B79CFF') + 'Violet']] },
   { k: 'theme', t: 'Weergave', s: 'Automatisch volgt je iPhone. Zwart is echt zwart: rustig in het donker en zuinig op een OLED-scherm.', o: [['auto', 'Automatisch'], ['dark', 'Donker'], ['light', 'Licht'], ['black', 'Zwart (OLED)']] },
@@ -1447,12 +1456,19 @@ const SETTINGS_UI = [
 function renderSettings() {
   const body = $('setBody'); body.innerHTML = '';
   for (const it of SETTINGS_UI) {
-    if (it.h) { const h = document.createElement('h3'); h.textContent = it.h; const box = document.createElement('div'); box.className = 'set h'; box.appendChild(h); body.appendChild(box); continue; }
+    if (it.h) { const h = document.createElement('h3'); h.textContent = tx(it.h); const box = document.createElement('div'); box.className = 'set h'; box.appendChild(h); body.appendChild(box); continue; }
     const box = document.createElement('div'); box.className = 'set';
-    box.innerHTML = '<b>' + it.t + '</b><small>' + it.s + '</small>';
+    box.innerHTML = '<b>' + tx(it.t) + '</b><small>' + tx(it.s) + '</small>';
     const seg = document.createElement('div'); seg.className = 'seg';
-    if (it.reset) {
-      const b = document.createElement('button'); b.textContent = it.b;
+    if (it.lang) {
+      seg.className = 'seg langs';
+      for (const [code, nm] of Object.entries(LANGS)) {
+        const b = document.createElement('button'); b.textContent = nm; b.lang = code; b.setAttribute('aria-pressed', code === LANG);
+        b.onclick = () => { if (code === LANG) return; try { localStorage.setItem('ss-lang', code); } catch (e) {} location.reload(); };
+        seg.appendChild(b);
+      }
+    } else if (it.reset) {
+      const b = document.createElement('button'); b.textContent = tx(it.b);
       b.onclick = () => {
         if (it.reset === 'slots') S.slots = JSON.parse(JSON.stringify(DEF.slots));
         else S = JSON.parse(JSON.stringify(DEF));
@@ -1460,7 +1476,7 @@ function renderSettings() {
       };
       seg.appendChild(b);
     } else for (const [v, lab] of it.o) {
-      const b = document.createElement('button'); b.innerHTML = lab; b.setAttribute('aria-pressed', S[it.k] === v);
+      const b = document.createElement('button'); b.innerHTML = /</.test(lab) ? lab : tx(String(lab)); b.setAttribute('aria-pressed', S[it.k] === v);
       b.onclick = () => { S[it.k] = v; save(); applySettings(); renderSettings(); };
       seg.appendChild(b);
     }
@@ -1488,7 +1504,7 @@ function toggleFocus(card) {
   card.classList.toggle('focus', on);
   document.body.classList.toggle('focused', on);
   const b = card.querySelector('[data-focus]');
-  b.setAttribute('aria-label', on ? 'Terug' : b.dataset.label);
+  b.setAttribute('aria-label', on ? tx('Terug') : b.dataset.label);
   b.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>' : b.dataset.icon;
   sgramReset = true; waveHist.length = 0;
   requestAnimationFrame(drawShapeIcons);
@@ -1512,7 +1528,7 @@ function layout() {
     p.hidden = i < 0;
     p.classList.toggle('big', i === 0); p.classList.toggle('small', i > 0);
     p.style.gridArea = ['m', 'a', 'b'][i] || '';
-    p.setAttribute('aria-label', i > 0 ? PANELS[p.dataset.p] + ': tik om groot te maken' : PANELS[p.dataset.p]);
+    p.setAttribute('aria-label', i > 0 ? PANELS[p.dataset.p] + ': ' + tx('tik om groot te maken') : PANELS[p.dataset.p]);
   });
   $('ab').hidden = view !== 'ab';
   $('sTiles').hidden = view !== 'synth' || !S.strip; $('bTiles').hidden = view !== 'beat' || !S.strip;
@@ -1540,7 +1556,7 @@ function openSlotPicker(k) {
   for (const n of VIEW_PANELS[view]) {
     const b = document.createElement('button'), sl = S.slots[view];
     const where = sl.indexOf(n);
-    b.textContent = PANELS[n] + (where === 0 ? '  · groot' : where > 0 ? '  · klein' : '');
+    b.textContent = PANELS[n] + (where === 0 ? '  · ' + tx('groot') : where > 0 ? '  · ' + tx('klein') : '');
     b.setAttribute('aria-pressed', n === k);
     b.onclick = () => {
       const i = sl.indexOf(k), j = sl.indexOf(n);
@@ -1551,8 +1567,8 @@ function openSlotPicker(k) {
   }
   $('slotDlg').showModal();
 }
-const PICK_BTN = '<button class="mini" data-pick aria-label="Ander beeld kiezen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"></path></svg></button>';
-const FOCUS_BTN = '<button class="mini" data-focus aria-label="Volledig scherm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>';
+const PICK_BTN = '<button class="mini" data-pick aria-label="' + tx('Ander beeld kiezen') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"></path></svg></button>';
+const FOCUS_BTN = '<button class="mini" data-focus aria-label="' + tx('Volledig scherm') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>';
 function initPanels() {
   document.querySelectorAll('.panel').forEach((p) => {
     const lab = p.querySelector('.lab');
@@ -1566,12 +1582,12 @@ function initPanels() {
 }
 function fail(e) {
   const why = {
-    NotAllowedError: 'Geen toestemming voor geluid. Sta de microfoon toe in Safari (aA-knop in de adresbalk, Website-instellingen) en probeer opnieuw.',
-    NotFoundError: 'Geen ingang gevonden. Sluit je S-1 of T-8 aan (S-1 op batterij) en probeer opnieuw.',
-    OverconstrainedError: 'Deze ingang is er niet meer. Kies een andere via de knop rechtsboven.',
-    NotReadableError: 'De ingang is bezet door een andere app. Sluit die app en probeer opnieuw.',
+    NotAllowedError: tx('Geen toestemming voor geluid. Sta de microfoon toe in Safari (aA-knop in de adresbalk, Website-instellingen) en probeer opnieuw.'),
+    NotFoundError: tx('Geen ingang gevonden. Sluit je S-1 of T-8 aan (S-1 op batterij) en probeer opnieuw.'),
+    OverconstrainedError: tx('Deze ingang is er niet meer. Kies een andere via de knop rechtsboven.'),
+    NotReadableError: tx('De ingang is bezet door een andere app. Sluit die app en probeer opnieuw.'),
   };
-  alert(why[e.name] || 'Geen toegang tot geluid (' + e.name + '). Probeer opnieuw.');
+  alert(why[e.name] || tx('Geen toegang tot geluid ({e}). Probeer opnieuw.', { e: e.name }));
 }
 
 // ---------- knoppen ----------
@@ -1587,7 +1603,7 @@ $('pickClose').onclick = () => $('pickDlg').close();
 $('settings').onclick = () => { renderSettings(); $('setDlg').showModal(); };
 $('setClose').onclick = () => $('setDlg').close();
 document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => showView(b.dataset.v)));
-$('freeze').onclick = () => { frozen = !frozen; $('freeze').setAttribute('aria-pressed', frozen); $('freeze').textContent = frozen ? 'Verder' : 'Stilzetten'; };
+$('freeze').onclick = () => { frozen = !frozen; $('freeze').setAttribute('aria-pressed', frozen); $('freeze').textContent = frozen ? tx('Verder') : tx('Stilzetten'); };
 $('rec').onclick = toggleRec;
 $('showRecs').onclick = () => { $('recs').hidden = !$('recs').hidden; renderRecs(); };
 $('saveLast').onclick = saveLast;

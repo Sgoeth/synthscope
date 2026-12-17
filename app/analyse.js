@@ -5,7 +5,7 @@
 const AN = { cur: null, x: null, sr: 0, t: 0, audio: null, url: '', raf: 0 };
 const mmss = (t) => { const s = Math.max(0, Math.round(t)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const dB = (v) => (v > 0 ? 20 * Math.log10(v) : -120);
-const fmtDb = (v) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(1).replace('.', ',') + ' dB';
+const fmtDb = (v) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(1).replace('.', DEC) + ' dB';
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 // ---------- rekenhulp ----------
@@ -222,7 +222,7 @@ async function analyseRec(r, prog = () => {}) {
   const keys = [];
   for (let k = 0; k < 12; k++) for (const [pf, mi] of [[MAJ, false], [MIN, true]]) keys.push({ k, mi, r: corr(prof, pf.map((_, i) => pf[(i - k + 12) % 12])) });
   keys.sort((a, b) => b.r - a.r);
-  if (keys[0].r > 0.55 && keys[0].r - keys[1].r > 0.04) { const names = S.names === 'flat' ? NOTES_F : NOTES_S; R.key = { pc: keys[0].k, mi: keys[0].mi, name: names[keys[0].k] + (keys[0].mi ? '-mineur' : '-majeur') }; }
+  if (keys[0].r > 0.55 && keys[0].r - keys[1].r > 0.04) { const names = S.names === 'flat' ? NOTES_F : NOTES_S; R.key = { pc: keys[0].k, mi: keys[0].mi, name: names[keys[0].k] + tx(keys[0].mi ? '-mineur' : '-majeur') }; }
 
   // hoofdklank
   const sc = {}; fr.forEach((f) => { if (f.k) sc[f.k] = (sc[f.k] || 0) + 1; });
@@ -315,55 +315,55 @@ function sweeps(R) { // filter dat in ≥2 s minstens een octaaf opent of sluit 
 
 function insights(R) {
   const I = [], add = (type, title, text, t, tip) => I.push({ type, title, text, t, tip });
-  if (R.clips.length) add('warn', 'Te hard op ' + mmss(R.clips[0]), (R.clips.length > 1 ? R.clips.length + ' keer ' : '') + 'tegen 0 dB aan: kans op vervorming. Zet het volume iets lager bij opnemen.', R.clips[0], 'Zet het volume iets lager: op ' + mmss(R.clips[0]) + ' is het te hard.');
-  else if (R.peak > -1) add('info', 'Piek ' + fmtDb(R.peak), 'Net onder de grens. Mag, maar er is weinig ruimte.', R.peakAt);
-  if (R.peak < -12) add('warn', 'Zacht opgenomen', 'Piek ' + fmtDb(R.peak) + '. Zet de uitgang van je apparaat hoger: dan minder ruis.', R.peakAt, 'Neem harder op: de piek is maar ' + fmtDb(R.peak) + '.');
-  if (Math.abs(R.dc) > 0.02) add('warn', 'Scheve nullijn', 'Het signaal ligt niet rond 0 (DC). Meestal een instelling of kabel.', null, 'Check je kabel of ingang: het signaal ligt scheef (DC).');
+  if (R.clips.length) add('warn', tx('Te hard op {t}', { t: mmss(R.clips[0]) }), (R.clips.length > 1 ? tx('{n} keer', { n: R.clips.length }) + ' ' : '') + tx('tegen 0 dB aan: kans op vervorming. Zet het volume iets lager bij opnemen.'), R.clips[0], tx('Zet het volume iets lager: op {t} is het te hard.', { t: mmss(R.clips[0]) }));
+  else if (R.peak > -1) add('info', tx('Piek') + ' ' + fmtDb(R.peak), tx('Net onder de grens. Mag, maar er is weinig ruimte.'), R.peakAt);
+  if (R.peak < -12) add('warn', tx('Zacht opgenomen'), tx('Piek') + ' ' + fmtDb(R.peak) + '. ' + tx('Zet de uitgang van je apparaat hoger: dan minder ruis.'), R.peakAt, tx('Neem harder op: de piek is maar {p}.', { p: fmtDb(R.peak) }));
+  if (Math.abs(R.dc) > 0.02) add('warn', tx('Scheve nullijn'), tx('Het signaal ligt niet rond 0 (DC). Meestal een instelling of kabel.'), null, tx('Check je kabel of ingang: het signaal ligt scheef (DC).'));
   const lead = R.fr.findIndex((f) => f.db > -50), tail = R.fr.length - 1 - [...R.fr].reverse().findIndex((f) => f.db > -50);
-  if (lead > 0 && R.fr[lead].t > 1.2) add('info', 'Stilte aan het begin', (R.fr[lead].t - 0.12).toFixed(1).replace('.', ',') + ' sec voordat het begint.', 0, 'Haal de stilte aan het begin weg in je DAW (' + mmss(R.fr[lead].t) + ').');
-  if (lead >= 0 && R.dur - R.fr[tail].t > 2) add('info', 'Stilte aan het eind', (R.dur - R.fr[tail].t).toFixed(1).replace('.', ',') + ' sec.', R.fr[tail].t);
+  if (lead > 0 && R.fr[lead].t > 1.2) add('info', tx('Stilte aan het begin'), tx('{s} sec voordat het begint.', { s: (R.fr[lead].t - 0.12).toFixed(1).replace('.', DEC) }), 0, tx('Haal de stilte aan het begin weg in je DAW ({t}).', { t: mmss(R.fr[lead].t) }));
+  if (lead >= 0 && R.dur - R.fr[tail].t > 2) add('info', tx('Stilte aan het eind'), (R.dur - R.fr[tail].t).toFixed(1).replace('.', DEC) + ' sec.', R.fr[tail].t);
   if (R.kick && R.key) {
     const names = S.names === 'flat' ? NOTES_F : NOTES_S; let d = ((((R.kick.m - R.key.pc) % 12) + 12) % 12);
-    if (d === 0 || d === 7) add('ok', 'Kick past bij de toonsoort', 'Kick ' + nn(R.kick.m) + (d ? ' (de kwint van ' : ' (grondtoon ') + names[R.key.pc] + ').', R.kicks[0]);
-    else { if (d > 6) d -= 12; add('info', 'Kick ' + Math.abs(d) + ' halve to' + (Math.abs(d) === 1 ? 'on' : 'nen') + (d > 0 ? ' te hoog' : ' te laag'), 'Kick ' + nn(R.kick.m) + ', toonsoort ' + R.key.name + '. Stem de kick ' + Math.abs(d) + (d > 0 ? ' lager' : ' hoger') + ', dan past hij beter.', R.kicks[0], 'Stem de kick ' + Math.abs(d) + ' halve to' + (Math.abs(d) === 1 ? 'on' : 'nen') + (d > 0 ? ' lager.' : ' hoger.')); }
+    if (d === 0 || d === 7) add('ok', tx('Kick past bij de toonsoort'), tx(d ? 'Kick {k} (de kwint van {r}).' : 'Kick {k} (grondtoon {r}).', { k: nn(R.kick.m), r: names[R.key.pc] }), R.kicks[0]);
+    else { if (d > 6) d -= 12; const ad = Math.abs(d), one = ad === 1; add('info', tx(one ? (d > 0 ? 'Kick 1 halve toon te hoog' : 'Kick 1 halve toon te laag') : (d > 0 ? 'Kick {d} halve tonen te hoog' : 'Kick {d} halve tonen te laag'), { d: ad }), tx(d > 0 ? 'Kick {k}, toonsoort {s}. Stem de kick {d} lager, dan past hij beter.' : 'Kick {k}, toonsoort {s}. Stem de kick {d} hoger, dan past hij beter.', { k: nn(R.kick.m), s: R.key.name, d: ad }), R.kicks[0], tx(one ? (d > 0 ? 'Stem de kick 1 halve toon lager.' : 'Stem de kick 1 halve toon hoger.') : (d > 0 ? 'Stem de kick {d} halve tonen lager.' : 'Stem de kick {d} halve tonen hoger.'), { d: ad })); }
   }
-  if (R.kickUnsure) add('info', 'Kick-toon niet zeker', 'De bas speelt er te hard doorheen om de kick te meten. Neem een paar tellen kick alleen op.', R.kicks[0]);
-  if (R.kick && !R.key) add('info', 'Kick ' + nn(R.kick.m), Math.round(R.kick.f) + ' Hz. Speel er een baslijn bij, dan zie ik of hij op toon staat.', R.kicks[0]);
+  if (R.kickUnsure) add('info', tx('Kick-toon niet zeker'), tx('De bas speelt er te hard doorheen om de kick te meten. Neem een paar tellen kick alleen op.'), R.kicks[0]);
+  if (R.kick && !R.key) add('info', 'Kick ' + nn(R.kick.m), Math.round(R.kick.f) + ' Hz. ' + tx('Speel er een baslijn bij, dan zie ik of hij op toon staat.'), R.kicks[0]);
   if (R.kick) {
     const bass = R.fr.filter((f) => f.f0 && f.f0 < 110).map((f) => f.f0), bf = med(bass);
     if (bass.length > 8 && Math.abs(12 * Math.log2(R.kick.f / bf)) < 1.5) {
       const s = R.sec.find((x) => /Drop/.test(x.name)) || R.sec[0];
-      add('warn', 'Kick en bas botsen', 'Allebei rond ' + Math.round((R.kick.f + bf) / 2) + ' Hz' + (/Drop/.test(s.name) ? ' in de drop' : '') + '. Ze maskeren elkaar: kortere bas-decay, of zet de kick een paar halve tonen anders.', s.a, 'Kick en bas zitten op dezelfde hoogte: kortere bas-decay.');
+      add('warn', tx('Kick en bas botsen'), tx(/Drop/.test(s.name) ? 'Allebei rond {f} Hz in de drop.' : 'Allebei rond {f} Hz.', { f: Math.round((R.kick.f + bf) / 2) }) + ' ' + tx('Ze maskeren elkaar: kortere bas-decay, of zet de kick een paar halve tonen anders.'), s.a, tx('Kick en bas zitten op dezelfde hoogte: kortere bas-decay.'));
     }
   }
-  sweeps(R).forEach((w) => add('info', 'Filter ' + (w.f2 > w.f1 ? 'opent' : 'sluit') + ' ' + mmss(w.a) + '–' + mmss(w.b), 'Van ' + fmtHz(w.f1) + ' naar ' + fmtHz(w.f2) + '.' + (w.f2 > w.f1 && R.sec.some((s) => /Drop/.test(s.name) && Math.abs(s.a - w.b) < 3) ? ' Typische opbouw naar de drop.' : ''), w.a));
-  if (R.swing) add('info', 'Swing ' + Math.round(R.swing) + '%', swingWord(R.swing) + ' (50% = recht, 58–62% = garage, 67% = triool).', null);
-  if (R.lufs > -70) add('info', 'Luidheid ' + String(Math.round(R.lufs)).replace('-', '−') + ' LUFS', R.lufs > -12 ? 'Luider dan Spotify en YouTube afspelen (−14). Die zetten het zachter; je wint er niets mee.' : R.lufs < -20 ? 'Spotify en YouTube spelen rond −14 LUFS af. Voor een demo is dit prima; voor delen mag het luider.' : 'Netjes: Spotify en YouTube spelen rond −14 LUFS af.', null);
+  sweeps(R).forEach((w) => add('info', tx(w.f2 > w.f1 ? 'Filter opent' : 'Filter sluit') + ' ' + mmss(w.a) + '–' + mmss(w.b), tx('Van {a} naar {b}.', { a: fmtHz(w.f1), b: fmtHz(w.f2) }) + (w.f2 > w.f1 && R.sec.some((s) => /Drop/.test(s.name) && Math.abs(s.a - w.b) < 3) ? ' ' + tx('Typische opbouw naar de drop.') : ''), w.a));
+  if (R.swing) add('info', 'Swing ' + Math.round(R.swing) + '%', swingWord(R.swing) + ' ' + tx('(50% = recht, 58–62% = garage, 67% = triool).'), null);
+  if (R.lufs > -70) add('info', tx('Luidheid') + ' ' + String(Math.round(R.lufs)).replace('-', '−') + ' LUFS', tx(R.lufs > -12 ? 'Luider dan Spotify en YouTube afspelen (−14). Die zetten het zachter; je wint er niets mee.' : R.lufs < -20 ? 'Spotify en YouTube spelen rond −14 LUFS af. Voor een demo is dit prima; voor delen mag het luider.' : 'Netjes: Spotify en YouTube spelen rond −14 LUFS af.'), null);
   const drop = R.sec.find((s) => /^Drop/.test(s.name));
   return I;
 }
 function summary(R) {
-  const shape = R.shape ? SHAPES[R.shape].name.toLowerCase().replace('sine', 'sinus') : '', drop = R.sec.some((s) => /^Drop/.test(s.name));
+  const shape = R.shape ? (LANG === 'de' ? SHAPES[R.shape].name : SHAPES[R.shape].name.toLowerCase()).replace('sine', tx('sinus')) : '', drop = R.sec.some((s) => /^Drop/.test(s.name));
   const sw = R.sweeps || sweeps(R), rise = sw.some((w) => w.f2 > w.f1);
-  let s = 'Een opname van ' + mmss(R.dur);
-  if (R.bpm) s += ' op ' + R.bpm + ' BPM';
-  if (R.key) s += ' in ' + R.key.name; else if (R.root) s += ' rond ' + R.root.name;
-  if (shape) s += ', met vooral een ' + shape + ' als klank';
-  if (rise) s += (shape ? ' en' : ', met') + ' een filter dat opent' + (drop ? ' naar de drop' : '');
-  else if (drop) s += (shape ? ' en' : ', met') + ' een duidelijke drop';
+  let s = tx('Een opname van {d}', { d: mmss(R.dur) });
+  if (R.bpm) s += tx(' op {b} BPM', { b: R.bpm });
+  if (R.key) s += tx(' in {k}', { k: R.key.name }); else if (R.root) s += tx(' rond {n}', { n: R.root.name });
+  if (shape) s += tx(', met vooral een {s} als klank', { s: shape });
+  if (rise) s += tx(shape ? ' en een filter dat opent' : ', met een filter dat opent') + (drop ? tx(' naar de drop') : '');
+  else if (drop) s += tx(shape ? ' en een duidelijke drop' : ', met een duidelijke drop');
   const chips = [];
   if (R.bpm) chips.push(R.bpm + ' BPM'); if (R.key) chips.push(R.key.name); if (R.swing) chips.push('swing ' + Math.round(R.swing) + '%');
   if (R.lufs > -70) chips.push(String(Math.round(R.lufs)).replace('-', '−') + ' LUFS'); if (shape) chips.push(SHAPES[R.shape].name);
   const tips = [...R.ins.filter((i) => i.type === 'warn' && i.tip), ...R.ins.filter((i) => i.type !== 'warn' && i.tip)].slice(0, 3).map((i) => i.tip);
-  return { text: s + '.', chips, tips };
+  return { text: s + tx('.'), chips, tips };
 }
 
 // ---------- scherm ----------
 async function openAnalyse(r) {
   AN.r = r; AN.cols = null; $('anTitle').textContent = r.name.replace(/^timbrescope-/, '').replace(/\.[a-z0-9]+$/, '');
-  $('anBody').hidden = true; $('anBusy').hidden = false; $('anProg').style.width = '0%'; $('anMsg').textContent = 'Analyseren… (' + r.secs + ' sec)';
+  $('anBody').hidden = true; $('anBusy').hidden = false; $('anProg').style.width = '0%'; $('anMsg').textContent = tx('Analyseren…') + ' (' + r.secs + ' sec)';
   if (!$('anDlg').open) $('anDlg').showModal();
-  let R; try { R = await analyseRec(r, (p) => ($('anProg').style.width = p * 100 + '%')); } catch (e) { console.error(e); $('anMsg').textContent = 'Deze opname kan ik niet openen.'; return; }
+  let R; try { R = await analyseRec(r, (p) => ($('anProg').style.width = p * 100 + '%')); } catch (e) { console.error(e); $('anMsg').textContent = tx('Deze opname kan ik niet openen.'); return; }
   if (AN.r !== r) return;
   AN.cur = R; AN.t = (R.sec.find((s) => /^Drop/.test(s.name)) || R.sec[0]).a + 0.5;
   $('anBusy').hidden = true; $('anBody').hidden = false;
@@ -379,10 +379,10 @@ async function openAnalyse(r) {
     li.append(ic, p); if (i.t != null) { li.tabIndex = 0; li.onclick = () => { AN.t = i.t; drawAn(); $('cAn').scrollIntoView({ block: 'center', behavior: 'smooth' }); }; }
     ul.appendChild(li);
   });
-  if (!ul.children.length) ul.innerHTML = '<li class="an-ok"><i>✓</i><p>Niets opvallends gevonden.</p></li>';
+  if (!ul.children.length) ul.innerHTML = '<li class="an-ok"><i>✓</i><p>' + tx('Niets opvallends gevonden.') + '</p></li>';
   const drop = R.sec.find((s) => /^Drop/.test(s.name));
   const ext = (r.name.match(/\.[a-z0-9]+$/i) || ['.wav'])[0]; r.shareName = smartName('', R, r) + ext; // delen met slimme naam
-  if (AN.url) URL.revokeObjectURL(AN.url); AN.url = URL.createObjectURL(r.blob); AN.audio = new Audio(AN.url); AN.audio.onended = stopAnPlay; $('anPlay').textContent = '▶ Speel';
+  if (AN.url) URL.revokeObjectURL(AN.url); AN.url = URL.createObjectURL(r.blob); AN.audio = new Audio(AN.url); AN.audio.onended = stopAnPlay; $('anPlay').textContent = '▶ ' + tx('Speel');
   requestAnimationFrame(drawAn);
 }
 const SEC_COL = { Drop: 'acc', 'Hele opname': 'acc', Opbouw: 'mid', Break: 'mute', Intro: 'mute', Outro: 'mute' };
@@ -402,7 +402,7 @@ function drawAn() {
     for (let c = Math.floor(x0); c < x1 && c < w; c++) g.fillRect(c, mid - AN.cols[2 * c + 1] * amp, 1, Math.max(1, (AN.cols[2 * c + 1] - AN.cols[2 * c]) * amp));
     g.globalAlpha = 1; g.fillStyle = line; g.fillRect(Math.round(x0), 4 * dpr, 1, wh);
     g.fillStyle = mute; g.font = '600 ' + 11 * dpr + 'px Figtree, sans-serif'; g.textBaseline = 'top';
-    if (x1 - x0 > 30 * dpr) g.fillText(s.name, x0 + 4 * dpr, wh + 22 * dpr, x1 - x0 - 6 * dpr);
+    if (x1 - x0 > 30 * dpr) g.fillText(secName(s.name), x0 + 4 * dpr, wh + 22 * dpr, x1 - x0 - 6 * dpr);
   });
   R.ins.forEach((i) => { if (i.t == null || i.type === 'tipOnly') return; g.fillStyle = i.type === 'warn' ? warn : i.type === 'ok' ? acc2 : acc; g.beginPath(); g.arc((i.t / R.dur) * w, wh + 10 * dpr, 4 * dpr, 0, 7); g.fill(); });
   const cx = (AN.t / R.dur) * w; g.fillStyle = acc2; g.fillRect(cx - dpr, 0, 2 * dpr, wh + 4 * dpr);
@@ -416,7 +416,7 @@ function momentCard(R, t) {
   const fcs = near.filter((f) => f.fc && f.k), fc = fcs.length ? med(fcs.map((f) => f.fc)) : 0, open = fcs.length && fcs.filter((f) => f.open).length > fcs.length / 2;
   const fn = R.fr[Math.min(R.fr.length - 1, Math.floor(t / 0.25))], s = secAt(R, t);
   const val = (lab, v) => '<div><small>' + lab + '</small><b>' + v + '</b></div>';
-  let html = '<small class="anwhen">Op ' + mmss(t) + ' · ' + s.name + '</small><div class="angrid">' + val('Noot', f0 ? noteOf(f0).name : '–') + val('Vorm', k ? SHAPES[k].name + ' ' + pct + '%' : '–') + val('Filter', fc ? (open ? 'open' : '≈ ' + fmtHz(fc)) : '–') + val('Niveau', fn && fn.db > -90 ? fmtDb(fn.db) : 'stil') + '</div>';
+  let html = '<small class="anwhen">' + tx('Op {t}', { t: mmss(t) }) + ' · ' + secName(s.name) + '</small><div class="angrid">' + val(tx('Noot'), f0 ? noteOf(f0).name : '–') + val(tx('Vorm'), k ? SHAPES[k].name + ' ' + pct + '%' : '–') + val('Filter', fc ? (open ? tx('open') : '≈ ' + fmtHz(fc)) : '–') + val(tx('Niveau'), fn && fn.db > -90 ? fmtDb(fn.db) : tx('stil')) + '</div>';
   const hit = R.ins.find((i) => i.t != null && i.type !== 'tipOnly' && Math.abs(i.t - t) < 1.5);
   if (hit) html += '<p class="anhit"><b>' + hit.title + ':</b> ' + hit.text + '</p>';
   $('anMom').innerHTML = html;
@@ -433,20 +433,22 @@ function anSeek(e) {
 function toggleAnPlay() {
   const a = AN.audio; if (!a) return;
   if (!a.paused) { stopAnPlay(); return; }
-  a.currentTime = AN.t; a.play().catch(() => {}); $('anPlay').textContent = '❚❚ Stop';
+  a.currentTime = AN.t; a.play().catch(() => {}); $('anPlay').textContent = '❚❚ ' + tx('Stop');
   const fr = () => { if (a.paused) return; AN.t = a.currentTime; drawAn(); AN.raf = requestAnimationFrame(fr); }; fr();
 }
-function stopAnPlay() { if (AN.audio) AN.audio.pause(); cancelAnimationFrame(AN.raf); $('anPlay').textContent = '▶ Speel'; }
+function stopAnPlay() { if (AN.audio) AN.audio.pause(); cancelAnimationFrame(AN.raf); $('anPlay').textContent = '▶ ' + tx('Speel'); }
 
 // ---------- slimme bestandsnaam ----------
 // slimme naam: bron_deel_124bpm_F#m (handig in Ableton en Bestanden)
 function shortBase(name) {
   const n = name.replace(/\.[a-z0-9]+$/i, ''); let m;
   if ((m = n.match(/^timbrescope-\d{4}-(\d\d)-(\d\d)-(\d\d)-(\d\d)/))) return 'jam-' + m[1] + m[2] + '-' + m[3] + m[4];
-  if ((m = n.match(/^timbrescope-laatste-\d+s-(\d\d)-(\d\d)/))) return 'laatste-' + m[1] + m[2];
-  return n.replace(/[^\w\-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'opname';
+  if ((m = n.match(/^timbrescope-(?:laatste|last)-\d+s-(\d\d)-(\d\d)/))) return 'last-' + m[1] + m[2];
+  return n.replace(/[^\w\-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'recording';
 }
-function keyTag(R) { return R.key ? R.key.name.replace('♯', '#').replace('♭', 'b').replace('-mineur', 'm').replace('-majeur', '') : ''; }
+function keyTag(R) { if (!R.key) return ''; const names = S.names === 'flat' ? NOTES_F : NOTES_S; return names[R.key.pc].replace('♯', '#').replace('♭', 'b') + (R.key.mi ? 'm' : ''); }
+// stuknamen zijn intern Nederlands (logica); alleen bij tonen vertalen
+function secName(n) { const m = n.match(/^(.*?)( \d+)?$/); return tx(m[1]) + (m[2] || ''); }
 function smartName(part, R = AN.cur, r = AN.r) {
   return [shortBase(r.name), part, R && R.bpm ? R.bpm + 'bpm' : '', R ? keyTag(R) : ''].filter(Boolean).join('_');
 }
@@ -459,14 +461,14 @@ function shareSummary() { // afbeelding 1080×1350 van de samenvatting
   const R = AN.cur, cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const g = cv.getContext('2d');
   const acc = VID_ACC[S.accent] || VID_ACC.amber, gr = g.createLinearGradient(0, 0, 0, 1350); gr.addColorStop(0, '#1F232A'); gr.addColorStop(1, '#0B0D10'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
   const wrap = (txt, x, y, mw, lh) => { let line = ''; for (const w of txt.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > mw && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t; } g.fillText(line, x, y); return y + lh; };
-  g.textBaseline = 'top'; g.fillStyle = '#A3ABB5'; g.font = '600 34px Figtree, sans-serif'; g.fillText('Wat ik maakte', 80, 90);
+  g.textBaseline = 'top'; g.fillStyle = '#A3ABB5'; g.font = '600 34px Figtree, sans-serif'; g.fillText(tx('Wat ik maakte'), 80, 90);
   g.fillStyle = '#F2F4F7'; g.font = "700 64px 'Bricolage Grotesque', sans-serif"; let y = wrap(R.sum.text, 80, 150, 920, 78) + 30;
   const cols = 920, step = R.x.length / cols; g.fillStyle = acc;
   for (let c = 0; c < cols; c++) { let m = 0; for (let i = Math.floor(c * step); i < (c + 1) * step; i += 8) m = Math.max(m, Math.abs(R.x[i])); const hh = (m / Math.pow(10, R.peak / 20)) * 110; g.fillRect(80 + c, y + 120 - hh, 1, hh * 2); }
   y += 290; g.font = '600 36px Figtree, sans-serif'; g.fillStyle = '#A3ABB5';
   R.sum.tips.forEach((t, i) => { g.fillStyle = acc; g.fillText(i + 1 + '', 80, y); g.fillStyle = '#F2F4F7'; y = wrap(t, 130, y, 870, 48) + 18; });
   g.fillStyle = '#A3ABB5'; g.font = '600 30px Figtree, sans-serif'; g.textAlign = 'right'; g.fillText('Timbrescope', 1000, 1270);
-  cv.toBlob((b) => b && shareFiles([new File([b], baseName() + '-samenvatting.png', { type: 'image/png' })]), 'image/png');
+  cv.toBlob((b) => b && shareFiles([new File([b], baseName() + '-' + tx('samenvatting') + '.png', { type: 'image/png' })]), 'image/png');
 }
 
 $('anClose').onclick = () => { stopAnPlay(); $('anDlg').close(); };
@@ -481,7 +483,7 @@ addEventListener('resize', () => { AN.cols = null; drawAn(); });
 $('openFile').onclick = () => $('fileIn').click();
 $('fileIn').onchange = async () => {
   const f = $('fileIn').files[0]; $('fileIn').value = ''; if (!f) return;
-  let secs = 0; try { secs = Math.round((await decodeRec(f)).duration); } catch (e) { alert('Dit bestand kan ik niet openen. Probeer WAV, M4A, MP3 of AIFF.'); return; }
+  let secs = 0; try { secs = Math.round((await decodeRec(f)).duration); } catch (e) { alert(tx('Dit bestand kan ik niet openen. Probeer WAV, M4A, MP3 of AIFF.')); return; }
   const r = { blob: f, name: f.name, secs, saved: true }; // staat al op je toestel
   await addRec(r); openAnalyse(r);
 };

@@ -2,7 +2,7 @@
 // Raakt de meters niet: terugkijken rekent op een kopie van de laatste 30 sec (de ring van 'Bewaar 30 sec').
 'use strict';
 const SC = { buf: null, sr: 0, back: 0, raf: 0 }; // back = seconden terug vanaf het moment van stilzetten
-const fmtS = (s) => s.toFixed(1).replace('.', ',');
+const fmtS = (s) => s.toFixed(1).replace('.', DEC);
 
 // ---------- terugkijken ----------
 function freezeOn() {
@@ -20,7 +20,7 @@ function drawScrubBar() {
   const cx = w - (SC.back / dur) * w;
   for (let c = 0; c < w; c++) { let m = 0; for (let i = Math.floor(c * step); i < (c + 1) * step; i += 8) m = Math.max(m, Math.abs(b[i])); const hh = Math.max(dpr, (m / pk) * (h / 2 - 2 * dpr)); g.fillStyle = c <= cx ? acc : mute; g.globalAlpha = c <= cx ? 0.85 : 0.4; g.fillRect(c, h / 2 - hh, 1, hh * 2); }
   g.globalAlpha = 1; g.fillStyle = acc2; g.fillRect(cx - 1.5 * dpr, 0, 3 * dpr, h);
-  $('scrubAt').textContent = SC.back < 0.05 ? 'nu' : '−' + fmtS(SC.back) + ' s';
+  $('scrubAt').textContent = SC.back < 0.05 ? tx('nu') : '−' + fmtS(SC.back) + ' s';
 }
 function sliceAt(n) { // n samples die eindigen op het gekozen moment
   const b = SC.buf, end = Math.max(n, Math.round(b.length - SC.back * SC.sr)), out = new Float32Array(n);
@@ -78,7 +78,7 @@ function saveImage() {
   g.fillStyle = cs.getPropertyValue('--ink').trim(); g.font = "700 22px 'Bricolage Grotesque', sans-serif"; g.textBaseline = 'top';
   g.fillText('Timbrescope', pad, pad);
   g.fillStyle = cs.getPropertyValue('--mute').trim(); g.font = '600 13px Figtree, sans-serif';
-  const when = new Date().toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const when = new Date().toLocaleString(LANG, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   g.fillText([{ synth: 'Synth', beat: 'Beat', ab: 'A/B' }[view], $('devName').textContent, when, SC.back >= 0.05 ? '−' + fmtS(SC.back) + ' s' : ''].filter(Boolean).join(' · '), pad, pad + 30);
   st.querySelectorAll('.panel:not([hidden])').forEach((p) => {
     const r = p.getBoundingClientRect(), x = r.left - sr.left + pad, y = r.top - sr.top + pad + head;
@@ -87,7 +87,7 @@ function saveImage() {
     g.fillText(lab.firstElementChild.textContent + (p.querySelector('.lab .r > span') ? '  ' + p.querySelector('.lab .r > span').textContent : ''), x + 12, y + 10, r.width - 24);
     p.querySelectorAll('canvas').forEach((c) => { const q = c.getBoundingClientRect(); if (q.width && q.height && c.width) g.drawImage(c, q.left - sr.left + pad, q.top - sr.top + pad + head, q.width, q.height); });
   });
-  cv.toBlob((b) => b && shareFiles([new File([b], 'timbrescope-beeld-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.png', { type: 'image/png' })]), 'image/png');
+  cv.toBlob((b) => b && shareFiles([new File([b], 'timbrescope-image-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.png', { type: 'image/png' })]), 'image/png');
 }
 
 // ---------- tikken om te lezen ----------
@@ -109,16 +109,16 @@ function onRead(e, key, cv) {
   if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
   if (key === 'spec') {
     const f = fAt(fx), bw = ctx.sampleRate / an.fftSize, db = binsMax(frozen && SC.spec && SC.back >= 0.05 ? SC.spec : specView, bw, f * 0.97, f * 1.03);
-    readout(p, e.clientX, e.clientY, fmtHz(f) + ' · ' + noteTxt(f) + ' · ' + (db < -95 ? 'stil' : '−' + Math.abs(Math.round(db)) + ' dB'));
+    readout(p, e.clientX, e.clientY, fmtHz(f) + ' · ' + noteTxt(f) + ' · ' + (db < -95 ? tx('stil') : '−' + Math.abs(Math.round(db)) + ' dB'));
   } else if (key === 'sgram') {
     const f = fAt(1 - fy), ago = (r.width - (e.clientX - r.left)) / 60;
     readout(p, e.clientX, e.clientY, fmtHz(f) + ' · ' + noteTxt(f) + ' · ' + fmtS(ago) + ' s geleden');
   } else if (key === 'ptrack') {
     const now = frozenAt || performance.now(), t = now - (1 - fx) * VIEW_MS;
     const near = track.filter((q) => q.m != null && Math.abs(q.t - t) < 120).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
-    readout(p, e.clientX, e.clientY, (near ? nn(Math.round(near.m)) : 'geen noot') + ' · ' + fmtS((now - t) / 1000) + ' s geleden');
+    readout(p, e.clientX, e.clientY, (near ? nn(Math.round(near.m)) : tx('geen noot')) + ' · ' + tx('{s} s geleden', { s: fmtS((now - t) / 1000) }));
   } else if (key === 'wave') {
-    const f0 = smooth.f0; readout(p, e.clientX, e.clientY, f0 ? '1 golf = ' + (1000 / f0).toFixed(2).replace('.', ',') + ' ms · ' + fmtHz(f0) + ' · ' + noteTxt(f0) : 'geen vaste toon');
+    const f0 = smooth.f0; readout(p, e.clientX, e.clientY, f0 ? tx('1 golf') + ' = ' + (1000 / f0).toFixed(2).replace('.', DEC) + ' ms · ' + fmtHz(f0) + ' · ' + noteTxt(f0) : tx('geen vaste toon'));
   }
 }
 let frozenAt = 0;
@@ -126,8 +126,8 @@ let frozenAt = 0;
 // ---------- knijpen om te zoomen ----------
 const ZOOMS = [1, 3, 8];
 function zoomStep(key, dir, p) { // dir +1 = inzoomen
-  if (key === 'wave') { const i = Math.max(0, Math.min(2, ZOOMS.indexOf(+S.zoom) - dir)); S.zoom = ZOOMS[i]; waveHist.length = 0; readout(p, null, null, 'Zoom: ' + S.zoom + (S.zoom === 1 ? ' golf' : ' golven')); }
-  else { S.range = dir > 0 ? 'bas' : 'vol'; sgramReset = true; specPeak = null; readout(p, null, null, S.range === 'bas' ? 'Zoom: bas (30 Hz – 2 kHz)' : 'Zoom: alles (30 Hz – 16 kHz)'); }
+  if (key === 'wave') { const i = Math.max(0, Math.min(2, ZOOMS.indexOf(+S.zoom) - dir)); S.zoom = ZOOMS[i]; waveHist.length = 0; readout(p, null, null, 'Zoom: ' + S.zoom + ' ' + tx(S.zoom === 1 ? 'golf' : 'golven')); }
+  else { S.range = dir > 0 ? 'bas' : 'vol'; sgramReset = true; specPeak = null; readout(p, null, null, S.range === 'bas' ? tx('Zoom: bas (30 Hz – 2 kHz)') : tx('Zoom: alles (30 Hz – 16 kHz)')); }
   save(); if (frozen) scrubDraw();
 }
 function setupGestures(key, cv) {
@@ -158,31 +158,31 @@ addEventListener('resize', () => { if (SC.buf) requestAnimationFrame(scrubDraw);
 // ---------- tipregel: één korte tip, alleen als de meting zeker is ----------
 const TIP = { at: 0, key: '', pick: 0, notes: [] };
 function tipText(now) {
-  if (isFinite(peakHold) && peakHold > -1) return ['bad', 'Te hard: zet je toestel zachter'];
+  if (isFinite(peakHold) && peakHold > -1) return ['bad', tx('Te hard: zet je toestel zachter')];
   if (view === 'synth') {
     const n = lastF0 && smooth.f0 ? noteOf(smooth.f0) : null;
     TIP.notes.push(n ? { t: now, name: n.name, c: n.cents } : { t: now }); while (TIP.notes.length > 6) TIP.notes.shift();
     const ok = n && TIP.notes.length === 6 && TIP.notes.every((x) => x.name && x.name === n.name);
-    if (!ok) return ['', 'Houd één noot vast voor een stemcheck'];
+    if (!ok) return ['', tx('Houd één noot vast voor een stemcheck')];
     const cs = TIP.notes.map((x) => x.c), spread = Math.max(...cs) - Math.min(...cs);
-    if (spread > 12) return ['', n.name + ' beweegt: houd de toon stil'];
+    if (spread > 12) return ['', tx('{n} beweegt: houd de toon stil', { n: n.name })];
     const c = Math.round(cs.reduce((a, b) => a + b, 0) / cs.length);
-    if (Math.abs(c) < 10) return ['ok', n.name + ' zuiver gestemd ✓'];
-    return ['act', n.name + ' ' + Math.abs(c) + ' cent te ' + (c > 0 ? 'hoog: Tune iets omlaag' : 'laag: Tune iets omhoog')];
+    if (Math.abs(c) < 10) return ['ok', tx('{n} zuiver gestemd ✓', { n: n.name })];
+    return ['act', tx(c > 0 ? '{n} {c} cent te hoog: Tune iets omlaag' : '{n} {c} cent te laag: Tune iets omhoog', { n: n.name, c: Math.abs(c) })];
   }
   if (view === 'beat') {
     const tips = [], k = kickNote(), sw = swingNow(now);
     if (k && kickHzList.length >= 3 && Math.max(...kickHzList) / Math.min(...kickHzList) < 1.03) {
-      const m = kickMatch(k, now);
-      if (m.startsWith('Speel')) tips.push([Math.abs(k.cents) <= 15 ? 'ok' : 'act', 'Kick op ' + k.name + ' · speel je bas in Synth']);
-      else if (m.includes('✓')) tips.push(['ok', 'Kick ' + k.name + ' past bij je bas ✓']);
-      else { const d = +m.match(/(\d+) halve/)[1], up = m.includes('te laag'); tips.push(['act', 'Kick ' + d + ' halve to' + (d === 1 ? 'on' : 'nen') + ' te ' + (up ? 'laag: Tune omhoog' : 'hoog: Tune omlaag')]); }
+      const m = kickRel(k, now);
+      if (m.none) tips.push([Math.abs(k.cents) <= 15 ? 'ok' : 'act', tx('Kick op {k} · speel je bas in Synth', { k: k.name })]);
+      else if (m.d === 0 || m.d === 7) tips.push(['ok', tx('Kick {k} past bij je bas ✓', { k: k.name })]);
+      else { const d = Math.abs(m.d), up = m.d < 0; tips.push(['act', tx(d === 1 ? (up ? 'Kick 1 halve toon te laag: Tune omhoog' : 'Kick 1 halve toon te hoog: Tune omlaag') : (up ? 'Kick {d} halve tonen te laag: Tune omhoog' : 'Kick {d} halve tonen te hoog: Tune omlaag'), { d })]); }
     }
     if (sw) {
       const p = Math.round(sw);
-      tips.push(['ok', p < 53 ? 'Recht (' + p + '%): Shuffle hoger voor groove' : p < 57 ? p + '% swing: licht swingend' : p < 64 ? p + '% swing: garage-gevoel' : p + '% swing: bijna triool']);
+      tips.push(['ok', tx(p < 53 ? 'Recht ({p}%): Shuffle hoger voor groove' : p < 57 ? '{p}% swing: licht swingend' : p < 64 ? '{p}% swing: garage-gevoel' : '{p}% swing: bijna triool', { p })]);
     }
-    if (!tips.length) return ['', 'Speel kick en hats op de 16e voor tips'];
+    if (!tips.length) return ['', tx('Speel kick en hats op de 16e voor tips')];
     return tips[Math.floor(now / 6000) % tips.length]; // twee tips: om de 6 sec wisselen
   }
   return null;

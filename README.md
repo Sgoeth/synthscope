@@ -56,6 +56,12 @@ Let op: Safari kan opgeslagen gegevens van websites opruimen als je de site 7 da
 - Jam-stand (knop Jam bovenin; uitleg in de demo-tour en een eenmalige hint na 1 minuut spelen met een echte ingang): groot getal + het grote beeld, de rest verdwijnt. Synth: noot + cent. Beat: kick-toon + swing. Bedoeld om op armlengte af te lezen tijdens het spelen. Mockup: `docs/groot-mockup.png` (variant B gekozen).
 - Volgorde daarna: digitale clipping als tip → nazoeken of kick + bas samen via USB binnenkomen → pas dan kick/bas-check. Geparkeerd: drive-herkenning, S-1-hints, auto-hold.
 
+## Talen (`app/i18n.js`, `app/lang/`)
+- Engels is de standaard. Ook: Nederlands, Duits, Frans, Spaans, Japans, Portugees. De app kiest de taal van de telefoon; anders Engels. Wisselen kan in Instellingen.
+- Alle teksten staan in `app/lang/strings.txt` (één regel per tekst, kolommen gescheiden door ‖). De Nederlandse tekst is de sleutel. Na aanpassen: `python3 app/lang/build.py`.
+- De vertalingen zijn gemaakt door Claude, niet door moedertaalsprekers. Laat ze nakijken voor publicatie.
+- Interne namen (secties, tags) blijven Nederlands in de code en worden pas bij het tonen vertaald. Meetwaarden zijn in elke taal gelijk.
+
 ## Weggehaald (focus)
 Video 9:16 voor social media, knippen en exporteren (loops, splitsen, stilte weg), foto + deelplaatje bij klanken. Oude foto's worden nog opgeruimd bij verwijderen.
 

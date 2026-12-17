@@ -28,7 +28,7 @@ async function addRec(r) {
   r.id = r.id || Date.now() + '-' + Math.random().toString(36).slice(2, 6); r.at = r.at || Date.now();
   recs.unshift(r); renderRecs(); $('recs').hidden = false; showPane('recs');
   try { await DB.put('recs', { id: r.id, name: r.name, secs: r.secs, blob: r.blob, at: r.at, saved: !!r.saved }); r.stored = true; }
-  catch (e) { r.stored = false; $('recNote').textContent = 'Let op: bewaren op dit toestel lukte niet (vol of privémodus). Tik op Bewaar/deel om de opname te houden.'; }
+  catch (e) { r.stored = false; $('recNote').textContent = tx('Let op: bewaren op dit toestel lukte niet (vol of privémodus). Tik op Bewaar/deel om de opname te houden.'); }
   renderRecs();
   return r;
 }
@@ -49,7 +49,7 @@ share = async (r) => { await _share(r); if (r.saved && r.id) DB.put('recs', { id
 const TAGS = ['Bas', 'Lead', 'Pad', 'Acid', 'Kick', 'Hat', 'Perc', 'FX'];
 let sndFilter = '', sndCur = null;
 const saveAB = () => { try { localStorage.setItem('ss-ab', JSON.stringify(AB)); } catch (e) {} };
-const fmtDate = (t) => new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+const fmtDate = (t) => new Date(t).toLocaleDateString(LANG, { day: 'numeric', month: 'short' });
 function sndMeta(x) {
   return [x.dev, fmtDate(x.at), x.shape && SHAPES[x.shape] ? SHAPES[x.shape].name : '', x.f0 ? noteOf(x.f0).name : '', x.fc ? 'filter ≈ ' + fmtHz(x.fc) : '', x.bpm ? x.bpm + ' BPM' : ''].filter(Boolean).join(' · ');
 }
@@ -70,16 +70,16 @@ function renderSnd() {
   const used = TAGS.filter((t) => AB.some((x) => (x.tags || []).includes(t)));
   if (sndFilter && !used.includes(sndFilter)) sndFilter = '';
   const tb = $('sndTags'); tb.innerHTML = ''; tb.hidden = !used.length;
-  ['', ...used].forEach((t) => { const b = document.createElement('button'); b.textContent = t || 'Alles'; b.setAttribute('aria-pressed', sndFilter === t); b.onclick = () => { sndFilter = t; renderSnd(); }; tb.appendChild(b); });
+  ['', ...used].forEach((t) => { const b = document.createElement('button'); b.textContent = t ? tx(t) : tx('Alles'); b.setAttribute('aria-pressed', sndFilter === t); b.onclick = () => { sndFilter = t; renderSnd(); }; tb.appendChild(b); });
   const ul = $('sndList'); ul.innerHTML = '';
   const list = AB.filter((x) => !sndFilter || (x.tags || []).includes(sndFilter));
-  if (!list.length) { ul.innerHTML = '<li class="empty">Nog geen klanken. Speel iets dat je goed vindt en tik op de knop hierboven.</li>'; return; }
+  if (!list.length) { ul.innerHTML = '<li class="empty">' + tx('Nog geen klanken. Speel iets dat je goed vindt en tik op de knop hierboven.') + '</li>'; return; }
   list.forEach((x) => {
     const li = document.createElement('li'); li.className = 'sndcard'; li.tabIndex = 0; li.setAttribute('role', 'button');
     const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true');
     const d = document.createElement('div'), b = document.createElement('b'), m = document.createElement('small');
     b.textContent = x.name; m.textContent = sndMeta(x); d.append(b, m);
-    if ((x.tags || []).length) { const t = document.createElement('span'); t.className = 'tagline'; t.textContent = x.tags.join(' · '); d.appendChild(t); }
+    if ((x.tags || []).length) { const t = document.createElement('span'); t.className = 'tagline'; t.textContent = x.tags.map(tx).join(' · '); d.appendChild(t); }
     li.append(c, d); li.onclick = li.onkeydown = (e) => { if (e.type === 'keydown' && e.key !== 'Enter') return; openSnd(x); };
     ul.appendChild(li); requestAnimationFrame(() => drawWaveIn(c, x.wave));
   });
@@ -89,8 +89,8 @@ async function openSnd(x) {
   $('sndName').value = x.name; $('sndMeta').textContent = sndMeta(x) + (x.dev ? '' : '');
   $('sndNote').value = x.note || '';
   const te = $('sndTagEdit'); te.innerHTML = '';
-  TAGS.forEach((t) => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-pressed', (x.tags || []).includes(t)); b.onclick = () => { x.tags = x.tags || []; const i = x.tags.indexOf(t); i >= 0 ? x.tags.splice(i, 1) : x.tags.push(t); b.setAttribute('aria-pressed', i < 0); saveAB(); }; te.appendChild(b); });
-  $('sndCmp').textContent = ctx ? 'Vergelijk met live' : 'Vergelijk met live (eerst aansluiten)'; $('sndCmp').disabled = !ctx;
+  TAGS.forEach((t) => { const b = document.createElement('button'); b.textContent = tx(t); b.setAttribute('aria-pressed', (x.tags || []).includes(t)); b.onclick = () => { x.tags = x.tags || []; const i = x.tags.indexOf(t); i >= 0 ? x.tags.splice(i, 1) : x.tags.push(t); b.setAttribute('aria-pressed', i < 0); saveAB(); }; te.appendChild(b); });
+  $('sndCmp').textContent = ctx ? tx('Vergelijk met live') : tx('Vergelijk met live (eerst aansluiten)'); $('sndCmp').disabled = !ctx;
   if (!$('sndDlg').open) $('sndDlg').showModal();
   requestAnimationFrame(() => drawWaveIn($('cSnd'), x.wave, true));
 }
@@ -102,9 +102,9 @@ function closeSndFields() { if (sndCur) { sndCur.name = $('sndName').value.trim(
 $('tabRecs').onclick = () => showPane('recs');
 $('tabSnd').onclick = () => showPane('snd');
 $('sndAdd').onclick = () => {
-  if (!ctx) { $('sndAdd').textContent = 'Sluit eerst je apparaat aan (of Demo)'; return; }
+  if (!ctx) { $('sndAdd').textContent = tx('Sluit eerst je apparaat aan (of Demo)'); return; }
   const n = AB.length; abSave();
-  if (AB.length === n && $('abInfo').textContent === 'speel eerst een klank') { $('sndAdd').textContent = 'Het is stil: speel eerst iets'; setTimeout(() => ($('sndAdd').textContent = '＋ Bewaar wat nu klinkt'), 2500); return; }
+  if (AB.length === n && $('abInfo').textContent === tx('speel eerst een klank')) { $('sndAdd').textContent = tx('Het is stil: speel eerst iets'); setTimeout(() => ($('sndAdd').textContent = '＋ ' + tx('Bewaar wat nu klinkt')), 2500); return; }
   renderSnd(); openSnd(AB[0]);
 };
 $('sndClose').onclick = closeSnd;
@@ -115,7 +115,7 @@ $('sndCmp').onclick = () => {
   $('recs').hidden = true; abIdx = i; showView('ab'); renderAB();
 };
 $('sndDel').onclick = () => {
-  const x = sndCur; if (!x || !confirm(x.name + ' verwijderen?')) return;
+  const x = sndCur; if (!x || !confirm(tx('{n} verwijderen?', { n: x.name }))) return;
   const i = AB.indexOf(x); if (i >= 0) AB.splice(i, 1); if (abIdx >= AB.length || abIdx === i) abIdx = -1;
   if (x.photo) delPhoto(x.num); saveAB(); sndCur = null; $('sndDlg').close(); renderSnd(); renderAB();
 };
@@ -159,7 +159,7 @@ async function makeExample() {
   const buf = await oc.startRendering(), x = buf.getChannelData(0);
   let pk = 1e-3; for (let i = 0; i < x.length; i++) pk = Math.max(pk, Math.abs(x[i]));
   for (let i = 0; i < x.length; i++) x[i] *= 0.94 / pk; // piek op −0,5 dB
-  return { blob: wavBlob([x], sr), name: 'Voorbeeld-track-demo.wav', secs: Math.round(dur), example: true, at: Date.now() };
+  return { blob: wavBlob([x], sr), name: tx('Voorbeeld-track') + '-demo.wav', secs: Math.round(dur), example: true, at: Date.now() };
 }
 let exampleBusy = false;
 async function addExample() {
