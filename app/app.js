@@ -1093,10 +1093,10 @@ function introAnim() {
 
 // ---------- rondleiding (4 stappen) ----------
 const TOUR = [
-  [() => document.querySelector('.panel.big'), 'Dit is het grote beeld: je geluid live. Draai aan een knop en kijk wat er verandert.'],
+  [() => document.querySelector('.panel.big'), 'Dit is het grote beeld: je geluid live. Tik erop om een waarde te lezen, knijp om te zoomen.'],
   [() => document.querySelector('.panel.small'), 'Tik een klein beeld om het groot te maken. Met het rastericoon kies je een ander beeld.'],
   [() => $('tabs'), 'Synth voor je klank, Beat voor je drumcomputer (tempo, swing, kick), A/B om klanken te vergelijken.'],
-  [() => $('dock'), 'Stilzetten om rustig te kijken, de rode knop om op te nemen. Je opnames vind je rechts.'],
+  [() => $('dock'), 'Stilzetten: terugkijken (30 sec) en een beeld bewaren. De rode knop neemt op. Je opnames en klanken vind je rechts.'],
   [() => (demoNodes ? $('showRecs') : null), 'Onder Bewaard staat een voorbeeld-opname. Tik op Analyseer: dan zie je wat de app van een opname maakt.'],
 ];
 let tourI = 0;

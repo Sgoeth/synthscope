@@ -9,7 +9,7 @@ Webapp zonder build-stap (HTML, CSS en JavaScript). Werkend prototype voor de la
 
 ## Inhoud
 
-- `app/`: de app. Golf met historie, vorm herkennen (incl. pulsbreedte), toonhoogte over tijd, spectrogram, spectrum, knop-coach (envelope, filter, LFO), A/B vergelijken, beat-view met swing en kick-stemming, opnemen, laatste 30 sec bewaren, opname analyseren, bestand openen (WAV, M4A, MP3, AIFF), loop op de maat, bijknippen met fades, slimme bestandsnamen, klankdagboek (foto, notitie, labels, vergelijk met live), opnames blijven bewaard op het toestel, video 9:16, intro en rondleiding, instellingen.
+- `app/`: de app. Golf met historie, vorm herkennen (incl. pulsbreedte), toonhoogte over tijd, spectrogram, spectrum, knop-coach (envelope, filter, LFO), A/B vergelijken, beat-view met swing en kick-stemming, opnemen, laatste 30 sec bewaren, opname analyseren, bestand openen (WAV, M4A, MP3, AIFF), loop op de maat, bijknippen met fades, slimme bestandsnamen, klankdagboek (foto, notitie, labels, vergelijk met live), terugkijken na Stilzetten (30 sec), beeld bewaren (PNG), tikken om te lezen, knijpen om te zoomen, opnames blijven bewaard op het toestel, video 9:16, intro en rondleiding, instellingen.
 - `apparaten-en-app-store.md`: welke apparaten werken (met bronnen) en voorstel voor App Store-tekst en zoekwoorden.
 - `test/`: USB-test. Checkt of de iPhone het geluid van de S-1 / T-8 via USB-C binnenkrijgt.
 - `fonts/`: Bricolage Grotesque en Figtree (gedeeld door app en test).

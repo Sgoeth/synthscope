@@ -1,0 +1,156 @@
+// Timbrescope · terugkijken na Stilzetten, beeld bewaren, tikken om te lezen, knijpen om te zoomen
+// Raakt de meters niet: terugkijken rekent op een kopie van de laatste 30 sec (de ring van 'Bewaar 30 sec').
+'use strict';
+const SC = { buf: null, sr: 0, back: 0, raf: 0 }; // back = seconden terug vanaf het moment van stilzetten
+const fmtS = (s) => s.toFixed(1).replace('.', ',');
+
+// ---------- terugkijken ----------
+function freezeOn() {
+  if (!ctx || !ringLen) return;
+  const n = ring.reduce((a, c) => a + c.length, 0), b = new Float32Array(n); let o = 0;
+  for (const c of ring) { b.set(c, o); o += c.length; }
+  SC.buf = b; SC.sr = ctx.sampleRate; SC.back = 0;
+  $('scrub').hidden = false; drawScrubBar(); scrubLines();
+}
+function freezeOff() { $('scrub').hidden = true; SC.spec = null; SC.buf = null; SC.back = 0; document.querySelectorAll('.scrubline').forEach((e) => e.remove()); }
+function drawScrubBar() {
+  const { g, w, h, dpr } = prep($('cScrub')), b = SC.buf; if (!b) return;
+  const cs = getComputedStyle(document.documentElement), acc = cs.getPropertyValue('--acc').trim(), mute = cs.getPropertyValue('--mute').trim(), acc2 = cs.getPropertyValue('--acc2').trim();
+  const dur = b.length / SC.sr, step = b.length / w; let pk = 1e-3; for (let i = 0; i < b.length; i += 16) pk = Math.max(pk, Math.abs(b[i]));
+  const cx = w - (SC.back / dur) * w;
+  for (let c = 0; c < w; c++) { let m = 0; for (let i = Math.floor(c * step); i < (c + 1) * step; i += 8) m = Math.max(m, Math.abs(b[i])); const hh = Math.max(dpr, (m / pk) * (h / 2 - 2 * dpr)); g.fillStyle = c <= cx ? acc : mute; g.globalAlpha = c <= cx ? 0.85 : 0.4; g.fillRect(c, h / 2 - hh, 1, hh * 2); }
+  g.globalAlpha = 1; g.fillStyle = acc2; g.fillRect(cx - 1.5 * dpr, 0, 3 * dpr, h);
+  $('scrubAt').textContent = SC.back < 0.05 ? 'nu' : '−' + fmtS(SC.back) + ' s';
+}
+function sliceAt(n) { // n samples die eindigen op het gekozen moment
+  const b = SC.buf, end = Math.max(n, Math.round(b.length - SC.back * SC.sr)), out = new Float32Array(n);
+  out.set(b.subarray(Math.max(0, end - n), end), Math.max(0, n - end)); return out;
+}
+function scrubDraw() {
+  if (!SC.buf) return;
+  drawScrubBar(); scrubLines();
+  if (!vis('wave') && !vis('spec')) return;
+  const td = sliceAt(tdW.length), sr = SC.sr;
+  const f0 = pitch(td, sr, 30, 1000, td.length - 2048, 2048);
+  if (vis('wave')) { // golf + historie op dat moment
+    const lines = S.hist ? STACK : 1, iv = S.hist ? S.hist / STACK : 0, n = waveWindow(f0), hist = [], keep = SC.back;
+    let norm = 0;
+    for (let k = 0; hist.length < lines && k < lines * 3; k++) { // stille stukken overslaan, net als live
+      SC.back = keep + k * iv; if (SC.back * sr > SC.buf.length - td.length) break;
+      const b = sliceAt(td.length), st = triggerEnd(b, n);
+      let pk = 0; for (let i = st; i < st + n; i++) pk = Math.max(pk, Math.abs(b[i]));
+      if (pk < 0.03) { if (!k) break; continue; }
+      if (!norm) norm = S.scale === 'echt' ? 1 : Math.max(pk, 0.02);
+      hist.push(snapshot(b, st, n, norm));
+    }
+    SC.back = keep;
+    drawStack($('cWave'), hist, lines, abSel() ? abSel().wave : null);
+    $('noteSmall').textContent = f0 ? noteOf(f0).name + ' · ' + fmtHz(f0) : '–';
+  }
+  if (vis('spec')) { // spectrum op dat moment (zelfde venster als de beeld-meter: 4096)
+    const N = an.fftSize, win = new Float32Array(N), re = new Float64Array(N), im = new Float64Array(N), out = new Float32Array(N / 2);
+    for (let i = 0; i < N; i++) win[i] = 0.42 - 0.5 * Math.cos((2 * Math.PI * i) / N) + 0.08 * Math.cos((4 * Math.PI * i) / N);
+    specAt(td, td.length - N / 2, N, win, re, im, out);
+    SC.spec = out; const keepV = specView.slice(), keepP = specPeak; specPeak = null; specView.set(out);
+    drawSpec(null, abSel() ? abSel().spec : null);
+    specView.set(keepV); specPeak = keepP;
+  }
+}
+function scrubLines() { // tijdlijn-beelden: een streep op het gekozen moment
+  document.querySelectorAll('.scrubline').forEach((e) => e.remove());
+  if (!SC.buf || SC.back < 0.05) return;
+  const put = (key, cv, x) => { const p = document.querySelector('.panel[data-p=' + key + ']'); if (!p || p.hidden) return; const r = cv.getBoundingClientRect(), pr = p.getBoundingClientRect(); if (x < 0) return; const l = document.createElement('div'); l.className = 'scrubline'; Object.assign(l.style, { left: r.left - pr.left + r.width - x + 'px', top: r.top - pr.top + 'px', height: r.height + 'px' }); p.appendChild(l); };
+  put('sgram', $('cSgram'), SC.back * 60); // spectrogram loopt 60 px per seconde
+  put('ptrack', $('cTrack'), (SC.back * 1000 / VIEW_MS) * $('cTrack').clientWidth);
+}
+function scrubFrom(e) {
+  const r = $('cScrub').getBoundingClientRect(), dur = SC.buf.length / SC.sr;
+  SC.back = Math.max(0, Math.min(dur - 0.2, ((r.right - e.clientX) / r.width) * dur));
+  cancelAnimationFrame(SC.raf); SC.raf = requestAnimationFrame(scrubDraw);
+}
+
+// ---------- beeld bewaren (PNG van wat je ziet) ----------
+function saveImage() {
+  const st = $('stage'), sr = st.getBoundingClientRect(), k = 2, pad = 24, head = 70;
+  const cv = document.createElement('canvas'); cv.width = (sr.width + pad * 2) * k; cv.height = (sr.height + pad * 2 + head) * k;
+  const g = cv.getContext('2d'), cs = getComputedStyle(document.documentElement);
+  g.scale(k, k); g.fillStyle = cs.getPropertyValue('--bg2').trim() || '#121417'; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = cs.getPropertyValue('--ink').trim(); g.font = "700 22px 'Bricolage Grotesque', sans-serif"; g.textBaseline = 'top';
+  g.fillText('Timbrescope', pad, pad);
+  g.fillStyle = cs.getPropertyValue('--mute').trim(); g.font = '600 13px Figtree, sans-serif';
+  const when = new Date().toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  g.fillText([{ synth: 'Synth', beat: 'Beat', ab: 'A/B' }[view], $('devName').textContent, when, SC.back >= 0.05 ? '−' + fmtS(SC.back) + ' s' : ''].filter(Boolean).join(' · '), pad, pad + 30);
+  st.querySelectorAll('.panel:not([hidden])').forEach((p) => {
+    const r = p.getBoundingClientRect(), x = r.left - sr.left + pad, y = r.top - sr.top + pad + head;
+    g.fillStyle = cs.getPropertyValue('--dlg').trim(); g.beginPath(); g.roundRect ? g.roundRect(x, y, r.width, r.height, 18) : g.rect(x, y, r.width, r.height); g.fill();
+    const lab = p.querySelector('.lab'); g.fillStyle = cs.getPropertyValue('--mute').trim(); g.font = '600 12px Figtree, sans-serif';
+    g.fillText(lab.firstElementChild.textContent + (p.querySelector('.lab .r > span') ? '  ' + p.querySelector('.lab .r > span').textContent : ''), x + 12, y + 10, r.width - 24);
+    p.querySelectorAll('canvas').forEach((c) => { const q = c.getBoundingClientRect(); if (q.width && q.height && c.width) g.drawImage(c, q.left - sr.left + pad, q.top - sr.top + pad + head, q.width, q.height); });
+  });
+  cv.toBlob((b) => b && shareFiles([new File([b], 'timbrescope-beeld-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.png', { type: 'image/png' })]), 'image/png');
+}
+
+// ---------- tikken om te lezen ----------
+let readT = 0;
+function readout(p, x, y, text) {
+  let el = p.querySelector('.readout'), ln = p.querySelector('.readline');
+  if (!el) { el = document.createElement('div'); el.className = 'readout'; el.setAttribute('role', 'status'); p.appendChild(el); ln = document.createElement('div'); ln.className = 'readline'; p.appendChild(ln); }
+  document.querySelectorAll('.readout,.readline').forEach((o) => { if (o.parentNode !== p) o.hidden = true; });
+  el.textContent = text; el.hidden = false; ln.hidden = x == null;
+  const pr = p.getBoundingClientRect(), cv = p.querySelector('canvas').getBoundingClientRect();
+  if (x != null) Object.assign(ln.style, { left: x - pr.left + 'px', top: cv.top - pr.top + 'px', height: cv.height + 'px' });
+  el.style.left = Math.max(8, Math.min(pr.width - el.offsetWidth - 8, (x == null ? pr.width / 2 : x - pr.left) - el.offsetWidth / 2)) + 'px';
+  el.style.top = Math.max(30, (y == null ? cv.top + 8 : y) - pr.top - 44) + 'px';
+  clearTimeout(readT); readT = setTimeout(() => { el.hidden = true; ln.hidden = true; }, 3000);
+}
+const noteTxt = (f) => { const n = noteOf(f); return n.name + (Math.abs(n.cents) >= 5 ? ' ' + (n.cents > 0 ? '+' : '−') + Math.abs(n.cents) + ' ct' : ''); };
+function onRead(e, key, cv) {
+  const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, p = cv.closest('.panel');
+  if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
+  if (key === 'spec') {
+    const f = fAt(fx), bw = ctx.sampleRate / an.fftSize, db = binsMax(frozen && SC.spec && SC.back >= 0.05 ? SC.spec : specView, bw, f * 0.97, f * 1.03);
+    readout(p, e.clientX, e.clientY, fmtHz(f) + ' · ' + noteTxt(f) + ' · ' + (db < -95 ? 'stil' : '−' + Math.abs(Math.round(db)) + ' dB'));
+  } else if (key === 'sgram') {
+    const f = fAt(1 - fy), ago = (r.width - (e.clientX - r.left)) / 60;
+    readout(p, e.clientX, e.clientY, fmtHz(f) + ' · ' + noteTxt(f) + ' · ' + fmtS(ago) + ' s geleden');
+  } else if (key === 'ptrack') {
+    const now = frozenAt || performance.now(), t = now - (1 - fx) * VIEW_MS;
+    const near = track.filter((q) => q.m != null && Math.abs(q.t - t) < 120).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
+    readout(p, e.clientX, e.clientY, (near ? nn(Math.round(near.m)) : 'geen noot') + ' · ' + fmtS((now - t) / 1000) + ' s geleden');
+  } else if (key === 'wave') {
+    const f0 = smooth.f0; readout(p, e.clientX, e.clientY, f0 ? '1 golf = ' + (1000 / f0).toFixed(2).replace('.', ',') + ' ms · ' + fmtHz(f0) + ' · ' + noteTxt(f0) : 'geen vaste toon');
+  }
+}
+let frozenAt = 0;
+
+// ---------- knijpen om te zoomen ----------
+const ZOOMS = [1, 3, 8];
+function zoomStep(key, dir, p) { // dir +1 = inzoomen
+  if (key === 'wave') { const i = Math.max(0, Math.min(2, ZOOMS.indexOf(+S.zoom) - dir)); S.zoom = ZOOMS[i]; waveHist.length = 0; readout(p, null, null, 'Zoom: ' + S.zoom + (S.zoom === 1 ? ' golf' : ' golven')); }
+  else { S.range = dir > 0 ? 'bas' : 'vol'; sgramReset = true; specPeak = null; readout(p, null, null, S.range === 'bas' ? 'Zoom: bas (30 Hz – 2 kHz)' : 'Zoom: alles (30 Hz – 16 kHz)'); }
+  save(); if (frozen) scrubDraw();
+}
+function setupGestures(key, cv) {
+  const pts = new Map(); let d0 = 0, done = false;
+  const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  cv.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) { d0 = dist(); done = false; } });
+  cv.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && d0 && !done) { const s = dist() / d0; if (s > 1.25 || s < 0.8) { zoomStep(key, s > 1 ? 1 : -1, cv.closest('.panel')); done = true; } }
+  });
+  const up = (e) => {
+    const was = pts.size; pts.delete(e.pointerId);
+    if (e.type === 'pointerup' && was === 1 && !d0) { const p = cv.closest('.panel'); if (p.classList.contains('big') || p.classList.contains('focus') || S.layout === 'list') onRead(e, key, cv); }
+    if (!pts.size) d0 = 0;
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); zoomStep(key, e.deltaY < 0 ? 1 : -1, cv.closest('.panel')); }, { passive: false }); // trackpad-knijpen
+  cv.style.touchAction = 'pan-y';
+}
+[['wave', 'cWave'], ['spec', 'cSpec'], ['sgram', 'cSgram'], ['ptrack', 'cTrack']].forEach(([k, id]) => setupGestures(k, $(id)));
+
+$('freeze').addEventListener('click', () => { document.body.classList.toggle('frozen', frozen); if (frozen) { frozenAt = performance.now(); freezeOn(); } else { frozenAt = 0; freezeOff(); } });
+$('cScrub').addEventListener('pointerdown', (e) => { $('cScrub').setPointerCapture(e.pointerId); scrubFrom(e); });
+$('cScrub').addEventListener('pointermove', (e) => { if (e.buttons) scrubFrom(e); });
+$('scrubSave').onclick = saveImage;
+addEventListener('resize', () => { if (SC.buf) requestAnimationFrame(scrubDraw); });
