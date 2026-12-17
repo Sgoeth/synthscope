@@ -434,3 +434,10 @@ body.wide .panel.small .coachlog,body.wide .panel.small #coachNums{display:block
 body.groot #tabs{display:none!important}
 body.groot .stage .panel.big{border-left:0;border-right:0;border-radius:0}
 body.groot .stage .panel.big .lab .mini{display:none}
+
+/* affiliate-links in Instellingen > apparaten: rustig, alleen zichtbaar als er links zijn ingevuld */
+.devs ul.aff{list-style:none;padding:0;display:grid;gap:6px;margin:4px 0}
+.devs ul.aff a{display:block;border:1px solid var(--edge);border-radius:6px;padding:7px 10px;color:inherit;text-decoration:none}
+.devs ul.aff small{display:block;color:var(--mute);font-size:12px}
+.devs .affnote{font-size:12px}
+.devs a{color:var(--acc)}

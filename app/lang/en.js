@@ -393,5 +393,15 @@ I18N.en = {
 "Je toestel gebruikt de microfoon": "Your device is using the microphone",
 "Geen geluid via USB": "No sound via USB",
 "Synth via USB? Kies hem rechtsboven, of check:": "Synth via USB? Pick it at the top right, or check:",
-"Tik om te sluiten": "Tap to close"
+"Tik om te sluiten": "Tap to close",
+"Uitleg per toestel en bij geen geluid (Engels)": "Setup per device and fixes for no sound",
+"Handige spullen": "Useful gear",
+"Dit zijn affiliate-links: koop je via zo'n link, dan krijgt Timbrescope een kleine vergoeding. Jij betaalt niets extra.": "These are affiliate links: if you buy through one, Timbrescope gets a small commission. It costs you nothing extra.",
+"USB-C-datakabel": "USB-C data cable",
+"Geschikt voor geluid, niet alleen laden": "Carries audio, not just power",
+"Kleine mixer": "Small mixer",
+"Om S-1 en T-8 samen te gebruiken": "To use S-1 and T-8 together",
+"USB-C audio-interface met 2 ingangen": "USB-C audio interface, 2 inputs",
+"Twee apparaten tegelijk": "Two devices at once",
+"Beatmachine met bas": "Beat machine with bass"
 };

@@ -398,5 +398,16 @@ I18N.pt = {
 "Geen geluid via USB": "Sem som via USB",
 "Synth via USB? Kies hem rechtsboven, of check:": "Synth via USB? Escolha no canto superior direito, ou confira:",
 "Check:": "Confira:",
-"Tik om te sluiten": "Toque para fechar"
+"Tik om te sluiten": "Toque para fechar",
+"Uitleg per toestel en bij geen geluid (Engels)": "Configuração por aparelho e ajuda sem som (em inglês)",
+"Handige spullen": "Equipamento útil",
+"Dit zijn affiliate-links: koop je via zo'n link, dan krijgt Timbrescope een kleine vergoeding. Jij betaalt niets extra.": "São links de afiliado: se você comprar por um deles, o Timbrescope recebe uma pequena comissão. Não custa nada a mais para você.",
+"USB-C-datakabel": "Cabo de dados USB-C",
+"Geschikt voor geluid, niet alleen laden": "Transmite áudio, não só carga",
+"Kleine mixer": "Mixer pequeno",
+"Om S-1 en T-8 samen te gebruiken": "Para usar S-1 e T-8 juntos",
+"USB-C audio-interface met 2 ingangen": "Interface de áudio USB-C com 2 entradas",
+"Twee apparaten tegelijk": "Dois aparelhos ao mesmo tempo",
+"Synthesizer": "Sintetizador",
+"Beatmachine met bas": "Bateria eletrônica com baixo"
 };

@@ -407,5 +407,16 @@ I18N.ja = {
 "Geen geluid via USB": "USBから音が来ていません",
 "Synth via USB? Kies hem rechtsboven, of check:": "USBのシンセ?右上で選ぶか、次を確認:",
 "Check:": "確認:",
-"Tik om te sluiten": "タップで閉じる"
+"Tik om te sluiten": "タップで閉じる",
+"Uitleg per toestel en bij geen geluid (Engels)": "端末ごとの設定と音が出ないときの対処(英語)",
+"Handige spullen": "あると便利なもの",
+"Dit zijn affiliate-links: koop je via zo'n link, dan krijgt Timbrescope een kleine vergoeding. Jij betaalt niets extra.": "これらはアフィリエイトリンクです。リンク経由で購入すると、Timbrescopeに少額の手数料が入ります。追加の費用はかかりません。",
+"USB-C-datakabel": "USB-Cデータケーブル",
+"Geschikt voor geluid, niet alleen laden": "充電専用ではなく音声も通るもの",
+"Kleine mixer": "小型ミキサー",
+"Om S-1 en T-8 samen te gebruiken": "S-1とT-8を一緒に使うために",
+"USB-C audio-interface met 2 ingangen": "2入力のUSB-Cオーディオインターフェース",
+"Twee apparaten tegelijk": "2台同時に",
+"Synthesizer": "シンセサイザー",
+"Beatmachine met bas": "ベース付きビートマシン"
 };

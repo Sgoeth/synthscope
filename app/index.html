@@ -13,11 +13,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Timbrescope">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=41"></script>
+<script src="i18n.js?v=42"></script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=41">
+<link rel="stylesheet" href="app.css?v=42">
 </head>
 <body>
 <main>
@@ -255,13 +255,21 @@
     <p><b>Via een audio-interface</b> (bijv. een kleine USB-C-interface): elk apparaat met een koptelefoon- of line-uitgang. Bijvoorbeeld Korg volca, Behringer TD-3, RD-6 en RD-9, Arturia MicroFreak en MiniFreak, Novation Circuit, modulair, keyboards en gitaar.</p>
     <p><b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.</p>
     <p><b>Via de microfoon</b> van je toestel: alles, maar minder precies door de ruimte om je heen.</p>
+    <p><a href="../usb-c-setup/" target="_blank" rel="noopener">Uitleg per toestel en bij geen geluid (Engels)</a></p>
+    <div id="affBox" hidden>
+      <p><b>Handige spullen</b></p>
+      <ul class="aff" id="affList"></ul>
+      <p class="affnote">Dit zijn affiliate-links: koop je via zo'n link, dan krijgt Timbrescope een kleine vergoeding. Jij betaalt niets extra.</p>
+    </div>
   </details>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
-<script src="app.js?v=41"></script>
-<script src="library.js?v=41"></script>
-<script src="analyse.js?v=41"></script>
-<script src="tools.js?v=41"></script>
+<script src="../assets/affiliates.js"></script>
+<script src="app.js?v=42"></script>
+<script src="library.js?v=42"></script>
+<script src="analyse.js?v=42"></script>
+<script src="tools.js?v=42"></script>
+<script>if(window.renderAffiliates&&renderAffiliates(document.getElementById('affList'),{'usb-c-cable':[tx('USB-C-datakabel'),tx('Geschikt voor geluid, niet alleen laden')],'mini-mixer':[tx('Kleine mixer'),tx('Om S-1 en T-8 samen te gebruiken')],'usb-c-interface':[tx('USB-C audio-interface met 2 ingangen'),tx('Twee apparaten tegelijk')],'roland-s1':['Roland S-1',tx('Synthesizer')],'roland-t8':['Roland T-8',tx('Beatmachine met bas')]}))document.getElementById('affBox').hidden=false;</script>
 <script>if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
