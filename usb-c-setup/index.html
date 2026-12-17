@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USB-C synth audio on iPhone, iPad and laptop: S-1 and T-8 setup | Timbrescope</title>
+<meta name="description" content="Connect a Roland S-1 or T-8 over USB-C to iPhone, iPad, Mac or Windows. Which cable, the [C (EXIT)] battery mode, two devices at once, and fixes when there is no sound.">
+<link rel="canonical" href="https://sgoeth.github.io/timbrescope/usb-c-setup/">
+<meta name="theme-color" content="#0D0E0F">
+<link rel="icon" type="image/png" href="../app/icon-192.png?v=3">
+<link rel="apple-touch-icon" href="../app/icon-180.png?v=3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Timbrescope">
+<meta property="og:title" content="USB-C synth audio on iPhone, iPad and laptop: S-1 and T-8 setup | Timbrescope">
+<meta property="og:description" content="Connect a Roland S-1 or T-8 over USB-C to iPhone, iPad, Mac or Windows. Which cable, the [C (EXIT)] battery mode, two devices at once, and fixes when there is no sound.">
+<meta property="og:url" content="https://sgoeth.github.io/timbrescope/usb-c-setup/">
+<meta property="og:image" content="https://sgoeth.github.io/timbrescope/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="USB-C synth audio on iPhone, iPad and laptop: S-1 and T-8 setup | Timbrescope">
+<meta name="twitter:description" content="Connect a Roland S-1 or T-8 over USB-C to iPhone, iPad, Mac or Windows. Which cable, the [C (EXIT)] battery mode, two devices at once, and fixes when there is no sound.">
+<meta name="twitter:image" content="https://sgoeth.github.io/timbrescope/assets/og.png">
+<link rel="stylesheet" href="../site.css?v=1">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "My iPhone uses the microphone instead of the synth.", "acceptedAnswer": {"@type": "Answer", "text": "The synth isn't sending audio over USB. Check the cable (data, not charge-only), switch the synth on while holding [C (EXIT)], and plug it in directly without a hub. Then tap the device name in the app and pick the USB input."}}, {"@type": "Question", "name": "The app shows the synth but the meters stay flat.", "acceptedAnswer": {"@type": "Answer", "text": "Turn up the synth's volume knob and play a note. On the S-1, check that AIRA LINK mode is off (SHIFT + pad 15 MENU, A.Lnk, OFF)."}}, {"@type": "Question", "name": "Does it work on Android?", "acceptedAnswer": {"@type": "Answer", "text": "It may, but it isn't tested and Roland doesn't guarantee Android either. Use Chrome and pick the USB input in the app."}}]}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><img src="../app/icon-180.png?v=3" alt="" width="26" height="26">Timbrescope</a>
+<nav class="links"><a href="../roland-s1/">Roland S-1</a><a href="../roland-t8/">Roland T-8</a><a href="../usb-c-setup/" aria-current="page">USB-C setup</a></nav>
+<a class="btn sm" href="../app/">Open the app</a>
+</div></header>
+<main>
+<div class="wrap narrow prose" style="padding-top:44px">
+<p class="label">Setup guide</p>
+<h1 style="font-size:clamp(28px,4.4vw,40px);line-height:1.12;margin:0 0 16px">USB-C synth audio on iPhone, iPad and laptop</h1>
+<p>The Roland S-1 and T-8 send their sound as digital audio over USB. They are USB Audio Class 2.0 devices, so you don't need a driver. All you need is the right cable.</p>
+</div>
+
+<section><div class="wrap narrow prose">
+<h2>What you need per device</h2>
+<table>
+<tr><th>Device</th><th>Connection</th><th>Note</th></tr>
+<tr><td>iPhone 15 and later, iPad with USB-C</td><td>USB-C to USB-C data cable</td><td>Use Safari. Switch the synth on while holding <kbd>[C (EXIT)]</kbd>.</td></tr>
+<tr><td>iPhone or iPad with Lightning</td><td>Apple Lightning to USB 3 Camera Adapter, plus a USB-A to USB-C cable</td><td>Battery-only mode with <kbd>[C (EXIT)]</kbd> is required.</td></tr>
+<tr><td>Mac</td><td>USB-C cable</td><td>Chrome, Safari, Edge or Firefox.</td></tr>
+<tr><td>Windows 10 or 11</td><td>USB-C or USB-A to USB-C cable</td><td>Chrome, Edge or Firefox.</td></tr>
+<tr><td>Android</td><td>USB-C cable</td><td>Not guaranteed.</td></tr>
+</table>
+</div></section>
+
+<section><div class="wrap narrow prose">
+<h2>Step by step</h2>
+<ol class="steps">
+<li><b>Connect a USB-C data cable</b> from the synth to your phone, tablet or laptop. Charge-only cables carry no audio.</li>
+<li><b>On iPhone or iPad:</b> switch the S-1 or T-8 on while holding <kbd>[C (EXIT)]</kbd>. It then runs on its own batteries.</li>
+<li><b>Open the app</b>, tap Start and allow audio input. The device name appears at the top right.</li>
+</ol>
+<p>If your device has more than one input, tap the device name at the top of the app and choose the USB one.</p>
+</div></section>
+
+<section><div class="wrap narrow prose">
+<h2>Two devices at once (S-1 + T-8)</h2>
+<p>The app listens to one USB input at a time. Plugging both into a hub doesn't work: Roland says audio doesn't pass through a USB hub. To use both:</p>
+<table>
+<tr><th>Option</th><th>How</th></tr>
+<tr><td>Small mixer + USB-C audio interface</td><td>Both synths into the mixer with their audio outputs, mixer out into the interface, interface into your device.</td></tr>
+<tr><td>Audio interface with two inputs</td><td>S-1 into input 1, T-8 into input 2.</td></tr>
+<tr><td>Mixer with USB audio built in</td><td>Both synths into the mixer, the mixer's USB-C into your device.</td></tr>
+</table>
+<p>The app then measures the mix of both. To read one device on its own, turn the other down or stop it.</p>
+</div></section>
+
+<section><div class="wrap narrow prose">
+<h2>No sound?</h2>
+<ol>
+<li>Use a data cable. Many cheap USB-C cables only charge.</li>
+<li>Plug the synth straight into your device, without a hub.</li>
+<li>Switch the synth off, then on again while holding <kbd>[C (EXIT)]</kbd>.</li>
+<li>S-1: make sure AIRA LINK mode is off.</li>
+<li>Turn up the synth's volume and play a note.</li>
+<li>In the app, tap the device name and pick the USB input.</li>
+</ol>
+</div></section>
+
+<section><div class="wrap narrow">
+<h2>Questions</h2>
+<details><summary>My iPhone uses the microphone instead of the synth.</summary><p>The synth isn't sending audio over USB. Check the cable (data, not charge-only), switch the synth on while holding [C (EXIT)], and plug it in directly without a hub. Then tap the device name in the app and pick the USB input.</p></details>
+<details><summary>The app shows the synth but the meters stay flat.</summary><p>Turn up the synth's volume knob and play a note. On the S-1, check that AIRA LINK mode is off (SHIFT + pad 15 MENU, A.Lnk, OFF).</p></details>
+<details><summary>Does it work on Android?</summary><p>It may, but it isn't tested and Roland doesn't guarantee Android either. Use Chrome and pick the USB input in the app.</p></details>
+</div></section>
+<section id="gear" hidden><div class="wrap narrow">
+<h2>What you might need</h2>
+<ul class="gear" id="gearList"></ul>
+<p class="disclose">Some of these are affiliate links. If you buy through one, Timbrescope may earn a small commission. It costs you nothing extra and doesn't change what we recommend.</p>
+</div></section>
+<script src="../assets/affiliates.js"></script>
+<script>if(window.renderAffiliates&&renderAffiliates(document.getElementById('gearList'),{"usb-c-cable": ["USB-C to USB-C data cable", "Carries audio, not just power"], "mini-mixer": ["Small mixer", "To combine S-1 and T-8"], "usb-c-interface": ["USB-C audio interface, 2 inputs", "Two devices into your phone or laptop"], "roland-s1": ["Roland S-1", "Tweak synthesizer"], "roland-t8": ["Roland T-8", "Beat machine with bass"]}))document.getElementById('gear').hidden=false;</script>
+<section class="cta"><div class="wrap"><p>Cable in? Open the app and press a key.</p><a class="btn" href="../app/">Open Timbrescope</a></div></section>
+</main>
+<footer><div class="wrap">
+<nav><a href="../">Home</a><a href="../roland-s1/">Roland S-1</a><a href="../roland-t8/">Roland T-8</a><a href="../usb-c-setup/" aria-current="page">USB-C setup</a><a href="../app/">App</a></nav>
+<p>Timbrescope is an independent project. It is not affiliated with, endorsed or sponsored by Roland Corporation. Roland, AIRA, S-1 and T-8 are trademarks of Roland Corporation.</p>
+<p>Audio is analysed on your device. Nothing is uploaded.</p>
+</div></footer>
+</body>
+</html>

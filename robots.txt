@@ -1,0 +1,7 @@
+# Let op: zoekmachines lezen robots.txt alleen in de root van een domein.
+# Op sgoeth.github.io/timbrescope/ telt dit bestand dus pas als de site een eigen domein krijgt.
+# Tot die tijd: stuur sitemap.xml in via Google Search Console.
+User-agent: *
+Allow: /
+Disallow: /test/
+Sitemap: https://sgoeth.github.io/timbrescope/sitemap.xml
