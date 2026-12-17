@@ -4,7 +4,7 @@
 
 Live: https://sgoeth.github.io/timbrescope/
 
-Zie wat je Roland S-1 en T-8 doen: live golfvorm, spectrum, vormherkenning, beat en opnemen, op je iPhone.
+Zie wat je Roland S-1 en T-8 doen: live golfvorm, spectrum, vormherkenning, beat en opnemen, op je telefoon, tablet of laptop.
 Webapp zonder build-stap (HTML, CSS en JavaScript). Werkend prototype voor de latere iPhone-app.
 
 ## Inhoud
@@ -12,15 +12,19 @@ Webapp zonder build-stap (HTML, CSS en JavaScript). Werkend prototype voor de la
 - `app/`: de app. Golf met historie, vorm herkennen (incl. pulsbreedte), toonhoogte over tijd, spectrogram, spectrum, knop-coach (envelope, filter, LFO), A/B vergelijken, beat-view met swing en kick-stemming, opnemen, laatste 30 sec bewaren, opname analyseren, bestand openen (WAV, M4A, MP3, AIFF), slimme bestandsnamen, klankdagboek (notitie, labels, vergelijk met live), terugkijken na Stilzetten (30 sec), beeld bewaren (PNG), tikken om te lezen, knijpen om te zoomen, opnames blijven bewaard op het toestel, intro en rondleiding, instellingen.
 - `apparaten-en-app-store.md`: welke apparaten werken (met bronnen) en voorstel voor App Store-tekst en zoekwoorden.
 - `test/`: USB-test. Checkt of de iPhone het geluid van de S-1 / T-8 via USB-C binnenkrijgt.
-- `fonts/`: Bricolage Grotesque en Figtree (gedeeld door app en test).
-- `index.html`: stuurt door naar `app/`.
+- `index.html`: landingspagina (Engels) met één knop naar `app/`.
+- `roland-s1/`, `roland-t8/`, `usb-c-setup/`: gidsen voor zoekmachines, elk met link naar de app.
+- `site.css`: stijl van de landingspagina en gidsen.
+- `assets/`: screenshots, `og.png` (deelplaatje 1200×630) en `affiliates.js`.
+- `sitemap.xml`, `robots.txt`.
+- `docs/SHORTS_SCRIPTS.md`: vijf scripts voor korte video's.
 
 ## Lokaal bekijken
 
     python3 -m http.server 8000
 
 Open daarna http://localhost:8000/app/. Microfoontoegang werkt alleen via https of localhost.
-Na een wijziging in `app.css` of `app.js`: het nummer achter `?v=` in `app/index.html` ophogen, anders toont Safari de oude versie.
+Na een wijziging in `app.css` of een `.js`: het nummer achter `?v=` ophogen in `app/index.html` en `app/i18n.js`, en `V` in `app/sw.js` op hetzelfde nummer zetten. Anders toont Safari of de offline-cache de oude versie.
 
 ## Meetwaarden niet verslechteren
 
@@ -99,9 +103,25 @@ Een webapp kan geen widgets maken. Ontwerp ligt klaar in `docs/widgets-mockup.pn
 - B · Knop in bedieningspaneel + toegangsscherm: "Bewaar laatste 30 sec" of opname starten.
 - C · Laatste sound (middel): golf van de laatste opname, met "Vergelijk live" en "Video".
 
-## Geparkeerd: brede indeling voor iPad en Mac
+## Brede indeling (tablet, laptop)
 
-Op iPad en Mac werkt de app, maar staat hij in een smalle kolom (560 px). Later: een indeling met meer beelden naast elkaar.
+Vanaf 760 px breed en 600 px hoog: één groot beeld en vier kleine tegelijk (Synth: golf, vorm, spectrogram, knop-coach, spectrum). Liggend staat het grote beeld links. Op de telefoon blijft het één groot en twee klein. In Jam verdwijnen de tabs, zodat een staande schermopname schoon 9:16 is.
+
+## Offline en beginscherm (PWA)
+
+`app/manifest.webmanifest` en `app/sw.js`. De service worker bewaart de app na het eerste bezoek, zodat hij ook zonder internet opent (studio zonder wifi). HTML haalt hij eerst van het netwerk, bestanden met `?v=` uit de cache.
+
+## Affiliate-links
+
+Alles staat in `assets/affiliates.js`. Vul daar per regel de `url` in. Lege url = die link wordt niet getoond; zijn ze allemaal leeg, dan is het hele blok weg.
+Ze verschijnen alleen in: de app (Instellingen > Met welke apparaten werkt het?), de landingspagina en `usb-c-setup/`. Altijd met `rel="noopener sponsored"` en een korte uitleg dat het affiliate-links zijn.
+
+## Zoekmachines
+
+- Elke pagina heeft een eigen title, description, canonical, Open Graph en Twitter-kaart. Landingspagina: JSON-LD SoftwareApplication + FAQPage; gidsen: FAQPage.
+- `robots.txt` telt alleen in de root van een domein. Op `sgoeth.github.io/timbrescope/` doet hij dus niets. Stuur `sitemap.xml` in via Google Search Console.
+- Onder elke pagina staat dat Timbrescope niet bij Roland hoort. Laat dat staan.
+- De gidsen worden met een script gemaakt dat niet in de repo staat. Kleine tekstwijzigingen kun je gewoon in de HTML doen.
 
 ## Geparkeerd: akkoordnamen
 
