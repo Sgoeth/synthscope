@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Groot-stand mockup</title>
+<style>
+@font-face{font-family:B;font-weight:700;src:url(../fonts/bricolage-700.woff2) format('woff2')}
+@font-face{font-family:F;font-weight:400 700;src:url(../fonts/figtree.woff2) format('woff2')}
+body{margin:0;background:#0d0f12;font-family:F,sans-serif;color:#F2F4F7;padding:28px}
+h1{font:700 26px B,sans-serif;margin:0 0 4px}.sub{color:#A3ABB5;margin:0 0 22px;font-size:15px}
+.row{display:flex;gap:26px;margin-bottom:10px}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.col h2{font:700 18px B,sans-serif;margin:0}.col p{margin:0 0 6px;color:#A3ABB5;font-size:13.5px;max-width:300px;text-align:center}
+.ph{width:300px;height:640px;border-radius:44px;background:linear-gradient(#1A1D22,#121417);border:2px solid #2a2f36;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:46px 16px 14px;box-sizing:border-box}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#A3ABB5}
+.pill{background:rgba(255,255,255,.08);border-radius:99px;padding:5px 11px;font-weight:600;color:#F2F4F7}
+.pill.on{background:#FFB547;color:#1A1200}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.06);border-radius:99px;padding:3px;margin:10px 0}
+.tabs span{flex:1;text-align:center;padding:6px 0;border-radius:99px;font-size:13px;font-weight:600;color:#A3ABB5}.tabs span.on{background:#FFB547;color:#1A1200}
+.dock{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
+.dock .b{background:rgba(255,255,255,.08);border-radius:99px;padding:10px 16px;font-size:13px;font-weight:600}
+.dock .r{width:46px;height:46px;border-radius:50%;background:#e5484d;border:3px solid rgba(255,255,255,.85)}
+.big{font:700 120px/1 B,sans-serif;text-align:center;letter-spacing:-3px}
+.mid{font:700 60px/1 B,sans-serif;text-align:center}
+.lbl{color:#A3ABB5;font-size:13px;text-align:center;text-transform:uppercase;letter-spacing:.08em}
+.meter{position:relative;height:14px;border-radius:99px;background:rgba(255,255,255,.1);margin:14px 6px}
+.meter i{position:absolute;left:50%;top:-8px;bottom:-8px;width:3px;background:#7CC4FF;border-radius:2px}
+.meter b{position:absolute;top:50%;width:26px;height:26px;border-radius:50%;transform:translate(-50%,-50%)}
+.tip{display:flex;gap:8px;align-items:center;font-size:15px;margin:8px 4px;font-weight:600}.tip:before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:12px}
+.ok{color:#7CC4FF}.act{color:#FFB547}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+svg{display:block;width:100%}
+.note{color:#A3ABB5;font-size:12.5px;text-align:center;margin-top:4px}
+</style></head><body>
+<h1>Groot-stand: drie varianten</h1>
+<p class="sub">Aan via de knop "Groot" bovenin. Bedoeld om op armlengte in 1 seconde te lezen of je noot of kick goed staat. Boven: Synth (S-1). Onder: Beat (T-8).</p>
+
+<div class="row">
+ <div class="col"><h2>A · Eén getal</h2><p>Alleen het belangrijkste getal, enorm groot, met een stembalk eronder. Verder niets.</p>
+  <div class="ph"><div class="top"><b style="color:#F2F4F7;font:700 17px B">Timbrescope</b><span class="pill on">Groot</span></div>
+   <div class="tabs"><span class="on">Synth</span><span>Beat</span><span>A/B</span></div>
+   <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div class="lbl">Noot</div><div class="big">A3</div><div class="mid act" style="font-size:44px">+18 ct</div>
+    <div class="meter"><i></i><b style="left:68%;background:#FFB547"></b></div>
+    <div class="tip" style="--c:#FFB547;justify-content:center">Tune iets omlaag</div>
+   </div>
+   <div class="dock"><span class="b">Stilzetten</span><span class="r"></span><span class="b">Bewaard</span></div></div>
+ </div>
+ <div class="col"><h2>B · Getal + beeld</h2><p>Groot getal bovenin, eronder het grote beeld. Je ziet ook wat je knop doet.</p>
+  <div class="ph"><div class="top"><b style="color:#F2F4F7;font:700 17px B">Timbrescope</b><span class="pill on">Groot</span></div>
+   <div class="tabs"><span class="on">Synth</span><span>Beat</span><span>A/B</span></div>
+   <div style="display:flex;align-items:baseline;justify-content:center;gap:12px"><div class="big" style="font-size:96px">A3</div><div class="mid act" style="font-size:34px">+18 ct</div></div>
+   <div class="meter" style="margin-top:6px"><i></i><b style="left:68%;background:#FFB547"></b></div>
+   <div class="card" style="flex:1;margin:10px 0;display:flex;flex-direction:column">
+    <svg viewBox="0 0 260 200" preserveAspectRatio="none" style="flex:1">
+     <g fill="none" stroke="rgba(242,244,247,.22)" stroke-width="1"><path d="M0 60 L40 20 L40 100 L80 60 L80 20 L120 100 L120 60 L160 20 L160 100 L200 60 L200 20 L240 100 L260 70"/><path d="M0 80 L40 40 L40 120 L80 80 L80 40 L120 120 L120 80 L160 40 L160 120 L200 80 L200 40 L240 120 L260 90"/><path d="M0 100 L40 60 L40 140 L80 100 L80 60 L120 140 L120 100 L160 60 L160 140 L200 100 L200 60 L240 140 L260 110"/></g>
+     <path d="M0 150 L43 110 L43 190 L86 150 L86 110 L129 190 L129 150 L172 110 L172 190 L215 150 L215 110 L258 190" fill="none" stroke="#FFB547" stroke-width="3"/></svg>
+    <div class="tip" style="--c:#FFB547;margin:6px 0 0">Tune iets omlaag</div></div>
+   <div class="dock"><span class="b">Stilzetten</span><span class="r"></span><span class="b">Bewaard</span></div></div>
+ </div>
+ <div class="col"><h2>C · Stoplicht</h2><p>Het hele scherm kleurt: blauw = goed, oranje = bijdraaien. Een pijl zegt welke kant op.</p>
+  <div class="ph" style="background:linear-gradient(#3a2a10,#1f1708)"><div class="top"><b style="color:#F2F4F7;font:700 17px B">Timbrescope</b><span class="pill on">Groot</span></div>
+   <div class="tabs"><span class="on">Synth</span><span>Beat</span><span>A/B</span></div>
+   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center">
+    <div style="font:700 150px/1 B;color:#FFB547">↓</div><div class="mid">Tune omlaag</div><div class="note" style="font-size:18px;margin-top:10px">A3 · +18 cent</div>
+   </div>
+   <div class="dock"><span class="b">Stilzetten</span><span class="r"></span><span class="b">Bewaard</span></div></div>
+ </div>
+</div>
+
+<div class="row">
+ <div class="col">
+  <div class="ph"><div class="top"><b style="color:#F2F4F7;font:700 17px B">Timbrescope</b><span class="pill on">Groot</span></div>
+   <div class="tabs"><span>Synth</span><span class="on">Beat</span><span>A/B</span></div>
+   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px">
+    <div class="lbl">Kick</div><div class="big" style="font-size:100px">G1</div>
+    <div class="meter"><i></i><b style="left:38%;background:#FFB547"></b></div>
+    <div class="lbl" style="margin-top:18px">Swing</div><div class="big ok" style="font-size:80px">58%</div>
+    <div class="tip" style="--c:#FFB547;justify-content:center">Kick 2 halve tonen te laag</div>
+   </div>
+   <div class="dock"><span class="b">Stilzetten</span><span class="r"></span><span class="b">Bewaard</span></div></div>
+ </div>
+ <div class="col">
+  <div class="ph"><div class="top"><b style="color:#F2F4F7;font:700 17px B">Timbrescope</b><span class="pill on">Groot</span></div>
+   <div class="tabs"><span>Synth</span><span class="on">Beat</span><span>A/B</span></div>
+   <div class="split"><div><div class="lbl">Kick</div><div class="big" style="font-size:64px">G1</div></div><div><div class="lbl">Swing</div><div class="big ok" style="font-size:64px">58%</div></div></div>
+   <div class="meter" style="margin-top:8px"><i></i><b style="left:38%;background:#FFB547"></b></div>
+   <div class="card" style="flex:1;margin:10px 0;display:flex;flex-direction:column">
+    <svg viewBox="0 0 260 200" preserveAspectRatio="none" style="flex:1"><g fill="none" stroke="rgba(242,244,247,.22)"><path d="M0 40 Q10 0 20 60 T40 30 T60 50 T90 40 L260 40"/><path d="M0 70 Q10 30 20 90 T40 60 T60 80 T90 70 L260 70"/><path d="M0 100 Q10 60 20 120 T40 90 T60 110 T90 100 L260 100"/></g><path d="M0 150 Q10 100 20 180 T40 140 T60 160 T90 150 L260 150" fill="none" stroke="#FFB547" stroke-width="3"/></svg>
+    <div class="tip" style="--c:#FFB547;margin:6px 0 0">Kick 2 halve tonen te laag: Tune omhoog</div></div>
+   <div class="dock"><span class="b">Stilzetten</span><span class="r"></span><span class="b">Bewaard</span></div></div>
+ </div>
+ <div class="col">
+  <div class="ph" style="background:linear-gradient(#3a2a10,#1f1708)"><div class="top"><b style="color:#F2F4F7;font:700 17px B">Timbrescope</b><span class="pill on">Groot</span></div>
+   <div class="tabs"><span>Synth</span><span class="on">Beat</span><span>A/B</span></div>
+   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center">
+    <div style="font:700 150px/1 B;color:#FFB547">↑</div><div class="mid" style="font-size:46px">Kick-Tune omhoog</div><div class="note" style="font-size:18px;margin-top:10px">G1 · 2 halve tonen te laag · swing 58%</div>
+   </div>
+   <div class="dock"><span class="b">Stilzetten</span><span class="r"></span><span class="b">Bewaard</span></div></div>
+ </div>
+</div>
+</body></html>
