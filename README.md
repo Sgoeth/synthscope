@@ -76,3 +76,7 @@ Een webapp kan geen widgets maken. Ontwerp ligt klaar in `docs/widgets-mockup.pn
 ## Geparkeerd: brede indeling voor iPad en Mac
 
 Op iPad en Mac werkt de app, maar staat hij in een smalle kolom (560 px). Later: een indeling met meer beelden naast elkaar.
+
+## Geparkeerd: akkoordnamen
+
+Mockup in `docs/akkoorden-mockup.png` (A tegel, B verloop per maat, C met toonsoort en tip). Voorkeur als het terugkomt: alleen de tegel, die vanzelf verschijnt bij 3+ noten tegelijk. Eerst testen met echte S-1 en T-8.
