@@ -1396,9 +1396,10 @@ function renderRecs() {
     const li = document.createElement('li');
     const a = document.createElement('audio'); a.controls = true; a.src = URL.createObjectURL(r.blob); recUrls.push(a.src);
     const t = document.createElement('div'); t.textContent = r.name + ' · ' + r.secs + ' sec' + (r.saved ? ' · bewaard' : '');
-    const b = document.createElement('button'); b.textContent = r.saved ? 'Nog een keer delen' : 'Bewaar of deel'; b.onclick = () => share(r);
-    const vb = document.createElement('button'); vb.textContent = 'Video 9:16'; vb.onclick = () => openVideo(r);
-    const row = document.createElement('div'); row.className = 'row'; row.append(b, vb);
+    const ab = document.createElement('button'); ab.className = 'main'; ab.textContent = 'Analyseer'; ab.onclick = () => openAnalyse(r);
+    const b = document.createElement('button'); b.textContent = r.saved ? 'Deel opnieuw' : 'Bewaar/deel'; b.onclick = () => share(r);
+    const vb = document.createElement('button'); vb.textContent = 'Video'; vb.onclick = () => openVideo(r);
+    const row = document.createElement('div'); row.className = 'row ar3'; row.append(ab, b, vb);
     li.append(t, a, row); ul.appendChild(li);
   });
 }

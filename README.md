@@ -9,7 +9,7 @@ Webapp zonder build-stap (HTML, CSS en JavaScript). Werkend prototype voor de la
 
 ## Inhoud
 
-- `app/`: de app. Golf met historie, vorm herkennen (incl. pulsbreedte), toonhoogte over tijd, spectrogram, spectrum, knop-coach (envelope, filter, LFO), A/B vergelijken, beat-view met swing en kick-stemming, opnemen, laatste 30 sec bewaren, video 9:16, intro en rondleiding, instellingen.
+- `app/`: de app. Golf met historie, vorm herkennen (incl. pulsbreedte), toonhoogte over tijd, spectrogram, spectrum, knop-coach (envelope, filter, LFO), A/B vergelijken, beat-view met swing en kick-stemming, opnemen, laatste 30 sec bewaren, opname analyseren, video 9:16, intro en rondleiding, instellingen.
 - `apparaten-en-app-store.md`: welke apparaten werken (met bronnen) en voorstel voor App Store-tekst en zoekwoorden.
 - `test/`: USB-test. Checkt of de iPhone het geluid van de S-1 / T-8 via USB-C binnenkrijgt.
 - `fonts/`: Bricolage Grotesque en Figtree (gedeeld door app en test).
@@ -28,6 +28,18 @@ De meet-analyser (`anM`, 8192, smoothing 0,6) en het toonhoogte-venster (oudste 
 Na elke wijziging met de demo controleren: zaag 96–99%, blok 93–95%, sinus ~100%, beat 124 BPM, kick 48 Hz, swing 58%.
 Nieuwe metingen (swing, envelope, LFO, laatste 30 sec) hebben elk een eigen meter, zodat de geteste niet veranderen.
 Testhaakje: `window.DEMO_TEST` (vaste cutoff, LFO, ADSR, golfvorm) en `window.DEMO_SWING` sturen de demo voor tests.
+
+## Opname analyseren (`app/analyse.js`)
+
+Na een opname: Opnames → Analyseer. Bovenaan een samenvatting met 3 tips, daaronder een tijdlijn om door te scrubben (noot, vorm, filter, niveau per moment), inzichten en opsplitsen (per stuk, laag/midden/hoog, alleen de drop).
+
+Getest met een gemaakte track (intro, opbouw met filter, drop, break, drop 2): tempo 118/124/132 BPM goed, swing 50/58/67% goed, stukken precies op de maat, filter-opbouw gevonden, toonsoort F♯-mineur goed, clipping gevonden.
+
+Grenzen (eerlijk):
+- Stuknamen (intro, opbouw, drop, break) zijn een gok op basis van niveau en kick.
+- Kick-toon alleen als de losse kicks het eens zijn. Speelt de bas er hard doorheen, dan zegt de app "niet zeker".
+- Laag/midden/hoog splitst op toonhoogte, niet per instrument.
+- Nog niet getest met echte opnames van de S-1 en T-8.
 
 ## Ontwerp
 

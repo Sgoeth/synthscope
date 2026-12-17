@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=18">
+<link rel="stylesheet" href="app.css?v=19">
 </head>
 <body>
 <main>
@@ -152,7 +152,7 @@
   </div>
 
   <section class="g card" id="recs" hidden>
-    <p class="recnote">Opnames blijven alleen staan tot je de app sluit. Tik op Bewaar of deel om ze te houden.</p>
+    <p class="recnote">Opnames blijven alleen staan tot je de app sluit. Tik op Bewaar/deel om ze te houden.</p>
     <div class="lab"><b style="color:var(--ink);font-size:16px">Opnames</b><button class="mini" id="recsClose" aria-label="Opnames sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
     <button class="main" id="saveLast">⟲ Bewaar laatste 30 sec</button>
     <ul id="recList"></ul>
@@ -184,6 +184,35 @@
   <div class="row"><button class="main" id="vidGo">Maak video</button><button class="main" id="vidShare" hidden>Deel of bewaar</button><button id="vidClose">Sluiten</button></div>
 </dialog>
 
+<dialog id="anDlg" class="g andlg">
+  <div class="lab anhead"><b id="anTitle">Analyse</b><button class="mini" id="anClose" aria-label="Analyse sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+  <div id="anBusy"><div class="meter vidprog"><div id="anProg"></div></div><p id="anMsg" class="recnote"></p></div>
+  <div id="anBody" hidden>
+    <section class="ancard ansum">
+      <small>Wat je maakte</small>
+      <p id="anSum"></p>
+      <div class="anchips" id="anChips"></div>
+      <div id="anTipsWrap"><small>Tips</small><ol id="anTips"></ol></div>
+      <button class="main" id="anShare">Deel samenvatting</button>
+    </section>
+    <section class="ancard">
+      <div class="lab"><span>Tijdlijn · sleep om te kijken</span><span id="anAt"></span></div>
+      <canvas id="cAn" aria-label="Golf van de hele opname met stukken en stipjes"></canvas>
+      <div id="anMom" class="anmom"></div>
+      <div class="row ar3"><button class="main" id="anPlay">▶ Speel</button><button id="anCut">Knip stuk</button><button id="anVid">Video</button></div>
+    </section>
+    <section class="ancard">
+      <b>Inzichten</b>
+      <ul id="anIns" class="anins"></ul>
+    </section>
+    <section class="ancard">
+      <b>Opsplitsen</b>
+      <div class="ansplit"><button id="anSplitSec">Per stuk</button><button id="anSplitBand">Laag · midden · hoog</button><button id="anSplitDrop">Alleen de drop</button></div>
+      <p class="hint">Laag/midden/hoog splitst op toonhoogte, niet per instrument. Een kick met klik zit dus ook een beetje in hoog.</p>
+    </section>
+  </div>
+</dialog>
+
 <dialog id="slotDlg" class="g">
   <b>Welk beeld hier?</b>
   <div id="slotList" class="list"></div>
@@ -207,6 +236,7 @@
   </details>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
+<script src="analyse.js?v=19"></script>
 </body>
 </html>
