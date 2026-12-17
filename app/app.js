@@ -355,7 +355,7 @@ function stopAll() {
   if (demoNodes) { clearInterval(demoNodes.timer); demoNodes.out.disconnect(); demoNodes = null; }
 }
 
-function setDevice(name, kind) { $('devName').textContent = name; $('dot').className = kind; }
+function setDevice(name, kind) { $('devName').textContent = name.replace(/^Roland\s+/i, ''); $('dev').title = name; $('dot').className = kind; }
 
 function go() {
   $('connect').hidden = true; $('connectMsg').hidden = true; $('pausedNote').hidden = true;
@@ -1130,6 +1130,7 @@ const TOUR = [
   [() => document.querySelector('.panel.small'), 'Tik een klein beeld om het groot te maken. Met het rastericoon kies je een ander beeld.'],
   [() => $('tabs'), 'Synth voor je klank, Beat voor je drumcomputer (tempo, swing, kick), A/B om klanken te vergelijken.'],
   [() => $('dock'), 'Stilzetten: terugkijken (30 sec) en een beeld bewaren. De rode knop neemt op. Je opnames en klanken vind je rechts.'],
+  [() => { const b = $('groot'); if (b.hidden) return null; try { localStorage.setItem('ss-jamhint', '1'); } catch (e) {} return b; }, 'Jam: grote cijfers en het grote beeld. Handig als je telefoon verderop staat en je aan de knoppen draait.'],
   [() => (demoNodes ? $('showRecs') : null), 'Onder Bewaard staat een voorbeeld-opname. Tik op Analyseer: dan zie je wat de app van een opname maakt.'],
 ];
 let tourI = 0;

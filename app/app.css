@@ -336,9 +336,12 @@ body.frozen .stagehint{visibility:hidden}
 .tipline.bad{color:#e5484d;font-weight:600}.tipline.bad::before{background:#e5484d;opacity:1}
 .tipline span{overflow:hidden;text-overflow:ellipsis}
 .panel.small .tipline{display:none}
-/* Groot-stand: één groot getal + het grote beeld, voor aflezen op armlengte */
-.grootbtn svg{width:24px;height:24px}
-@media (max-width:420px){body.live h1{font-size:21px}.topr{gap:6px}}
+/* Jam-stand: één groot getal + het grote beeld, voor aflezen op armlengte */
+.grootbtn{padding:0 14px;font-weight:700;flex:none}
+.jamhint{position:fixed;z-index:60;right:12px;top:calc(env(safe-area-inset-top) + 64px);max-width:250px;background:var(--acc);color:var(--accink);border-radius:16px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.35;box-shadow:var(--shadow);cursor:pointer}
+.jamhint::before{content:'';position:absolute;top:-6px;right:var(--ax,110px);width:12px;height:12px;background:var(--acc);transform:rotate(45deg)}
+@media (max-width:420px){body.live h1{font-size:21px}.topr{gap:6px}.grootbtn{padding:0 11px}}
+@media (max-width:380px){body.live h1{font-size:19px}}
 .grootbtn[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:transparent}
 .bigread{flex:none;padding:0 4px}
 .brrow{display:flex;justify-content:center;align-items:baseline;gap:14px}

@@ -200,7 +200,7 @@ setInterval(() => {
   TIP.key = key; TIP.at = now; el.className = 'tipline ' + t[0]; el.innerHTML = '<span></span>'; el.firstChild.textContent = t[1];
 }, 250);
 
-// ---------- Groot-stand ----------
+// ---------- Jam-stand (intern: groot) ----------
 function grootApply() {
   const live = document.body.classList.contains('live'), can = live && view !== 'ab' && S.layout !== 'list';
   const on = can && !!S.groot;
@@ -227,3 +227,18 @@ setInterval(() => {
     if ($('brL1').textContent !== 'Kick') $('brL1').textContent = 'Kick';
   }
 }, 120);
+
+// eenmalige hint voor wie de tour niet zag: na een minuut spelen met een echte ingang
+const JH = { since: 0 };
+setInterval(() => {
+  const h = $('jamHint'), b = $('groot');
+  if (!h.hidden) return;
+  if (localStorage.getItem('ss-jamhint') || S.groot || b.hidden || demoNodes || !document.body.classList.contains('live')) { JH.since = 0; return; }
+  if (!isFinite(peakHold) || peakHold < -50) return; // pas tellen als er geluid is
+  if (!JH.since) JH.since = performance.now();
+  if (performance.now() - JH.since < 60000) return;
+  try { localStorage.setItem('ss-jamhint', '1'); } catch (e) {}
+  const r = b.getBoundingClientRect(); h.style.top = r.bottom + 10 + 'px'; h.style.setProperty('--ax', Math.max(10, innerWidth - 12 - r.left - r.width / 2 - 6) + 'px');
+  h.hidden = false; const close = () => (h.hidden = true); h.onclick = close; setTimeout(close, 9000);
+}, 1000);
+$('groot').addEventListener('click', () => { $('jamHint').hidden = true; try { localStorage.setItem('ss-jamhint', '1'); } catch (e) {} });

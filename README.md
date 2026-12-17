@@ -52,9 +52,9 @@ Grenzen (eerlijk):
 Opnames en foto's staan in IndexedDB, klanken in localStorage. Ze blijven staan na sluiten.
 Let op: Safari kan opgeslagen gegevens van websites opruimen als je de site 7 dagen niet gebruikt. Zet de app op je beginscherm, dan geldt dat niet. Belangrijke opnames: altijd ook Bewaar/deel.
 
-## Tipregel en Groot-stand (`app/tools.js`)
+## Tipregel en Jam-stand (`app/tools.js`)
 - Tipregel: één korte tip onderin het grote beeld (stemming, kick-toon, swing, te hard). Alleen als de meting stabiel is; wisselt hooguit elke 2,5 sec.
-- Groot-stand (knop Aa bovenin): groot getal + het grote beeld, de rest verdwijnt. Synth: noot + cent. Beat: kick-toon + swing. Bedoeld om op armlengte af te lezen tijdens het spelen. Mockup: `docs/groot-mockup.png` (variant B gekozen).
+- Jam-stand (knop Jam bovenin; uitleg in de demo-tour en een eenmalige hint na 1 minuut spelen met een echte ingang): groot getal + het grote beeld, de rest verdwijnt. Synth: noot + cent. Beat: kick-toon + swing. Bedoeld om op armlengte af te lezen tijdens het spelen. Mockup: `docs/groot-mockup.png` (variant B gekozen).
 - Volgorde daarna: digitale clipping als tip → nazoeken of kick + bas samen via USB binnenkomen → pas dan kick/bas-check. Geparkeerd: drive-herkenning, S-1-hints, auto-hold.
 
 ## Ontwerp
