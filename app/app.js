@@ -1034,6 +1034,17 @@ function drawGroove(now, sw, k) {
   const { g, w, h, dpr } = prep($('cGroove'));
   const big = $('cGroove').closest('.panel').classList.contains('big') || S.layout === 'list';
   const f = (px, wt) => (wt || 600) + ' ' + px * TS() * dpr + 'px ' + (wt === 700 ? "'Bricolage Grotesque'" : 'Figtree') + ', sans-serif';
+  if (!big && h < 100 * dpr * TS()) { // weinig ruimte (klein scherm): swing en kick naast elkaar, stembalk eronder
+    const y1 = h * 0.34, ty = h * 0.74, x0 = 8 * dpr, x1 = w - 8 * dpr, mid = (x0 + x1) / 2;
+    g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = C.ink; g.font = f(17, 700);
+    g.fillText(sw ? Math.round(sw) + '%' : '–', x0, y1);
+    g.textAlign = 'right'; g.font = f(13, 700); g.fillStyle = k ? C.ink : C.mute;
+    g.fillText(k ? k.name + ' ' + (k.cents > 0 ? '+' : k.cents < 0 ? '−' : '±') + Math.abs(k.cents) + ' ct' : 'kick…', x1, y1);
+    g.lineCap = 'round'; g.strokeStyle = 'rgba(' + C.linergb + ',.16)'; g.lineWidth = 6 * dpr; g.beginPath(); g.moveTo(x0, ty); g.lineTo(x1, ty); g.stroke();
+    g.lineWidth = 1.5 * dpr; g.strokeStyle = C.acc2; g.beginPath(); g.moveTo(mid, ty - 8 * dpr); g.lineTo(mid, ty + 8 * dpr); g.stroke();
+    if (k) { const x = mid + (Math.max(-50, Math.min(50, k.cents)) / 50) * (x1 - mid); g.fillStyle = Math.abs(k.cents) <= 10 ? C.acc2 : C.acc; g.beginPath(); g.arc(x, ty, 7 * dpr, 0, 7); g.fill(); }
+    return;
+  }
   const tH = (big ? 84 : 50) * dpr * TS(), gh = h - tH, cx = w / 2, r = Math.max(10, Math.min(w * 0.4, gh - (big ? 66 : 36) * dpr * TS())), cy = (big ? 22 : 8) * dpr + r;
   const ang = (p) => Math.PI * (1 - (Math.max(50, Math.min(75, p)) - 50) / 25);
   g.lineCap = 'round'; g.lineWidth = Math.max(6, r * 0.11);
