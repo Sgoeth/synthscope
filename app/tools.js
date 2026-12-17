@@ -173,7 +173,10 @@ function tipText(now) {
   }
   if (view === 'beat') {
     const tips = [], k = kickNote(), sw = swingNow(now);
-    if (k && kickHzList.length >= 3 && Math.max(...kickHzList) / Math.min(...kickHzList) < 1.03) {
+    const kSpread = kickHzList.length >= 3 ? Math.max(...kickHzList) / Math.min(...kickHzList) : 1;
+    if (kSpread >= 1.03) { if (!TIP.kickWobble) TIP.kickWobble = now; } else TIP.kickWobble = 0;
+    if (TIP.kickWobble && now - TIP.kickWobble > 4000) return ['act', tx('Kick-toon wisselt: zet de bas even stil (SHIFT + BASS)')]; // meestal speelt de bas door de kick heen
+    if (k && kickHzList.length >= 3 && kSpread < 1.03) {
       const m = kickRel(k, now);
       if (m.none) tips.push([Math.abs(k.cents) <= 15 ? 'ok' : 'act', tx('Kick op {k}, speel je bas in Synth', { k: k.name })]);
       else if (m.d === 0 || m.d === 7) tips.push(['ok', tx('Kick {k} past bij je bas', { k: k.name })]);

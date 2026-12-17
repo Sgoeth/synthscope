@@ -397,5 +397,7 @@ I18N.ja = {
 "clipping: zachter zetten": "クリップ:音量を下げて",
 "bijna 0 dB": "0dB付近",
 "Clipping: zet je toestel zachter": "クリップ:機材の音量を下げて",
-"Bijna 0 dB: iets zachter geeft ruimte": "0dB付近:少し下げると余裕ができます"
+"Bijna 0 dB: iets zachter geeft ruimte": "0dB付近:少し下げると余裕ができます",
+"Kick-toon wisselt: zet de bas even stil (SHIFT + BASS)": "キックの音程が揺れています:ベースを一時ミュート(SHIFT+BASS)",
+"<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): je iPhone neemt één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>2台同時に使う場合</b>(例:S-1+T-8):iPhoneが受けられるUSB入力は一度に1つです。小型ミキサーか2入力のインターフェースを使ってください。"
 };

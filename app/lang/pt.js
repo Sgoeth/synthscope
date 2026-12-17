@@ -388,5 +388,7 @@ I18N.pt = {
 "clipping: zachter zetten": "clipping: abaixe",
 "bijna 0 dB": "perto de 0 dB",
 "Clipping: zet je toestel zachter": "Clipping: abaixe o volume do aparelho",
-"Bijna 0 dB: iets zachter geeft ruimte": "Perto de 0 dB: um pouco mais baixo dá folga"
+"Bijna 0 dB: iets zachter geeft ruimte": "Perto de 0 dB: um pouco mais baixo dá folga",
+"Kick-toon wisselt: zet de bas even stil (SHIFT + BASS)": "Altura do kick varia: silencie o baixo um momento (SHIFT + BASS)",
+"<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): je iPhone neemt één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>Dois aparelhos ao mesmo tempo</b> (ex.: S-1 + T-8): o iPhone aceita uma entrada USB por vez. Use um pequeno mixer ou uma interface com duas entradas."
 };

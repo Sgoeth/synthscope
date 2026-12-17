@@ -340,7 +340,7 @@ const env = { level: -120, peak: 0, peakAt: 0, decayMs: 0, armed: false };
 const hits = [], kickOnsets = [];
 const bands = { low: { avg: 0, last: 0 }, mid: { avg: 0, last: 0 }, high: { avg: 0, last: 0 } };
 const kickHzList = [];
-let clipAt = 0; // laatste keer dat het signaal echt tegen 0 dB werd afgekapt (3 samples op rij)
+let clipAt = -1e9; // laatste keer dat het signaal echt tegen 0 dB werd afgekapt (3 samples op rij)
 let peakHold = -Infinity, peakHoldAt = 0, kickShot = null, kickHz = 0, kickDecay = 0;
 const FAST = 2048; // nieuwste ±43 ms voor piek en niveau
 

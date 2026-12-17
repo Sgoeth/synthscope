@@ -62,6 +62,12 @@ Let op: Safari kan opgeslagen gegevens van websites opruimen als je de site 7 da
 - De vertalingen zijn gemaakt door Claude, niet door moedertaalsprekers. Laat ze nakijken voor publicatie.
 - Interne namen (secties, tags) blijven Nederlands in de code en worden pas bij het tonen vertaald. Meetwaarden zijn in elke taal gelijk.
 
+## Kick en bas via USB (T-8)
+- De T-8 stuurt via USB één stereomix (USB Audio Class 2.0, zelfde als MIX OUT; geen losse kanalen in de handleiding). Kick en de eigen bas van de T-8 komen dus samen binnen.
+- Wisselt de kick-toon langer dan 4 sec, dan zegt de tipregel: zet de bas even stil ([SHIFT] + [BASS]).
+- S-1 + T-8 tegelijk kan alleen via een mixer of interface met twee ingangen (staat in de apparatenlijst).
+- Nog te doen na de echte test: live kick/bas-botsing.
+
 ## Weggehaald (focus)
 Video 9:16 voor social media, knippen en exporteren (loops, splitsen, stilte weg), foto + deelplaatje bij klanken. Oude foto's worden nog opgeruimd bij verwijderen.
 
