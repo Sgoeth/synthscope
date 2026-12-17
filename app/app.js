@@ -362,7 +362,7 @@ function go() {
   $('tabs').hidden = false; $('dock').hidden = false; $('stage').hidden = false;
   document.body.classList.add('live'); keepAwake();
   showView(view);
-  shapeSmooth = null; waveHist.length = 0; kickHist.length = 0; specOld = null; hits.length = 0; kickOnsets.length = 0;
+  shapeSmooth = null; waveHist.length = 0; kickHist.length = 0; kickLive.length = 0; specOld = null; hits.length = 0; kickOnsets.length = 0;
   envPts.length = 0; notes.length = 0; curNote = null; envCT = 0; centHist.length = 0; filt.hist.length = 0; coachLog.length = 0;
   sgramReset = true; specPeak = null;
   cancelAnimationFrame(raf); loop();
@@ -443,8 +443,29 @@ function analyse(now) {
   while (hits.length && now - hits[0].t > 4000) hits.shift();
 }
 
+// beeld: de lijn verschijnt meteen bij de kick en groeit mee; de meting hieronder wacht nog steeds 450 ms
+const kickLive = [];
+function kickLiveStart() {
+  anLong.getFloatTimeDomainData(tdLong);
+  const sr = ctx.sampleRate, end = tdLong.length;
+  let start = end - Math.floor(sr * 0.25), mx = 0;
+  for (let i = start; i < end; i++) mx = Math.max(mx, Math.abs(tdLong[i]));
+  for (let i = start; i < end; i++) if (Math.abs(tdLong[i]) > mx * 0.3) { start = Math.max(0, i - 40); break; }
+  const k = { line: new Float32Array(PTS), t0: ctx.currentTime - (end - start) / sr, done: false };
+  kickLive.push(k); kickHist.unshift(k.line); if (kickHist.length > 16) kickHist.pop();
+  kickLiveDraw(k); return k;
+}
+function kickLiveDraw(k) {
+  anLong.getFloatTimeDomainData(tdLong);
+  const sr = ctx.sampleRate, len = Math.floor(sr * 0.45);
+  const start = Math.round(tdLong.length - (ctx.currentTime - k.t0) * sr);
+  const part = new Float32Array(len); // wat nog niet geklonken heeft blijft 0
+  for (let i = 0; i < len && start + i < tdLong.length; i++) part[i] = start + i >= 0 ? tdLong[start + i] : 0;
+  k.line.set(snapshot(part, 0, len));
+}
 function onKick(now) {
   kickOnsets.push(now); while (kickOnsets.length > 12) kickOnsets.shift();
+  const live = kickLiveStart();
   setTimeout(() => { // na 450 ms zit de hele kick in de lange buffer
     anLong.getFloatTimeDomainData(tdLong);
     const sr = ctx.sampleRate, len = Math.floor(sr * 0.45);
@@ -452,7 +473,7 @@ function onKick(now) {
     for (let i = start; i < start + Math.floor(sr * 0.2); i++) mx = Math.max(mx, Math.abs(tdLong[i]));
     for (let i = start; i < tdLong.length; i++) if (Math.abs(tdLong[i]) > mx * 0.3) { start = Math.max(0, i - 40); break; }
     kickShot = tdLong.slice(start, start + len);
-    kickHist.unshift(snapshot(kickShot, 0, kickShot.length)); if (kickHist.length > 16) kickHist.pop();
+    live.line.set(snapshot(kickShot, 0, kickShot.length)); live.done = true; kickLive.splice(kickLive.indexOf(live), 1);
     // toon meten op een laagdoorlaat-kopie (±300 Hz), zodat hats die tegelijk vallen de meting niet storen
     const lp = new Float32Array(kickShot.length), k1 = 1 - Math.exp(-2 * Math.PI * 300 / sr); let y = 0;
     for (let i = 0; i < lp.length; i++) { y += k1 * (kickShot[i] - y); lp[i] = y; }
@@ -889,6 +910,7 @@ const kickHist = [];
 function drawKick() {
   const c = $('cKick');
   if (!kickHist.length) { const { g, h, dpr } = prep(c); g.fillStyle = C.mute; g.font = 13 * dpr + 'px Figtree, sans-serif'; g.fillText('Wacht op een kick…', 8 * dpr, h / 2); return; }
+  if (!frozen) kickLive.forEach(kickLiveDraw);
   drawStack(c, kickHist, 16);
 }
 
