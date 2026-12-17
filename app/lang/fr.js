@@ -386,5 +386,13 @@ I18N.fr = {
 "Clipping: zet je toestel zachter": "Saturation : baissez votre appareil",
 "Bijna 0 dB: iets zachter geeft ruimte": "Proche de 0 dB : un peu moins fort laisse de la marge",
 "Kick-toon wisselt: zet de bas even stil (SHIFT + BASS)": "Hauteur du kick instable : coupez la basse un instant (SHIFT + BASS)",
-"<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): je iPhone neemt één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>Deux appareils à la fois</b> (ex. S-1 + T-8) : l'iPhone n'accepte qu'une entrée USB à la fois. Utilisez une petite table de mixage ou une interface à deux entrées."
+"<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): je iPhone neemt één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>Deux appareils à la fois</b> (ex. S-1 + T-8) : l'iPhone n'accepte qu'une entrée USB à la fois. Utilisez une petite table de mixage ou une interface à deux entrées.",
+"S-1: aanzetten met [C (EXIT)] ingedrukt": "S-1 : allumez en maintenant [C (EXIT)]",
+"Datakabel, geen laadkabel. Geen hub.": "Câble de données, pas de charge. Pas de hub.",
+"Volume op je apparaat omhoog en speel iets.": "Montez le volume de l'appareil et jouez quelque chose.",
+"Je iPhone gebruikt de microfoon": "Votre iPhone utilise le micro",
+"Geen geluid via USB": "Pas de son en USB",
+"Synth via USB? Kies hem rechtsboven, of check:": "Synthé en USB ? Choisissez-le en haut à droite, ou vérifiez :",
+"Check:": "Vérifiez :",
+"Tik om te sluiten": "Touchez pour fermer"
 };

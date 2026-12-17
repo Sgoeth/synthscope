@@ -399,5 +399,13 @@ I18N.ja = {
 "Clipping: zet je toestel zachter": "クリップ:機材の音量を下げて",
 "Bijna 0 dB: iets zachter geeft ruimte": "0dB付近:少し下げると余裕ができます",
 "Kick-toon wisselt: zet de bas even stil (SHIFT + BASS)": "キックの音程が揺れています:ベースを一時ミュート(SHIFT+BASS)",
-"<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): je iPhone neemt één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>2台同時に使う場合</b>(例:S-1+T-8):iPhoneが受けられるUSB入力は一度に1つです。小型ミキサーか2入力のインターフェースを使ってください。"
+"<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): je iPhone neemt één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>2台同時に使う場合</b>(例:S-1+T-8):iPhoneが受けられるUSB入力は一度に1つです。小型ミキサーか2入力のインターフェースを使ってください。",
+"S-1: aanzetten met [C (EXIT)] ingedrukt": "S-1:[C (EXIT)]を押しながら電源オン",
+"Datakabel, geen laadkabel. Geen hub.": "充電専用ではなくデータ用ケーブル。ハブなし。",
+"Volume op je apparaat omhoog en speel iets.": "機材の音量を上げて何か弾いてください。",
+"Je iPhone gebruikt de microfoon": "iPhoneのマイクを使用中です",
+"Geen geluid via USB": "USBから音が来ていません",
+"Synth via USB? Kies hem rechtsboven, of check:": "USBのシンセ?右上で選ぶか、次を確認:",
+"Check:": "確認:",
+"Tik om te sluiten": "タップで閉じる"
 };

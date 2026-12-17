@@ -405,3 +405,10 @@ body.live main{padding-bottom:calc(env(safe-area-inset-bottom) + 106px)}
 @media (max-width:380px){.logo{width:22px;height:22px;border-radius:5px}.top h1{gap:7px}body.live h1{letter-spacing:.07em}}
 @media (max-width:370px){body.live h1{font-size:13px!important;letter-spacing:.04em}body.live .logo{width:20px;height:20px}body.live .top h1{gap:6px}body.live .topr{gap:5px}body.live .grootbtn{padding:0 9px}}
 .panel.small .lab>:first-child{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* hulp bij geen geluid */
+.nosig{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);z-index:4;background:var(--dlg);border:1px solid var(--edge);border-top:3px solid var(--acc);border-radius:6px;padding:10px 12px;font-size:13.5px;line-height:1.4;cursor:pointer}
+.nosig b{display:block;font-size:15px}
+.nosig p{margin:2px 0 4px;color:var(--mute)}
+.nosig ul{margin:0;padding-left:18px}
+.nosig small{display:block;margin-top:6px;color:var(--mute);font-size:12px}
+body.bigtext .nosig{font-size:15px}

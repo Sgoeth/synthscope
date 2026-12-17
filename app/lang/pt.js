@@ -390,5 +390,13 @@ I18N.pt = {
 "Clipping: zet je toestel zachter": "Clipping: abaixe o volume do aparelho",
 "Bijna 0 dB: iets zachter geeft ruimte": "Perto de 0 dB: um pouco mais baixo dá folga",
 "Kick-toon wisselt: zet de bas even stil (SHIFT + BASS)": "Altura do kick varia: silencie o baixo um momento (SHIFT + BASS)",
-"<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): je iPhone neemt één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>Dois aparelhos ao mesmo tempo</b> (ex.: S-1 + T-8): o iPhone aceita uma entrada USB por vez. Use um pequeno mixer ou uma interface com duas entradas."
+"<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): je iPhone neemt één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>Dois aparelhos ao mesmo tempo</b> (ex.: S-1 + T-8): o iPhone aceita uma entrada USB por vez. Use um pequeno mixer ou uma interface com duas entradas.",
+"S-1: aanzetten met [C (EXIT)] ingedrukt": "S-1: ligue segurando [C (EXIT)]",
+"Datakabel, geen laadkabel. Geen hub.": "Cabo de dados, não de carga. Sem hub.",
+"Volume op je apparaat omhoog en speel iets.": "Aumente o volume do aparelho e toque algo.",
+"Je iPhone gebruikt de microfoon": "Seu iPhone está usando o microfone",
+"Geen geluid via USB": "Sem som via USB",
+"Synth via USB? Kies hem rechtsboven, of check:": "Synth via USB? Escolha no canto superior direito, ou confira:",
+"Check:": "Confira:",
+"Tik om te sluiten": "Toque para fechar"
 };

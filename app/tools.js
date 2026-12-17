@@ -246,3 +246,41 @@ setInterval(() => {
   h.hidden = false; const close = () => (h.hidden = true); h.onclick = close; setTimeout(close, 9000);
 }, 1000);
 $('groot').addEventListener('click', () => { $('jamHint').hidden = true; try { localStorage.setItem('ss-jamhint', '1'); } catch (e) {} });
+
+// ---------- hulp bij geen geluid: microfoon in plaats van USB, of USB zonder signaal ----------
+const NS = { quietSince: 0, micShownAt: 0, micClosed: false, usbClosed: false, lastId: null };
+const MIC_LABEL = /micro|mikro|マイク|built-in|ingebouwd|integr/i;
+function noSigBox() {
+  let el = $('nosig');
+  if (!el) { el = document.createElement('div'); el.id = 'nosig'; el.className = 'nosig'; el.hidden = true; el.onclick = () => { if (el.dataset.kind === 'mic') NS.micClosed = true; else NS.usbClosed = true; el.hidden = true; }; document.body.appendChild(el); }
+  return el;
+}
+function noSigFill(el, kind) {
+  if (el.dataset.kind === kind) return;
+  el.dataset.kind = kind;
+  const items = [tx('S-1: aanzetten met [C (EXIT)] ingedrukt'), tx('Datakabel, geen laadkabel. Geen hub.'), tx('Volume op je apparaat omhoog en speel iets.')];
+  const head = kind === 'mic' ? tx('Je iPhone gebruikt de microfoon') : tx('Geen geluid via USB');
+  const sub = kind === 'mic' ? tx('Synth via USB? Kies hem rechtsboven, of check:') : tx('Check:');
+  el.innerHTML = '<b></b><p></p><ul>' + items.map(() => '<li></li>').join('') + '</ul><small></small>';
+  el.querySelector('b').textContent = head; el.querySelector('p').textContent = sub;
+  el.querySelectorAll('li').forEach((li, i) => { li.textContent = items[i]; });
+  el.querySelector('small').textContent = tx('Tik om te sluiten');
+}
+setInterval(() => {
+  const el = noSigBox(), now = performance.now();
+  const live = document.body.classList.contains('live') && view !== 'ab' && !frozen && !document.body.classList.contains('focused');
+  const kind = $('dot').className, id = curInput && curInput.id;
+  if (id !== NS.lastId) { NS.lastId = id; NS.quietSince = 0; NS.micShownAt = 0; } // andere ingang: opnieuw beoordelen
+  const quiet = !isFinite(peakHold) || peakHold < -60;
+  NS.quietSince = quiet ? NS.quietSince || now : 0; if (!quiet) NS.usbClosed = false; // weer geluid: volgende stilte mag hij weer helpen
+  let show = null;
+  if (live && kind === 'usb' && !NS.usbClosed && NS.quietSince && now - NS.quietSince > 8000) show = 'usb';
+  else if (live && kind === 'mic' && curInput && MIC_LABEL.test(curInput.label) && !NS.micClosed) {
+    if (!NS.micShownAt) NS.micShownAt = now;
+    if (now - NS.micShownAt < 12000) show = 'mic';
+  }
+  if (!show) { if (!el.hidden) el.hidden = true; return; }
+  const big = document.querySelector('.stage .panel.big:not([hidden])');
+  if (big && el.parentNode !== big) big.appendChild(el);
+  noSigFill(el, show); if (el.hidden) el.hidden = false;
+}, 500);
