@@ -41,3 +41,11 @@ Varianten: A (scope), B (knop-coach) en C (T-8 beat-view). Gekozen: A als basis,
 4. Kleur: gekozen is grafiet + amber, donker/licht volgt de iPhone met een schakelaar. Zit al in de testversie.
 5. Testen op iPhone met de S-1 en T-8 via USB-C.
 6. Beslissen: webapp houden of een echte iPhone-app (App Store) maken.
+
+## Geparkeerd: widgets (alleen in een App Store-app)
+
+Een webapp kan geen widgets maken. Ontwerp ligt klaar in `docs/widgets-mockup.png`:
+
+- A · Snelstart (klein): opent direct Synth of Beat.
+- B · Knop in bedieningspaneel + toegangsscherm: "Bewaar laatste 30 sec" of opname starten.
+- C · Laatste sound (middel): golf van de laatste opname, met "Vergelijk live" en "Video".
