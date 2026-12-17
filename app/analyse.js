@@ -374,15 +374,15 @@ async function openAnalyse(r) {
   const ul = $('anIns'); ul.innerHTML = '';
   R.ins.filter((i) => i.type !== 'tipOnly').forEach((i) => {
     const li = document.createElement('li'); li.className = 'an-' + i.type;
-    const ic = document.createElement('i'); ic.textContent = i.type === 'warn' ? '!' : i.type === 'ok' ? '✓' : 'i';
+    const ic = document.createElement('i'); ic.setAttribute('aria-hidden', 'true');
     const p = document.createElement('p'), b = document.createElement('b'); b.textContent = i.title; p.append(b, ' ' + i.text);
     li.append(ic, p); if (i.t != null) { li.tabIndex = 0; li.onclick = () => { AN.t = i.t; drawAn(); $('cAn').scrollIntoView({ block: 'center', behavior: 'smooth' }); }; }
     ul.appendChild(li);
   });
-  if (!ul.children.length) ul.innerHTML = '<li class="an-ok"><i>✓</i><p>' + tx('Niets opvallends gevonden.') + '</p></li>';
+  if (!ul.children.length) ul.innerHTML = '<li class="an-ok"><i aria-hidden="true"></i><p>' + tx('Niets opvallends gevonden.') + '</p></li>';
   const drop = R.sec.find((s) => /^Drop/.test(s.name));
   const ext = (r.name.match(/\.[a-z0-9]+$/i) || ['.wav'])[0]; r.shareName = smartName('', R, r) + ext; // delen met slimme naam
-  if (AN.url) URL.revokeObjectURL(AN.url); AN.url = URL.createObjectURL(r.blob); AN.audio = new Audio(AN.url); AN.audio.onended = stopAnPlay; $('anPlay').textContent = '▶ ' + tx('Speel');
+  if (AN.url) URL.revokeObjectURL(AN.url); AN.url = URL.createObjectURL(r.blob); AN.audio = new Audio(AN.url); AN.audio.onended = stopAnPlay; $('anPlay').textContent = tx('Speel');
   requestAnimationFrame(drawAn);
 }
 const SEC_COL = { Drop: 'acc', 'Hele opname': 'acc', Opbouw: 'mid', Break: 'mute', Intro: 'mute', Outro: 'mute' };
@@ -401,7 +401,7 @@ function drawAn() {
     g.fillStyle = kind === 'acc' ? acc : kind === 'mute' ? mute : ink; g.globalAlpha = kind === 'acc' ? 0.9 : kind === 'mute' ? 0.55 : 0.7;
     for (let c = Math.floor(x0); c < x1 && c < w; c++) g.fillRect(c, mid - AN.cols[2 * c + 1] * amp, 1, Math.max(1, (AN.cols[2 * c + 1] - AN.cols[2 * c]) * amp));
     g.globalAlpha = 1; g.fillStyle = line; g.fillRect(Math.round(x0), 4 * dpr, 1, wh);
-    g.fillStyle = mute; g.font = '600 ' + 11 * dpr + 'px Figtree, sans-serif'; g.textBaseline = 'top';
+    g.fillStyle = mute; g.font = '600 ' + 11 * dpr + 'px system-ui, -apple-system, sans-serif'; g.textBaseline = 'top';
     if (x1 - x0 > 30 * dpr) g.fillText(secName(s.name), x0 + 4 * dpr, wh + 22 * dpr, x1 - x0 - 6 * dpr);
   });
   R.ins.forEach((i) => { if (i.t == null || i.type === 'tipOnly') return; g.fillStyle = i.type === 'warn' ? warn : i.type === 'ok' ? acc2 : acc; g.beginPath(); g.arc((i.t / R.dur) * w, wh + 10 * dpr, 4 * dpr, 0, 7); g.fill(); });
@@ -416,7 +416,7 @@ function momentCard(R, t) {
   const fcs = near.filter((f) => f.fc && f.k), fc = fcs.length ? med(fcs.map((f) => f.fc)) : 0, open = fcs.length && fcs.filter((f) => f.open).length > fcs.length / 2;
   const fn = R.fr[Math.min(R.fr.length - 1, Math.floor(t / 0.25))], s = secAt(R, t);
   const val = (lab, v) => '<div><small>' + lab + '</small><b>' + v + '</b></div>';
-  let html = '<small class="anwhen">' + tx('Op {t}', { t: mmss(t) }) + ' · ' + secName(s.name) + '</small><div class="angrid">' + val(tx('Noot'), f0 ? noteOf(f0).name : '–') + val(tx('Vorm'), k ? SHAPES[k].name + ' ' + pct + '%' : '–') + val('Filter', fc ? (open ? tx('open') : '≈ ' + fmtHz(fc)) : '–') + val(tx('Niveau'), fn && fn.db > -90 ? fmtDb(fn.db) : tx('stil')) + '</div>';
+  let html = '<small class="anwhen">' + tx('Op {t}', { t: mmss(t) }) + SEP + secName(s.name) + '</small><div class="angrid">' + val(tx('Noot'), f0 ? noteOf(f0).name : '–') + val(tx('Vorm'), k ? SHAPES[k].name + ' ' + pct + '%' : '–') + val('Filter', fc ? (open ? tx('open') : '≈ ' + fmtHz(fc)) : '–') + val(tx('Niveau'), fn && fn.db > -90 ? fmtDb(fn.db) : tx('stil')) + '</div>';
   const hit = R.ins.find((i) => i.t != null && i.type !== 'tipOnly' && Math.abs(i.t - t) < 1.5);
   if (hit) html += '<p class="anhit"><b>' + hit.title + ':</b> ' + hit.text + '</p>';
   $('anMom').innerHTML = html;
@@ -433,10 +433,10 @@ function anSeek(e) {
 function toggleAnPlay() {
   const a = AN.audio; if (!a) return;
   if (!a.paused) { stopAnPlay(); return; }
-  a.currentTime = AN.t; a.play().catch(() => {}); $('anPlay').textContent = '❚❚ ' + tx('Stop');
+  a.currentTime = AN.t; a.play().catch(() => {}); $('anPlay').textContent = tx('Stop');
   const fr = () => { if (a.paused) return; AN.t = a.currentTime; drawAn(); AN.raf = requestAnimationFrame(fr); }; fr();
 }
-function stopAnPlay() { if (AN.audio) AN.audio.pause(); cancelAnimationFrame(AN.raf); $('anPlay').textContent = '▶ ' + tx('Speel'); }
+function stopAnPlay() { if (AN.audio) AN.audio.pause(); cancelAnimationFrame(AN.raf); $('anPlay').textContent = tx('Speel'); }
 
 // ---------- slimme bestandsnaam ----------
 // slimme naam: bron_deel_124bpm_F#m (handig in Ableton en Bestanden)
@@ -461,13 +461,13 @@ function shareSummary() { // afbeelding 1080×1350 van de samenvatting
   const R = AN.cur, cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const g = cv.getContext('2d');
   const acc = VID_ACC[S.accent] || VID_ACC.amber, gr = g.createLinearGradient(0, 0, 0, 1350); gr.addColorStop(0, '#1F232A'); gr.addColorStop(1, '#0B0D10'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
   const wrap = (txt, x, y, mw, lh) => { let line = ''; for (const w of txt.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > mw && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t; } g.fillText(line, x, y); return y + lh; };
-  g.textBaseline = 'top'; g.fillStyle = '#A3ABB5'; g.font = '600 34px Figtree, sans-serif'; g.fillText(tx('Wat ik maakte'), 80, 90);
-  g.fillStyle = '#F2F4F7'; g.font = "700 64px 'Bricolage Grotesque', sans-serif"; let y = wrap(R.sum.text, 80, 150, 920, 78) + 30;
+  g.textBaseline = 'top'; g.fillStyle = '#A3ABB5'; g.font = '600 34px system-ui, -apple-system, sans-serif'; g.fillText(tx('Wat ik maakte'), 80, 90);
+  g.fillStyle = '#F2F4F7'; g.font = "700 64px ui-monospace, Menlo, monospace"; let y = wrap(R.sum.text, 80, 150, 920, 78) + 30;
   const cols = 920, step = R.x.length / cols; g.fillStyle = acc;
   for (let c = 0; c < cols; c++) { let m = 0; for (let i = Math.floor(c * step); i < (c + 1) * step; i += 8) m = Math.max(m, Math.abs(R.x[i])); const hh = (m / Math.pow(10, R.peak / 20)) * 110; g.fillRect(80 + c, y + 120 - hh, 1, hh * 2); }
-  y += 290; g.font = '600 36px Figtree, sans-serif'; g.fillStyle = '#A3ABB5';
+  y += 290; g.font = '600 36px system-ui, -apple-system, sans-serif'; g.fillStyle = '#A3ABB5';
   R.sum.tips.forEach((t, i) => { g.fillStyle = acc; g.fillText(i + 1 + '', 80, y); g.fillStyle = '#F2F4F7'; y = wrap(t, 130, y, 870, 48) + 18; });
-  g.fillStyle = '#A3ABB5'; g.font = '600 30px Figtree, sans-serif'; g.textAlign = 'right'; g.fillText('Timbrescope', 1000, 1270);
+  g.fillStyle = '#A3ABB5'; g.font = '600 30px system-ui, -apple-system, sans-serif'; g.textAlign = 'right'; g.fillText('Timbrescope', 1000, 1270);
   cv.toBlob((b) => b && shareFiles([new File([b], baseName() + '-' + tx('samenvatting') + '.png', { type: 'image/png' })]), 'image/png');
 }
 

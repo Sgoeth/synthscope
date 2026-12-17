@@ -3,6 +3,7 @@
 // Deze webversie is het werkende prototype voor de latere iPhone-app.
 const $ = (id) => document.getElementById(id);
 i18nDom(document.body); // vaste teksten in de pagina naar de gekozen taal
+const SEP = '\u2003'; // ruimte tussen waarden, in plaats van een punt
 const NOTES_S = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const NOTES_F = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
 const nn = (m) => (S.names === 'flat' ? NOTES_F : NOTES_S)[(m + 1200) % 12] + (Math.floor(m / 12) - 1);
@@ -514,7 +515,7 @@ const norm01 = (db) => Math.max(0, Math.min(1, (db + 100) / 80));
 
 function axisLabels(g, w, h, dpr) {
   const marks = S.range === 'bas' ? [50, 100, 200, 500, 1000] : [50, 100, 200, 500, 1000, 2000, 5000, 10000];
-  g.fillStyle = C.mute; g.font = 11 * TS() * dpr + 'px Figtree, sans-serif'; g.textBaseline = 'bottom';
+  g.fillStyle = C.mute; g.font = 11 * TS() * dpr + 'px system-ui, -apple-system, sans-serif'; g.textBaseline = 'bottom';
   let last = -1e9;
   for (const f of marks) {
     const x = tOf(f) * w; if (x < 14 * dpr || x > w - 20 * dpr || x - last < 30 * dpr) continue; // klein beeld: labels niet over elkaar
@@ -591,7 +592,7 @@ function drawDiff(old) {
   if (filt.fc && filt.fc > a && filt.fc < b) {
     const x = xOf(filt.fc); g.setLineDash([4 * dpr, 3 * dpr]); g.strokeStyle = C.acc2; g.lineWidth = 1.5 * dpr;
     g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); g.setLineDash([]);
-    g.fillStyle = C.acc2; g.font = '600 ' + 11 * TS() * dpr + 'px Figtree, sans-serif'; g.textBaseline = 'top';
+    g.fillStyle = C.acc2; g.font = '600 ' + 11 * TS() * dpr + 'px system-ui, -apple-system, sans-serif'; g.textBaseline = 'top';
     const t = tx('cutoff') + ' ≈ ' + fmtHz(filt.fc), tw = g.measureText(t).width; g.fillText(t, Math.min(x + 4 * dpr, w - tw - 2 * dpr), 2 * dpr);
   }
 }
@@ -801,14 +802,14 @@ function coachLogRender(now) {
   el.innerHTML = coachLog.slice(1, 4).map((x) => '<li><span>' + ago(x.t) + '</span> ' + x.head + ' ' + x.body.split('. ')[0] + '</li>').join('');
   const e = envNow(), l = lfoNow(), parts = [];
   if (e) parts.push('A ' + ms(e.attack || 0), 'D ' + (e.decay == null ? '–' : ms(e.decay)), 'S ' + (e.sus || 0) + '%', 'R ' + (e.release == null ? '–' : ms(e.release)));
-  parts.push('filter ' + (filt.open ? 'open' : filt.fc ? '≈ ' + fmtHz(filt.fc) : '–') + (filt.reso ? ' · reso' : ''));
+  parts.push('filter ' + (filt.open ? 'open' : filt.fc ? '≈ ' + fmtHz(filt.fc) : '–') + (filt.reso ? SEP + 'reso' : ''));
   if (l) parts.push('LFO ' + l.rate.toFixed(1).replace('.', DEC) + ' Hz');
-  $('coachNums').textContent = parts.join(' · ');
+  $('coachNums').textContent = parts.join(SEP);
 }
 function drawEnv() {
   const c = $('cEnv'); if (!c || !c.offsetParent) return;
   const { g, w, h, dpr } = prep(c); const nt = notes[notes.length - 1];
-  g.font = '600 ' + 11 * TS() * dpr + 'px Figtree, sans-serif'; g.textBaseline = 'top';
+  g.font = '600 ' + 11 * TS() * dpr + 'px system-ui, -apple-system, sans-serif'; g.textBaseline = 'top';
   if (!nt) { g.fillStyle = C.mute; g.fillText(tx('Speel een noot…'), 4 * dpr, 4 * dpr); return; }
   const p = nt.pts, pk = p[nt.ip].db, T = Math.min(1.5, p[p.length - 1].t - p[0].t) || 0.1;
   const X = (t) => ((t - p[0].t) / T) * w, Y = (db) => h - Math.max(0, Math.min(1, (db - (pk - 45)) / 45)) * (h - 16 * dpr);
@@ -825,7 +826,7 @@ function drawLanes(now) {
   const { g, w, h, dpr } = prep($('cLanes'));
   const rows = [['low', 'Kick', C.acc], ['mid', 'Clap', C.acc2], ['high', 'Hats', C.purple]];
   const lw = 54 * dpr, rh = h / 3;
-  g.font = '600 ' + 13 * TS() * dpr + 'px Figtree, sans-serif'; g.textBaseline = 'middle';
+  g.font = '600 ' + 13 * TS() * dpr + 'px system-ui, -apple-system, sans-serif'; g.textBaseline = 'middle';
   rows.forEach(([k, name, col], r) => {
     const y = r * rh + rh / 2;
     g.fillStyle = C.ink; g.fillText(name, 0, y);
@@ -841,7 +842,7 @@ function drawLanes(now) {
 const kickHist = [];
 function drawKick() {
   const c = $('cKick');
-  if (!kickHist.length) { const { g, h, dpr } = prep(c); g.fillStyle = C.mute; g.font = 13 * dpr + 'px Figtree, sans-serif'; g.fillText(tx('Wacht op een kick…'), 8 * dpr, h / 2); return; }
+  if (!kickHist.length) { const { g, h, dpr } = prep(c); g.fillStyle = C.mute; g.font = 13 * dpr + 'px system-ui, -apple-system, sans-serif'; g.fillText(tx('Wacht op een kick…'), 8 * dpr, h / 2); return; }
   if (!frozen) kickLive.forEach(kickLiveDraw);
   drawStack(c, kickHist, 16);
 }
@@ -885,7 +886,7 @@ function updateSynth(now) {
     const n = noteOf(smooth.f0), sign = n.cents > 0 ? '+' : '';
     $('tNote').innerHTML = n.name + '<em class="' + (Math.abs(n.cents) < 10 ? 'ok' : 'warn') + '">' + sign + n.cents + ' ct</em>';
     $('tNoteSub').textContent = fmtHz(smooth.f0) + ', ' + (Math.abs(n.cents) < 10 ? tx('zuiver') : tx('iets ernaast'));
-    $('noteSmall').textContent = n.name + ' · ' + fmtHz(smooth.f0) + (shapeBest ? ' · ' + shapeShort : '');
+    $('noteSmall').textContent = n.name + SEP + fmtHz(smooth.f0) + (shapeBest ? SEP + shapeShort : '');
   }
   if (smooth.cent && env.level > -70) {
     $('tBright').textContent = fmtHz(smooth.cent);
@@ -964,14 +965,14 @@ function kickRel(k, now) {
 function kickMatch(k, now) {
   const m = kickRel(k, now), d = m.d, root = m.root;
   if (m.none) return tx('Speel eerst je baslijn in Synth: dan zie je of de kick erbij past.');
-  if (d === 0) return tx('Grondtoon synth {r}: kick past ✓', { r: root });
-  if (d === 7) return tx('Grondtoon synth {r}: kick op de kwint ✓', { r: root });
+  if (d === 0) return tx('Grondtoon synth {r}: kick past', { r: root });
+  if (d === 7) return tx('Grondtoon synth {r}: kick op de kwint', { r: root });
   return tx(Math.abs(d) === 1 ? (d > 0 ? 'Grondtoon synth {r}: kick 1 halve toon te hoog' : 'Grondtoon synth {r}: kick 1 halve toon te laag') : (d > 0 ? 'Grondtoon synth {r}: kick {n} halve tonen te hoog' : 'Grondtoon synth {r}: kick {n} halve tonen te laag'), { r: root, n: Math.abs(d) });
 }
 function drawGroove(now, sw, k) {
   const { g, w, h, dpr } = prep($('cGroove'));
   const big = $('cGroove').closest('.panel').classList.contains('big') || S.layout === 'list';
-  const f = (px, wt) => (wt || 600) + ' ' + px * TS() * dpr + 'px ' + (wt === 700 ? "'Bricolage Grotesque'" : 'Figtree') + ', sans-serif';
+  const f = (px, wt) => (wt || 600) + ' ' + px * TS() * dpr + 'px ' + (wt === 700 ? 'ui-monospace, Menlo, monospace' : 'system-ui, -apple-system, sans-serif') + ', sans-serif';
   if (!big && h < 100 * dpr * TS()) { // weinig ruimte (klein scherm): swing en kick naast elkaar, stembalk eronder
     const y1 = h * 0.34, ty = h * 0.74, x0 = 8 * dpr, x1 = w - 8 * dpr, mid = (x0 + x1) / 2;
     g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = C.ink; g.font = f(17, 700);
@@ -1010,7 +1011,7 @@ function drawGroove(now, sw, k) {
     const x = mid + (Math.max(-50, Math.min(50, k.cents)) / 50) * (x1 - mid);
     g.fillStyle = Math.abs(k.cents) <= 10 ? C.acc2 : C.acc; g.beginPath(); g.arc(x, ty, 8 * dpr, 0, 7); g.fill();
     g.textAlign = 'right'; g.fillStyle = C.ink; g.font = f(13, 700);
-    g.fillText(k.name + ' · ' + (k.cents > 0 ? '+' : k.cents < 0 ? '−' : '±') + Math.abs(k.cents) + ' cent', x1, ty - 20 * dpr);
+    g.fillText(k.name + '  ' + (k.cents > 0 ? '+' : k.cents < 0 ? '−' : '±') + Math.abs(k.cents) + ' cent', x1, ty - 20 * dpr);
     if (big) { g.textAlign = 'center'; g.fillStyle = C.mute; g.font = f(12); g.fillText(kickMatch(k, now), mid, ty + 26 * dpr); }
   } else { g.textAlign = 'right'; g.fillText(tx('wacht op een kick…'), x1, ty - 20 * dpr); }
 }
@@ -1064,7 +1065,7 @@ function introAnim() {
 
 // ---------- rondleiding (4 stappen) ----------
 const TOUR = [
-  [() => document.querySelector('.panel.big'), tx('Dit is het grote beeld: je geluid live. Tik erop om een waarde te lezen, knijp om te zoomen.')],
+  [() => document.querySelector('.panel.big'), tx('Het grote beeld toont je geluid live. Tik om een waarde te lezen, knijp om te zoomen.')],
   [() => document.querySelector('.panel.small'), tx('Tik een klein beeld om het groot te maken. Met het rastericoon kies je een ander beeld.')],
   [() => $('tabs'), tx('Synth voor je klank, Beat voor je drumcomputer (tempo, swing, kick), A/B om klanken te vergelijken.')],
   [() => $('dock'), tx('Stilzetten: terugkijken (30 sec) en een beeld bewaren. De rode knop neemt op. Je opnames en klanken vind je rechts.')],
@@ -1075,7 +1076,7 @@ let tourI = 0;
 function startTour() { if ($('stage').hidden) return; $('tour').hidden = false; tourGo(0); }
 function endTour() { $('tour').hidden = true; try { localStorage.setItem('ss-tour', '1'); } catch (e) {} }
 function tourGo(i) {
-  if (i >= TOUR.length) return endTour();
+  if (i >= TOUR.length) { S.explain = false; save(); applySettings(); return endTour(); } // uitleg gezien: rustiger scherm (weer aan te zetten in Instellingen)
   tourI = i; const el = TOUR[i][0](); if (!el) return tourGo(i + 1);
   let r = el.getBoundingClientRect(); const pad = 6;
   if (el.id === 'dock') { const btns = [...el.querySelectorAll('button')].map((b) => b.getBoundingClientRect()); r = { left: Math.min(...btns.map((b) => b.left)), top: Math.min(...btns.map((b) => b.top)), right: Math.max(...btns.map((b) => b.right)), bottom: Math.max(...btns.map((b) => b.bottom)) }; }
@@ -1193,7 +1194,7 @@ function updateShape(f0, now) {
   $('tagNoise').classList.toggle('on', noisy);
   const name = filt && (k === 'p16' || k === 'p12') ? tx('Smalle puls') : SHAPES[k].name;
   shapeShort = pct < 35 ? '' : name + (ruleOnly ? '' : ' ' + pct + '%'); // ook boven de golf tonen
-  $('shapeConf').textContent = pct < 35 ? 'twijfel: gemengd of sterk gefilterd' : name + (noisy ? ' + ruis' : '') + (ruleOnly ? '' : ' · ' + pct + '% zeker');
+  $('shapeConf').textContent = pct < 35 ? tx('twijfel: gemengd of sterk gefilterd') : name + (noisy ? ' ' + tx('+ Ruis') : '') + (ruleOnly ? '' : SEP + tx('{p}% zeker', { p: pct }));
   $('shapeText').textContent = SHAPES[k].say + (noisy ? ' ' + tx('Er zit ook ruis bij.') : '') + (filt ? ' ' + (k === 'p16' || k === 'p12' ? tx('Het filter staat flink dicht, dus de hoge boventonen zijn weg: de precieze breedte is dan niet te zien.') : tx('Het filter staat flink dicht, dus de hoge boventonen zijn weg.')) : '');
   if (vis('shape')) drawHarm(shapeSmooth, k);
 }
@@ -1253,7 +1254,7 @@ function trackLabel() {
     }
   }
   if (uniq.length >= 4) return { text: tx('willekeurig: wisselende noten'), notes: uniq };
-  return { text: uniq.map(noteName).join(' · '), notes: uniq };
+  return { text: uniq.map(noteName).join(SEP), notes: uniq };
 }
 let trackInfo = { text: '', notes: [] };
 function drawTrack(now) {
@@ -1343,7 +1344,7 @@ function updateAB(now) {
   $('abMeter').style.background = abMatch > 85 ? 'var(--acc2)' : 'var(--acc)';
   $('abPct').textContent = Math.round(abMatch) + '%';
   const rows = [
-    [tx('Helderheid'), x.cent ? fmtHz(x.cent) : '–', smooth.cent ? fmtHz(smooth.cent) + (x.cent ? ' · ' + tx(smooth.cent > x.cent * 1.15 ? 'te helder' : smooth.cent < x.cent * 0.87 ? 'te dof' : 'goed') : '') : '–'],
+    [tx('Helderheid'), x.cent ? fmtHz(x.cent) : '–', smooth.cent ? fmtHz(smooth.cent) + (x.cent ? SEP + tx(smooth.cent > x.cent * 1.15 ? 'te helder' : smooth.cent < x.cent * 0.87 ? 'te dof' : 'goed') : '') : '–'],
     [tx('Vorm'), x.shape ? SHAPES[x.shape].name : '–', shapeBest ? SHAPES[shapeBest].name : '–'],
     [tx('Noot'), x.f0 ? noteOf(x.f0).name : '–', smooth.f0 ? noteOf(smooth.f0).name : '–'],
     ['Decay', x.decay ? x.decay + ' ms' : '–', env.decayMs ? Math.round(env.decayMs) + ' ms' : '–'],
@@ -1428,7 +1429,7 @@ const SETTINGS_UI = [
   { lang: true, t: 'Taal', s: 'De app start opnieuw in de gekozen taal.' },
   { h: 'Uiterlijk' },
   { k: 'accent', t: 'Kleur', s: 'Accentkleur van de hele app.', o: [['amber', SW('#FFB547') + 'Amber'], ['mint', SW('#5EE0C8') + 'Mint'], ['violet', SW('#B79CFF') + 'Violet']] },
-  { k: 'theme', t: 'Weergave', s: 'Automatisch volgt je iPhone. Zwart is echt zwart: rustig in het donker en zuinig op een OLED-scherm.', o: [['auto', 'Automatisch'], ['dark', 'Donker'], ['light', 'Licht'], ['black', 'Zwart (OLED)']] },
+  { k: 'theme', t: 'Weergave', s: 'Automatisch volgt je iPhone. Zwart is echt zwart: rustig in het donker en zuinig op een OLED-scherm.', o: [['auto', 'Automatisch'], ['dark', 'Donker'], ['light', 'Licht'], ['black', 'Zwart']] },
   { k: 'text', t: 'Tekstgrootte', s: 'Groter is makkelijker af te lezen op afstand.', o: [['normaal', 'Normaal'], ['groot', 'Groot']] },
   { h: 'Indeling' },
   { k: 'layout', t: 'Indeling', s: 'Groot + 2 klein: alles op één scherm. Alles onder elkaar: scrollen, alle beelden tegelijk.', o: [['stage', 'Groot + 2 klein'], ['list', 'Alles onder elkaar']] },

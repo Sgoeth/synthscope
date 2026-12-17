@@ -69,6 +69,13 @@ Video 9:16 voor social media, knippen en exporteren (loops, splitsen, stilte weg
 
 Varianten: A (scope), B (knop-coach) en C (T-8 beat-view). Gekozen: A als basis, met B en C erbij.
 
+Stijl "meetinstrument" (zodat het niet als een standaard AI-app oogt):
+- Systeemletter van de iPhone; naam en grote cijfers in Jam in vaste breedte (SF Mono). Geen eigen lettertypes meer.
+- Vlakke panelen met een dunne rand, kleine afronding (4–10 px), geen glas, schaduw, verloop of gloed.
+- Geen pilvormen en gekleurde labels; de samenvatting staat in een tabelletje. Inzichten hebben een gekleurd streepje in plaats van een icoon.
+- Geen ✓ ⟲ ＋ ▶ en geen · als scheiding (wel → waar het een verandering aangeeft).
+- Uitleg onder de beelden gaat uit na de rondleiding; weer aan te zetten in Instellingen.
+
 ## Voor publicatie (niet vergeten)
 
 1. ~~App verhuizen naar deze repo.~~ Gedaan. In `Weerapp/synthscope-test/` staan alleen nog doorverwijzingen.

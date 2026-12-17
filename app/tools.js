@@ -45,7 +45,7 @@ function scrubDraw() {
     }
     SC.back = keep;
     drawStack($('cWave'), hist, lines, abSel() ? abSel().wave : null);
-    $('noteSmall').textContent = f0 ? noteOf(f0).name + ' · ' + fmtHz(f0) : '–';
+    $('noteSmall').textContent = f0 ? noteOf(f0).name + SEP + fmtHz(f0) : '–';
   }
   if (vis('spec')) { // spectrum op dat moment (zelfde venster als de beeld-meter: 4096)
     const N = an.fftSize, win = new Float32Array(N), re = new Float64Array(N), im = new Float64Array(N), out = new Float32Array(N / 2);
@@ -75,15 +75,15 @@ function saveImage() {
   const cv = document.createElement('canvas'); cv.width = (sr.width + pad * 2) * k; cv.height = (sr.height + pad * 2 + head) * k;
   const g = cv.getContext('2d'), cs = getComputedStyle(document.documentElement);
   g.scale(k, k); g.fillStyle = cs.getPropertyValue('--bg2').trim() || '#121417'; g.fillRect(0, 0, cv.width, cv.height);
-  g.fillStyle = cs.getPropertyValue('--ink').trim(); g.font = "700 22px 'Bricolage Grotesque', sans-serif"; g.textBaseline = 'top';
+  g.fillStyle = cs.getPropertyValue('--ink').trim(); g.font = "700 22px ui-monospace, Menlo, monospace"; g.textBaseline = 'top';
   g.fillText('Timbrescope', pad, pad);
-  g.fillStyle = cs.getPropertyValue('--mute').trim(); g.font = '600 13px Figtree, sans-serif';
+  g.fillStyle = cs.getPropertyValue('--mute').trim(); g.font = '600 13px system-ui, -apple-system, sans-serif';
   const when = new Date().toLocaleString(LANG, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  g.fillText([{ synth: 'Synth', beat: 'Beat', ab: 'A/B' }[view], $('devName').textContent, when, SC.back >= 0.05 ? '−' + fmtS(SC.back) + ' s' : ''].filter(Boolean).join(' · '), pad, pad + 30);
+  g.fillText([{ synth: 'Synth', beat: 'Beat', ab: 'A/B' }[view], $('devName').textContent, when, SC.back >= 0.05 ? '−' + fmtS(SC.back) + ' s' : ''].filter(Boolean).join('   '), pad, pad + 30);
   st.querySelectorAll('.panel:not([hidden])').forEach((p) => {
     const r = p.getBoundingClientRect(), x = r.left - sr.left + pad, y = r.top - sr.top + pad + head;
     g.fillStyle = cs.getPropertyValue('--dlg').trim(); g.beginPath(); g.roundRect ? g.roundRect(x, y, r.width, r.height, 18) : g.rect(x, y, r.width, r.height); g.fill();
-    const lab = p.querySelector('.lab'); g.fillStyle = cs.getPropertyValue('--mute').trim(); g.font = '600 12px Figtree, sans-serif';
+    const lab = p.querySelector('.lab'); g.fillStyle = cs.getPropertyValue('--mute').trim(); g.font = '600 12px system-ui, -apple-system, sans-serif';
     g.fillText(lab.firstElementChild.textContent + (p.querySelector('.lab .r > span') ? '  ' + p.querySelector('.lab .r > span').textContent : ''), x + 12, y + 10, r.width - 24);
     p.querySelectorAll('canvas').forEach((c) => { const q = c.getBoundingClientRect(); if (q.width && q.height && c.width) g.drawImage(c, q.left - sr.left + pad, q.top - sr.top + pad + head, q.width, q.height); });
   });
@@ -109,10 +109,10 @@ function onRead(e, key, cv) {
   if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
   if (key === 'spec') {
     const f = fAt(fx), bw = ctx.sampleRate / an.fftSize, db = binsMax(frozen && SC.spec && SC.back >= 0.05 ? SC.spec : specView, bw, f * 0.97, f * 1.03);
-    readout(p, e.clientX, e.clientY, fmtHz(f) + ' · ' + noteTxt(f) + ' · ' + (db < -95 ? tx('stil') : '−' + Math.abs(Math.round(db)) + ' dB'));
+    readout(p, e.clientX, e.clientY, fmtHz(f) + SEP + noteTxt(f) + SEP + (db < -95 ? tx('stil') : '−' + Math.abs(Math.round(db)) + ' dB'));
   } else if (key === 'sgram') {
     const f = fAt(1 - fy), ago = (r.width - (e.clientX - r.left)) / 60;
-    readout(p, e.clientX, e.clientY, fmtHz(f) + ' · ' + noteTxt(f) + ' · ' + fmtS(ago) + ' s geleden');
+    readout(p, e.clientX, e.clientY, fmtHz(f) + SEP + noteTxt(f) + SEP + tx('{s} s geleden', { s: fmtS(ago) }));
   } else if (key === 'ptrack') {
     const now = frozenAt || performance.now(), t = now - (1 - fx) * VIEW_MS;
     const near = track.filter((q) => q.m != null && Math.abs(q.t - t) < 120).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
@@ -167,15 +167,15 @@ function tipText(now) {
     const cs = TIP.notes.map((x) => x.c), spread = Math.max(...cs) - Math.min(...cs);
     if (spread > 12) return ['', tx('{n} beweegt: houd de toon stil', { n: n.name })];
     const c = Math.round(cs.reduce((a, b) => a + b, 0) / cs.length);
-    if (Math.abs(c) < 10) return ['ok', tx('{n} zuiver gestemd ✓', { n: n.name })];
+    if (Math.abs(c) < 10) return ['ok', tx('{n} zuiver gestemd', { n: n.name })];
     return ['act', tx(c > 0 ? '{n} {c} cent te hoog: Tune iets omlaag' : '{n} {c} cent te laag: Tune iets omhoog', { n: n.name, c: Math.abs(c) })];
   }
   if (view === 'beat') {
     const tips = [], k = kickNote(), sw = swingNow(now);
     if (k && kickHzList.length >= 3 && Math.max(...kickHzList) / Math.min(...kickHzList) < 1.03) {
       const m = kickRel(k, now);
-      if (m.none) tips.push([Math.abs(k.cents) <= 15 ? 'ok' : 'act', tx('Kick op {k} · speel je bas in Synth', { k: k.name })]);
-      else if (m.d === 0 || m.d === 7) tips.push(['ok', tx('Kick {k} past bij je bas ✓', { k: k.name })]);
+      if (m.none) tips.push([Math.abs(k.cents) <= 15 ? 'ok' : 'act', tx('Kick op {k}, speel je bas in Synth', { k: k.name })]);
+      else if (m.d === 0 || m.d === 7) tips.push(['ok', tx('Kick {k} past bij je bas', { k: k.name })]);
       else { const d = Math.abs(m.d), up = m.d < 0; tips.push(['act', tx(d === 1 ? (up ? 'Kick 1 halve toon te laag: Tune omhoog' : 'Kick 1 halve toon te hoog: Tune omlaag') : (up ? 'Kick {d} halve tonen te laag: Tune omhoog' : 'Kick {d} halve tonen te hoog: Tune omlaag'), { d })]); }
     }
     if (sw) {

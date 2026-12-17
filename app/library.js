@@ -51,7 +51,7 @@ let sndFilter = '', sndCur = null;
 const saveAB = () => { try { localStorage.setItem('ss-ab', JSON.stringify(AB)); } catch (e) {} };
 const fmtDate = (t) => new Date(t).toLocaleDateString(LANG, { day: 'numeric', month: 'short' });
 function sndMeta(x) {
-  return [x.dev, fmtDate(x.at), x.shape && SHAPES[x.shape] ? SHAPES[x.shape].name : '', x.f0 ? noteOf(x.f0).name : '', x.fc ? 'filter ≈ ' + fmtHz(x.fc) : '', x.bpm ? x.bpm + ' BPM' : ''].filter(Boolean).join(' · ');
+  return [x.dev, fmtDate(x.at), x.shape && SHAPES[x.shape] ? SHAPES[x.shape].name : '', x.f0 ? noteOf(x.f0).name : '', x.fc ? 'filter ≈ ' + fmtHz(x.fc) : '', x.bpm ? x.bpm + ' BPM' : ''].filter(Boolean).join(SEP);
 }
 function drawWaveIn(c, wave, big) {
   const { g, w, h, dpr } = prep(c), acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
@@ -79,7 +79,7 @@ function renderSnd() {
     const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true');
     const d = document.createElement('div'), b = document.createElement('b'), m = document.createElement('small');
     b.textContent = x.name; m.textContent = sndMeta(x); d.append(b, m);
-    if ((x.tags || []).length) { const t = document.createElement('span'); t.className = 'tagline'; t.textContent = x.tags.map(tx).join(' · '); d.appendChild(t); }
+    if ((x.tags || []).length) { const t = document.createElement('span'); t.className = 'tagline'; t.textContent = x.tags.map(tx).join(SEP); d.appendChild(t); }
     li.append(c, d); li.onclick = li.onkeydown = (e) => { if (e.type === 'keydown' && e.key !== 'Enter') return; openSnd(x); };
     ul.appendChild(li); requestAnimationFrame(() => drawWaveIn(c, x.wave));
   });

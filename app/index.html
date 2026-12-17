@@ -10,11 +10,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Timbrescope">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=34"></script>
+<script src="i18n.js?v=35"></script>
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=34">
+<link rel="stylesheet" href="app.css?v=35">
 </head>
 <body>
 <main>
@@ -30,8 +30,7 @@
   <section class="g card" id="connect">
     <p class="notice" id="connectMsg" role="alert" hidden></p>
     <div class="introv"><canvas id="cIntro" aria-hidden="true"></canvas><span class="introchip" id="introChip">Zaag</span></div>
-    <b class="introt">Zie wat je synth doet</b>
-    <p class="intros">Golf, vorm, filter en groove: live terwijl je aan de knoppen draait.</p>
+    <p class="intros">Golfvorm, filter en groove van je synth of drumcomputer, live gemeten.</p>
     <hr class="introhr">
     <b>Aansluiten</b>
     <ol>
@@ -88,7 +87,7 @@
     <div class="pw dim" id="pwRow" aria-label="Pulsbreedte"><span data-w="50">50%</span><span data-w="33">33%</span><span data-w="25">25%</span><span data-w="16">16%</span><span data-w="12">12%</span></div>
     <div class="tags"><span id="tagS12">Sine 1,2</span><span id="tagS135">Sine 1,3,5</span><span id="tagNoise" class="n">+ Ruis</span></div>
     <p class="say explain" id="shapeText">Speel één noot zonder drums, dan zie ik welke vorm het is.</p>
-    <div class="lab" style="margin:10px 0 4px"><span>Boventonen 1 t/m 10</span><span>staaf = jij · stip = vorm</span></div>
+    <div class="lab" style="margin:10px 0 4px"><span>Boventonen 1 t/m 10</span><span>staaf = jij, stip = vorm</span></div>
     <canvas id="cHarm" style="height:70px" aria-label="Sterkte van de boventonen vergeleken met de herkende vorm"></canvas>
   </section>
 
@@ -162,13 +161,13 @@
   <section class="g card" id="recs" hidden>
     <div class="lab sheethead"><div class="tabs sheettabs" role="group" aria-label="Bewaard"><button id="tabRecs" aria-pressed="true">Opnames</button><button id="tabSnd" aria-pressed="false">Klanken</button></div><button class="mini" id="recsClose" aria-label="Bewaard sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
     <div id="paneRecs">
-      <div class="row"><button class="main" id="saveLast">⟲ Bewaar 30 sec</button><button id="openFile">Open bestand</button></div>
+      <div class="row"><button class="main" id="saveLast">Bewaar 30 sec</button><button id="openFile">Open bestand</button></div>
       <input type="file" id="fileIn" accept="audio/*,.wav,.m4a,.mp3,.aif,.aiff,.flac" hidden>
       <ul id="recList"></ul>
       <p class="recnote" id="recNote">Opnames blijven op dit toestel staan. Bewaar/deel zet ze ook in Bestanden of stuurt ze door.</p>
     </div>
     <div id="paneSnd" hidden>
-      <button class="main" id="sndAdd">＋ Bewaar wat nu klinkt</button>
+      <button class="main" id="sndAdd">Bewaar wat nu klinkt</button>
       <div id="sndTags" class="chips sndtags"></div>
       <ul id="sndList"></ul>
       <p class="recnote">Een klank is een momentopname: golf, boventonen, noot en vorm. Schrijf je knopstanden in de notitie, dan kun je hem later terugdraaien.</p>
@@ -181,7 +180,7 @@
 <div id="tour" hidden><div id="tourHole"></div><div id="tourBub" role="dialog" aria-live="polite"><p id="tourText"></p><div class="tourrow"><span id="tourStep"></span><button class="link" id="tourSkip">Overslaan</button><button class="main" id="tourNext">Volgende</button></div></div></div>
 
 <div id="scrub" class="g scrub" hidden>
-  <div class="scrubtop"><span>Terugkijken · sleep</span><b id="scrubAt">nu</b><button id="scrubSave">Bewaar beeld</button></div>
+  <div class="scrubtop"><span>Terugkijken (sleep)</span><b id="scrubAt">nu</b><button id="scrubSave">Bewaar beeld</button></div>
   <canvas id="cScrub" aria-label="Laatste 30 seconden: sleep om terug te kijken"></canvas>
 </div>
 
@@ -220,10 +219,10 @@
       <button class="main" id="anShare">Deel samenvatting</button>
     </section>
     <section class="ancard">
-      <div class="lab"><span>Tijdlijn · sleep om te kijken</span><span id="anAt"></span></div>
+      <div class="lab"><span>Tijdlijn (sleep om te kijken)</span><span id="anAt"></span></div>
       <canvas id="cAn" aria-label="Golf van de hele opname met stukken en stipjes"></canvas>
       <div id="anMom" class="anmom"></div>
-      <div class="row"><button class="main" id="anPlay">▶ Speel</button></div>
+      <div class="row"><button class="main" id="anPlay">Speel</button></div>
     </section>
     <section class="ancard">
       <b>Inzichten</b>
@@ -255,9 +254,9 @@
   </details>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
-<script src="app.js?v=34"></script>
-<script src="library.js?v=34"></script>
-<script src="analyse.js?v=34"></script>
-<script src="tools.js?v=34"></script>
+<script src="app.js?v=35"></script>
+<script src="library.js?v=35"></script>
+<script src="analyse.js?v=35"></script>
+<script src="tools.js?v=35"></script>
 </body>
 </html>
