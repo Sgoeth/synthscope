@@ -427,5 +427,6 @@ I18N.en = {
 "Hulp en spullen": "Help & gear",
 "Geen geluid? Uitleg per toestel": "No sound? Setup per device",
 "Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "Timbrescope is free. Purchases through these links and donations help keep the app and its makers going.",
-"Nog geen eigen synth? Bekijk welke apparaten werken": "No synth of your own yet? See which devices work"
+"Nog geen eigen synth? Bekijk welke apparaten werken": "No synth of your own yet? See which devices work",
+"Open Timbrescope in Safari of Chrome. Vanaf het beginscherm-icoon laat iPhone geen USB-geluid door. Verwijder het icoon en zet het opnieuw op je beginscherm.": "Open Timbrescope in Safari or Chrome. iPhone blocks USB audio for apps opened from a Home Screen icon. Delete the icon and add it to your Home Screen again."
 };

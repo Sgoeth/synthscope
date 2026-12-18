@@ -263,12 +263,15 @@ function noSigFill(el, kind) {
   const items = dv && dv.route === 'usb'
     ? devStepHtml(dv).map((h) => h.replace(/<[^>]+>/g, '')).concat(tx('Volume op je apparaat omhoog en speel iets.'))
     : [tx('Datakabel, geen laadkabel. Geen hub.'), tx('Kies je apparaat op het startscherm voor de juiste stappen.'), tx('Volume op je apparaat omhoog en speel iets.')];
+  // iOS geeft geen USB-geluid door aan een app die vanaf het beginscherm draait (getest op iPhone, iOS 27): eerst die tip
+  const iosHome = /iP(hone|ad|od)/.test(navigator.userAgent) && (navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+  if (iosHome && kind !== 'mic') items.unshift(tx('Open Timbrescope in Safari of Chrome. Vanaf het beginscherm-icoon laat iPhone geen USB-geluid door. Verwijder het icoon en zet het opnieuw op je beginscherm.'));
   const head = kind === 'mic' ? tx('Je toestel gebruikt de microfoon') : tx('Geen geluid via USB');
   const sub = kind === 'mic' ? tx('Synth via USB? Kies hem rechtsboven, of check:') : tx('Check:');
   el.innerHTML = '<b></b><p></p><ul>' + items.map(() => '<li></li>').join('') + '</ul><small></small>';
   el.querySelector('b').textContent = head; el.querySelector('p').textContent = sub;
   el.querySelectorAll('li').forEach((li, i) => { li.textContent = items[i]; });
-  const li0 = el.querySelector('li'); // eerste punt is altijd de kabel
+  const li0 = el.querySelectorAll('li')[iosHome && kind !== 'mic' ? 1 : 0]; // punt met de kabel
   if (li0 && window.affLinks) {
     li0.insertAdjacentHTML('beforeend', ' <span data-aff-box hidden><a data-aff="usb-c-cable" class="afflink" hidden></a> <small class="affmark">(affiliate)</small></span>');
     li0.querySelector('a').textContent = tx('Datakabel nodig?');

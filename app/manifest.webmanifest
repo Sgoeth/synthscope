@@ -11,7 +11,7 @@
   ],
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "browser",
   "orientation": "any",
   "background_color": "#0D0E0F",
   "theme_color": "#0D0E0F",
