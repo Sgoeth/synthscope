@@ -126,7 +126,8 @@ Dit is de motor op lange termijn. Elke gids is een pagina die Google kan tonen b
 
 Je maakt eerst video's in je eigen tempo. Posten komt pas als je ze goed genoeg vindt.
 
-1. **Claim alvast je naam** (10 minuten). Maak op YouTube, TikTok en Instagram een account aan met dezelfde naam (bijvoorbeeld `timbrescope`), zonder te posten. Dan pakt niemand anders hem.
+1. **Eigen Timbrescope-kanalen** (10 minuten). Gekozen: een los kanaal, geen persoonlijk kanaal (je begint toch bij 0, en zo lopen je muziek en de tool niet door elkaar). Maak op YouTube, TikTok en Instagram een account met dezelfde naam (`timbrescope`), nog zonder te posten. Profielfoto: `youtube/youtube-profielfoto-800.png` in de Weerapp-repo.
+   - Praat in de video's wel als maker ("Ik heb dit gemaakt omdat…"). Dat wekt meer vertrouwen dan een merkstem.
 2. **Maak 5 video's** voordat je iets post. Ideeën en scripts staan in `docs/SHORTS_SCRIPTS.md`.
 3. **Wat goed werkt:**
    - Echt beeld: jouw apparaat, je hand aan een knop, de app die meteen reageert (schermopname).
@@ -139,7 +140,7 @@ Je maakt eerst video's in je eigen tempo. Posten komt pas als je ze goed genoeg 
 
 ## Fase E: social (later)
 
-1. Begin met één kanaal waar jij je prettig bij voelt (YouTube Shorts is het makkelijkst terug te vinden via Google).
+1. Begin met het Timbrescope-kanaal op YouTube (Shorts is het makkelijkst terug te vinden via Google).
 2. Plaats dezelfde video ook op TikTok en Reels; dat kost geen extra werk.
 3. Ritme: 1 video per week is genoeg. Liever volhouden dan pieken.
 4. Daarna, één keer per community, een post als maker met een video: r/synthesizers, een subreddit per merk, het Elektronauts-forum. Lees eerst de regels voor zelfpromotie. Claude schrijft de teksten.
