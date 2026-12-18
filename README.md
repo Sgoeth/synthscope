@@ -164,3 +164,8 @@ Zie `docs/GROEIPLAN.md`: bezoekersteller, Google, affiliate voor beginners, gids
 ## Bezoekersteller
 
 `assets/analytics.js`: Cloudflare Web Analytics, gratis en zonder cookies (dus geen cookiebanner). Zet je token in `cfToken`. Leeg = er wordt niets geladen. Staat op alle site-pagina's en in de app. Lokaal (localhost) telt hij niet mee.
+
+## Snelheid
+
+- Beelden worden getekend op maximaal 2x scherpte (ook op 3x-schermen). Haalt een toestel geen vloeiend beeld, dan tekent de app vanzelf lichter (1,5x en om de spoorlijn). Meten blijft altijd gelijk.
+- Zelf testen: open `app/?perf`. Linksboven staan beelden per seconde, de traagste frame, of de lichte stand aan staat, en de vertraging van de ingang.

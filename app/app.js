@@ -436,8 +436,19 @@ function bpm() {
 }
 
 // ---------- tekenen: basis ----------
+// Snelheid: tekenen op max 2x scherpte (een 3x-scherm tekent anders ruim 2x zoveel pixels; lijnen zie je even scherp).
+// Haalt een toestel geen vloeiend beeld, dan tekent de app tijdelijk lichter (1,5x en minder spoorlijnen). Meten blijft gelijk.
+const PERF = { lite: false, avg: 16.7, t: 0 };
+const DPR_MAX = () => Math.min(2, window.devicePixelRatio || 1);
+const DPR = () => Math.min(PERF.lite ? 1.5 : 2, window.devicePixelRatio || 1);
+function perfTick(now, dt) {
+  PERF.avg += (dt - PERF.avg) * 0.05;
+  const want = PERF.lite ? PERF.avg > 18 : PERF.avg > 24; // terug naar vol pas als het ruim weer gaat
+  if (want === PERF.lite) { PERF.t = now; return; }
+  if (now - PERF.t > (PERF.lite ? 8000 : 2000)) { PERF.lite = !PERF.lite; PERF.t = now; }
+}
 function prep(c) {
-  const dpr = window.devicePixelRatio || 1, w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
+  const dpr = DPR(), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   const g = c.getContext('2d'); g.clearRect(0, 0, w, h); return { g, w, h, dpr };
 }
@@ -469,6 +480,7 @@ function drawStack(c, hist, maxLines, overlay) {
   g.lineJoin = 'round';
   if (single) { g.strokeStyle = 'rgba(' + C.linergb + ',.14)'; g.lineWidth = dpr; g.beginPath(); g.moveTo(0, base); g.lineTo(w, base); g.stroke(); }
   for (let k = Math.min(hist.length, maxLines) - 1; k >= 0; k--) {
+    if (PERF.lite && k % 2) continue; // trage telefoon: om de lijn
     const line = hist[k], y0 = base - k * rise, newest = k === 0, fade = 1 - k / maxLines;
     g.strokeStyle = newest ? C.acc : 'rgba(' + C.linergb + ',' + (0.08 + 0.42 * fade * fade).toFixed(3) + ')';
     g.lineWidth = (newest ? 2.5 : 1) * LW() * dpr;
@@ -564,7 +576,7 @@ function drawSpec(res, saved) {
 // ---------- spectrogram (waterval) ----------
 let sgramReset = true, sgImg = null, sgAcc = 0;
 function drawSgram() {
-  const c = $('cSgram'), dpr = window.devicePixelRatio || 1;
+  const c = $('cSgram'), dpr = DPR_MAX();
   const w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
   if (!w || !h) return;
   const g = c.getContext('2d');
@@ -1044,10 +1056,28 @@ let lastFrame = 0, frameDt = 16.7;
 function loop() {
   const now = performance.now();
   if (now - lastFrame >= 12) { // 120 Hz-scherm: elk tweede beeld, zodat alles even snel loopt als getest (60 per sec) en de batterij spaart
-    frameDt = Math.min(100, now - lastFrame); lastFrame = now;
+    frameDt = Math.min(100, now - lastFrame); lastFrame = now; perfTick(now, frameDt);
     if (!frozen) { analyse(now); view === 'beat' ? updateBeat(now) : updateSynth(now); }
   }
   raf = requestAnimationFrame(loop);
+}
+
+// ---------- ?perf: meter om de snelheid op je eigen toestel te zien ----------
+if (/[?&]perf\b/.test(location.search)) {
+  const el = document.createElement('div'); el.id = 'perfBox';
+  el.style.cssText = 'position:fixed;left:6px;top:calc(env(safe-area-inset-top) + 6px);z-index:99;font:11px/1.35 ui-monospace,monospace;background:rgba(0,0,0,.75);color:#7CFC9A;padding:5px 7px;border-radius:6px;pointer-events:none;white-space:pre';
+  document.body.appendChild(el);
+  let n = 0, worst = 0, t0 = performance.now(), last = t0;
+  const tick = (t) => { const d = t - last; last = t; n++; worst = Math.max(worst, d); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  setInterval(() => {
+    const t = performance.now(), fps = Math.round((n * 1000) / (t - t0)); n = 0; t0 = t;
+    let lat = '-';
+    if (ctx) { const tr = stream && stream.getAudioTracks()[0], s = tr && tr.getSettings ? tr.getSettings() : {};
+      const ms = ((ctx.baseLatency || 0) + (s.latency || 0)) * 1000; lat = ms ? Math.round(ms) + ' ms' : '-'; }
+    el.textContent = 'scherm ' + fps + ' fps (traagste ' + Math.round(worst) + ' ms)\napp ' + Math.round(1000 / PERF.avg) + ' fps' + (PERF.lite ? ' · licht' : '') + ' · ' + DPR() + 'x\ningang ' + lat + (ctx ? ' · ' + ctx.sampleRate + ' Hz' : '');
+    worst = 0;
+  }, 1000);
 }
 
 // ---------- intro: bewegend voorbeeld op het startscherm ----------
