@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Timbrescope · geluidstest</title>
+<style>
+body{font:16px/1.4 system-ui,-apple-system,sans-serif;margin:0;padding:16px;background:#0D0E0F;color:#F2F4F7}
+h1{font-size:20px;margin:0 0 4px}p{margin:6px 0;color:#A3ABB5}
+button{font:600 16px system-ui;min-height:48px;width:100%;margin:6px 0;border-radius:6px;border:1px solid #2A2E32;background:#16181A;color:#F2F4F7}
+button.main{background:#F2A93B;color:#1A1200;border:0}
+.m{display:flex;gap:8px;align-items:center;margin:8px 0}.m b{width:60px}.bar{flex:1;height:22px;background:#16181A;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#7CC4FF}
+.m span{width:80px;text-align:right;font:600 15px ui-monospace,monospace}
+pre{white-space:pre-wrap;background:#16181A;padding:10px;border-radius:6px;font:12px/1.4 ui-monospace,monospace;color:#C9CED4}
+</style></head><body>
+<h1>Geluidstest</h1>
+<p>Zet je apparaat aan, druk op play en tik op een knop. Werkt A niet en B wel, dan ligt het aan een app-instelling.</p>
+<button class="main" id="a">A · Test met app-instellingen</button>
+<button id="b">B · Test met standaardinstellingen</button>
+<div class="m"><b>Links</b><div class="bar"><i id="l"></i></div><span id="lv">–</span></div>
+<div class="m"><b>Rechts</b><div class="bar"><i id="r"></i></div><span id="rv">–</span></div>
+<button id="copy">Kopieer resultaat</button>
+<pre id="log"></pre>
+<script>
+const $=id=>document.getElementById(id),out=[];let ctx,stream,raf;
+const log=s=>{out.push(s);$('log').textContent=out.join('\n')};
+log('Browser: '+navigator.userAgent);
+async function run(appMode){
+  cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close();
+  out.length=1;log('Modus: '+(appMode?'A (app-instellingen)':'B (standaard)'));
+  try{
+    if(appMode&&'audioSession' in navigator){try{navigator.audioSession.type='play-and-record';log('audioSession: play-and-record')}catch(e){log('audioSession fout: '+e.message)}}
+    const a=appMode?{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2},latency:{ideal:0}}:true;
+    stream=await navigator.mediaDevices.getUserMedia({audio:a});
+    const t=stream.getAudioTracks()[0];log('Ingang: '+t.label);log('Instellingen: '+JSON.stringify(t.getSettings()));
+    const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput').map(d=>d.label||'(naam verborgen)');log('Alle ingangen: '+devs.join(' | '));
+    ctx=new (window.AudioContext||window.webkitAudioContext)(appMode?{latencyHint:'interactive'}:undefined);await ctx.resume();
+    log('Samplerate: '+ctx.sampleRate+' Hz, status: '+ctx.state);
+    const src=ctx.createMediaStreamSource(stream),sp=ctx.createChannelSplitter(2),an=[ctx.createAnalyser(),ctx.createAnalyser()];
+    src.connect(sp);sp.connect(an[0],0);sp.connect(an[1],1);
+    const buf=new Float32Array(2048);let peak=[0,0],t0=performance.now();
+    const tick=()=>{an.forEach((x,i)=>{x.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length),db=20*Math.log10(rms+1e-9);peak[i]=Math.max(peak[i],db);
+      $(i?'r':'l').style.width=Math.max(0,Math.min(100,(db+80)/80*100))+'%';$(i?'rv':'lv').textContent=db<-120?'stil':db.toFixed(0)+' dB'});
+      if(performance.now()-t0>5000&&!tick.done){tick.done=1;log('Hoogste niveau na 5 s: L '+peak[0].toFixed(0)+' dB, R '+peak[1].toFixed(0)+' dB'+(Math.max(...peak)<-90?'  → GEEN GELUID':'  → geluid komt binnen'))}
+      raf=requestAnimationFrame(tick)};tick();
+  }catch(e){log('Fout: '+e.name+' '+e.message)}
+}
+$('a').onclick=()=>run(true);$('b').onclick=()=>run(false);
+$('copy').onclick=()=>navigator.clipboard.writeText(out.join('\n')).then(()=>$('copy').textContent='Gekopieerd');
+</script></body></html>
