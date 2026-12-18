@@ -118,6 +118,13 @@ De regio komt uit de land- en taalinstelling van de browser (bijv. `nl-BE`, `pt-
 Ze verschijnen alleen in: de app (Instellingen > Met welke apparaten werkt het?), de landingspagina en `usb-c-setup/`. Altijd met `rel="noopener sponsored"` en een korte uitleg dat het affiliate-links zijn.
 Let op: een link naar bol of Amazon.nl werkt niet voor een bezoeker uit Japan. Vul dus per regio een winkel in die daar levert.
 
+## Apparaten (`assets/devices.js`)
+
+Eén lijst voor app en site: naam, soort (synth/drum), route (USB of via interface), zekerheid, stappen en een patroon om de USB-naam te herkennen.
+- App: op het startscherm "Wat sluit je aan?" (5 knoppen + Ander apparaat met zoeken). De app herkent het apparaat bij Start en opent Synth of Beat. Bij geen geluid toont hij de stappen van dat apparaat. In Instellingen staat dezelfde lijst, met winkel-link als die in `assets/affiliates.js` is ingevuld.
+- Site: `/devices/` wordt gemaakt met `python3 tools/make_devices_page.py`. Draai dat opnieuw na een wijziging in de lijst. Het script zet ook "Devices" in de menu's en de merk-disclaimer onder elke pagina.
+- Een apparaat toevoegen: regel in `assets/devices.js`, zelfde id in `assets/affiliates.js`, script draaien. Nieuwe stap-soort? Tekst toevoegen in `app/devices-ui.js` (en `app/lang/strings.txt`) en in het script.
+
 ## Ko-fi (staat uit)
 
 Vul in `assets/support.js` je Ko-fi-naam in (`kofi: 'jouwnaam'`). Dan verschijnt een link onderaan Instellingen in de app (7 talen) en in de voet van alle site-pagina's. Leeg = nergens zichtbaar. Er wordt geen script van Ko-fi geladen, alleen een gewone link.

@@ -76,3 +76,18 @@ footer a{color:var(--dim)}
 .adslot{border-top:1px solid var(--edge);padding:20px 0}
 .adslot .adlabel{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}
 .adslot .adbox{min-height:250px;max-height:320px;overflow:hidden}
+
+/* brede tabel (devices): horizontaal scrollen op de telefoon */
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tablewrap table{min-width:640px}
+@media (max-width:640px){
+  .tablewrap{overflow:visible}
+  .tablewrap table{min-width:0}
+  .tablewrap tr:first-child{display:none}
+  .tablewrap tr{display:block;padding:12px 0;border-bottom:1px solid var(--edge)}
+  .tablewrap td{display:block;border:0;padding:2px 0}
+  .tablewrap td:first-child{font-weight:600;color:var(--text)}
+  .tablewrap td:nth-child(2){font-size:13px;color:var(--acc)}
+  .tablewrap td:nth-child(4){font-size:13px;color:var(--dim)}
+  .tablewrap td:nth-child(4)::before{content:'Opens in: '}
+}

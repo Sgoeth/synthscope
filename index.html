@@ -3,39 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Timbrescope: live waveform, overtones and groove for Roland S-1 and T-8 over USB-C</title>
-<meta name="description" content="Free web app that shows the waveform, overtones, filter, kick pitch and swing of your Roland S-1 or T-8, live over USB-C on iPhone, iPad or laptop. No driver, no install.">
+<title>Timbrescope: live waveform, overtones and groove of your synth or drum machine over USB-C</title>
+<meta name="description" content="Free web app that shows the waveform, overtones, filter, kick pitch and swing of your synth or drum machine, live over USB-C on iPhone, iPad or laptop. Roland S-1 and T-8, Elektron Digitakt, TE EP-133 and more.">
 <link rel="canonical" href="https://sgoeth.github.io/timbrescope/">
 <meta name="theme-color" content="#0D0E0F">
 <link rel="icon" type="image/png" href="app/icon-192.png?v=3">
 <link rel="apple-touch-icon" href="app/icon-180.png?v=3">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Timbrescope">
-<meta property="og:title" content="Timbrescope: live waveform, overtones and groove for Roland S-1 and T-8 over USB-C">
-<meta property="og:description" content="Free web app that shows the waveform, overtones, filter, kick pitch and swing of your Roland S-1 or T-8, live over USB-C on iPhone, iPad or laptop. No driver, no install.">
+<meta property="og:title" content="Timbrescope: live waveform, overtones and groove of your synth or drum machine over USB-C">
+<meta property="og:description" content="Free web app that shows the waveform, overtones, filter, kick pitch and swing of your synth or drum machine, live over USB-C on iPhone, iPad or laptop. Roland S-1 and T-8, Elektron Digitakt, TE EP-133 and more.">
 <meta property="og:url" content="https://sgoeth.github.io/timbrescope/">
 <meta property="og:image" content="https://sgoeth.github.io/timbrescope/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Timbrescope: live waveform, overtones and groove for Roland S-1 and T-8 over USB-C">
-<meta name="twitter:description" content="Free web app that shows the waveform, overtones, filter, kick pitch and swing of your Roland S-1 or T-8, live over USB-C on iPhone, iPad or laptop. No driver, no install.">
+<meta name="twitter:title" content="Timbrescope: live waveform, overtones and groove of your synth or drum machine over USB-C">
+<meta name="twitter:description" content="Free web app that shows the waveform, overtones, filter, kick pitch and swing of your synth or drum machine, live over USB-C on iPhone, iPad or laptop. Roland S-1 and T-8, Elektron Digitakt, TE EP-133 and more.">
 <meta name="twitter:image" content="https://sgoeth.github.io/timbrescope/assets/og.png">
-<link rel="stylesheet" href="site.css?v=2">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Timbrescope", "url": "https://sgoeth.github.io/timbrescope/app/", "image": "https://sgoeth.github.io/timbrescope/assets/og.png", "applicationCategory": "MultimediaApplication", "operatingSystem": "iOS, iPadOS, macOS, Windows (web browser)", "description": "Live waveform, overtones, filter, kick tuning and swing for synths and drum machines over USB-C. Made for the Roland S-1 and T-8.", "inLanguage": ["en", "nl", "de", "fr", "es", "ja", "pt"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+<link rel="stylesheet" href="site.css?v=4">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Timbrescope", "url": "https://sgoeth.github.io/timbrescope/app/", "image": "https://sgoeth.github.io/timbrescope/assets/og.png", "applicationCategory": "MultimediaApplication", "operatingSystem": "iOS, iPadOS, macOS, Windows (web browser)", "description": "Live waveform, overtones, filter, kick tuning and swing for synths and drum machines over USB-C, such as the Roland S-1 and T-8, Elektron Digitakt and Teenage Engineering EP-133.", "inLanguage": ["en", "nl", "de", "fr", "es", "ja", "pt"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to install a driver or an app?", "acceptedAnswer": {"@type": "Answer", "text": "No. The S-1 and T-8 are USB Audio Class 2.0 devices, so phones, tablets and computers recognise them without a driver. Timbrescope runs in the browser. You can add it to your home screen, and after the first visit it also opens without internet."}}, {"@type": "Question", "name": "Which phones, tablets and laptops work?", "acceptedAnswer": {"@type": "Answer", "text": "iPhone 15 and later and iPads with USB-C, using Safari. Mac and Windows laptops with Chrome, Edge, Safari or Firefox. Older iPhones with a Lightning port work through Apple's Lightning to USB 3 Camera Adapter. Android may work, but it isn't guaranteed; Roland doesn't guarantee Android support either."}}, {"@type": "Question", "name": "Why switch the synth on while holding [C (EXIT)]?", "acceptedAnswer": {"@type": "Answer", "text": "That starts the S-1 or T-8 in battery-only mode. Roland requires it when you connect through a Lightning adapter. With USB-C it stops the synth from drawing power from your phone, and it often fixes a connection that gives no sound."}}, {"@type": "Question", "name": "Can I connect the S-1 and T-8 at the same time?", "acceptedAnswer": {"@type": "Answer", "text": "Not directly. The app listens to one USB input at a time. Run both into a small mixer and send the mix through a USB-C audio interface, or use an interface with two inputs. The app then measures both together; mute one to measure the other."}}, {"@type": "Question", "name": "Does it work without a cable?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, through the microphone of your device. It works with any instrument, but the room adds echo and noise, so readings are less precise than over USB."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. There is no account and no upload: the analysis runs on your device and recordings stay there."}}, {"@type": "Question", "name": "Is this an official Roland app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Timbrescope is an independent project and is not affiliated with Roland."}}]}</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
 <a class="brand" href="./"><img src="app/icon-180.png?v=3" alt="" width="26" height="26">Timbrescope</a>
-<nav class="links"><a href="roland-s1/">Roland S-1</a><a href="roland-t8/">Roland T-8</a><a href="usb-c-setup/">USB-C setup</a></nav>
+<nav class="links"><a href="roland-s1/">Roland S-1</a><a href="roland-t8/">Roland T-8</a><a href="devices/">Devices</a><a href="usb-c-setup/">USB-C setup</a></nav>
 <a class="btn sm" href="app/">Open the app</a>
 </div></header>
 <main>
 <div class="wrap hero">
 <div>
 <h1>See what your synth is doing.</h1>
-<p class="lead">Timbrescope shows the waveform, overtones, filter and groove of your synth or drum machine, measured live over USB-C. Made for the Roland S-1 and T-8. Runs in the browser on your phone, tablet or laptop.</p>
+<p class="lead">Timbrescope shows the waveform, overtones, filter and groove of your synth or drum machine, measured live over USB-C. Works with grooveboxes like the Roland S-1 and T-8, Elektron Digitakt and Teenage Engineering EP-133. Runs in the browser on your phone, tablet or laptop.</p>
 <a class="btn" href="app/">Open the app</a>
 <p class="note">Free. No account, no install. Try the demo without a synth.</p>
 </div>
@@ -72,6 +72,7 @@
 <div class="grid">
 <a class="card" href="roland-s1/"><h3>Roland S-1</h3><p>Waveform, filter and overtones: what each knob does to the sound.</p></a>
 <a class="card" href="roland-t8/"><h3>Roland T-8</h3><p>Tune the kick, set the decay and measure the shuffle.</p></a>
+<a class="card" href="devices/"><h3>Compatible devices</h3><p>Which synths and drum machines work directly over USB-C, and which need an interface.</p></a>
 <a class="card" href="usb-c-setup/"><h3>USB-C setup</h3><p>iPhone, iPad, Mac and Windows. What to do when there's no sound.</p></a>
 </div>
 </div></section>
@@ -99,8 +100,8 @@
 </div></section>
 </main>
 <footer><div class="wrap">
-<nav><a href="./">Home</a><a href="roland-s1/">Roland S-1</a><a href="roland-t8/">Roland T-8</a><a href="usb-c-setup/">USB-C setup</a><a href="app/">App</a></nav>
-<p>Timbrescope is an independent project. It is not affiliated with, endorsed or sponsored by Roland Corporation. Roland, AIRA, S-1 and T-8 are trademarks of Roland Corporation.</p>
+<nav><a href="./">Home</a><a href="roland-s1/">Roland S-1</a><a href="roland-t8/">Roland T-8</a><a href="devices/">Devices</a><a href="usb-c-setup/">USB-C setup</a><a href="app/">App</a></nav>
+<p>Timbrescope is an independent project and is not affiliated with, endorsed or sponsored by any of the brands mentioned on this site. Product names and trademarks belong to their respective owners.</p>
 <p>Audio is analysed on your device. Nothing is uploaded.</p>
 <p class="kofi" data-kofi hidden>Like Timbrescope? <a href="#">Support it on Ko-fi</a>.</p>
 </div></footer>

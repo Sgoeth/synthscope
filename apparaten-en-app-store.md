@@ -1,6 +1,8 @@
 # Apparaten en App Store-zoekwoorden
 
 Stand: december 2026. Alleen wat in bronnen staat; zekerheid per regel aangegeven.
+
+Let op: de actuele lijst die de app en de site gebruiken staat in `assets/devices.js` (december 2026 uitgebreid met SP-404MKII, MC-101/707, SH-4d, Digitakt II, OP-XY/OP-Z en meer). Dit bestand is de onderzoeksnotitie met bronnen.
 Timbrescope werkt met **elk** geluid dat de iPhone binnenkrijgt. De vraag is alleen hóe het binnenkomt.
 
 ## 1. Direct via USB-C (het apparaat is zelf een audio-interface)

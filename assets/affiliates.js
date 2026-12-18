@@ -9,7 +9,8 @@
 //
 // De regio komt uit de taal- en landinstelling van de browser (bijv. nl-BE, pt-BR), niet uit de taal
 // die iemand in de app kiest: het gaat om de winkel die bij hem in de buurt levert.
-// Gebruikt door: app (Instellingen > Met welke apparaten werkt het?), /usb-c-setup/ en de landingspagina.
+// Gebruikt door: app (Instellingen > Met welke apparaten werkt het?), /usb-c-setup/, /devices/ en de landingspagina.
+// De eerste vijf zijn accessoires en de S-1/T-8; daaronder één regel per apparaat uit assets/devices.js.
 window.AFFILIATES = [
   { id: 'usb-c-cable', // USB-C naar USB-C datakabel (geen oplaadkabel)
     url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
@@ -20,6 +21,44 @@ window.AFFILIATES = [
   { id: 'roland-s1', // Roland S-1 (optioneel)
     url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
   { id: 'roland-t8', // Roland T-8 (optioneel)
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+
+  // ---- apparaten (zelfde id's als assets/devices.js). Verschijnen in de app-lijst en op /devices/ ----
+  { id: 'roland-aira', // Roland J-6, E-4, P-6
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'elektron-digitakt', // Elektron Digitakt, Digitakt II
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'te-ep133', // Teenage Engineering EP-133 K.O. II, EP-40, EP-1320
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'roland-sp404mk2', // Roland SP-404MKII
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'roland-mc', // Roland MC-101, MC-707
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'roland-sh4d', // Roland SH-4d
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'elektron-digitone2', // Elektron Digitone II, Syntakt
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'elektron-digitone', // Elektron Digitone
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'te-op1field', // Teenage Engineering OP-1 field
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'te-opxy', // Teenage Engineering OP-XY, OP-Z
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'polyend', // Polyend Tracker+, Play+
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'akai-mpc', // Akai MPC One, MPC Live II
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'roland-tr8s', // Roland TR-8S, TR-6S
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'korg-volca', // Korg volca
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'korg-drumlogue', // Korg drumlogue
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'novation-circuit', // Novation Circuit Tracks, Circuit Rhythm
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'behringer-td3', // Behringer TD-3, RD-6, RD-9
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'arturia-freak', // Arturia MicroFreak, MiniFreak
     url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
 ];
 
