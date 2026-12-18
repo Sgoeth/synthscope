@@ -13,11 +13,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Timbrescope">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=42"></script>
+<script src="i18n.js?v=43"></script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=42">
+<link rel="stylesheet" href="app.css?v=43">
 </head>
 <body>
 <main>
@@ -262,14 +262,17 @@
       <p class="affnote">Dit zijn affiliate-links: koop je via zo'n link, dan krijgt Timbrescope een kleine vergoeding. Jij betaalt niets extra.</p>
     </div>
   </details>
+  <p class="kofi" data-kofi hidden><a href="#">Steun Timbrescope op Ko-fi</a><small>Vind je de app handig? Trakteer op een koffie.</small></p>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
 <script src="../assets/affiliates.js"></script>
-<script src="app.js?v=42"></script>
-<script src="library.js?v=42"></script>
-<script src="analyse.js?v=42"></script>
-<script src="tools.js?v=42"></script>
+<script src="../assets/support.js"></script>
+<script src="app.js?v=43"></script>
+<script src="library.js?v=43"></script>
+<script src="analyse.js?v=43"></script>
+<script src="tools.js?v=43"></script>
 <script>if(window.renderAffiliates&&renderAffiliates(document.getElementById('affList'),{'usb-c-cable':[tx('USB-C-datakabel'),tx('Geschikt voor geluid, niet alleen laden')],'mini-mixer':[tx('Kleine mixer'),tx('Om S-1 en T-8 samen te gebruiken')],'usb-c-interface':[tx('USB-C audio-interface met 2 ingangen'),tx('Twee apparaten tegelijk')],'roland-s1':['Roland S-1',tx('Synthesizer')],'roland-t8':['Roland T-8',tx('Beatmachine met bas')]}))document.getElementById('affBox').hidden=false;</script>
+<script>if(window.renderSupport)renderSupport();</script>
 <script>if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

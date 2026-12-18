@@ -418,5 +418,7 @@ I18N.ja = {
 "USB-C audio-interface met 2 ingangen": "2入力のUSB-Cオーディオインターフェース",
 "Twee apparaten tegelijk": "2台同時に",
 "Synthesizer": "シンセサイザー",
-"Beatmachine met bas": "ベース付きビートマシン"
+"Beatmachine met bas": "ベース付きビートマシン",
+"Steun Timbrescope op Ko-fi": "Ko-fiでTimbrescopeを応援する",
+"Vind je de app handig? Trakteer op een koffie.": "アプリが役に立ったら、コーヒー1杯分の応援をお願いします。"
 };

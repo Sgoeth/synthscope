@@ -403,5 +403,7 @@ I18N.en = {
 "Om S-1 en T-8 samen te gebruiken": "To use S-1 and T-8 together",
 "USB-C audio-interface met 2 ingangen": "USB-C audio interface, 2 inputs",
 "Twee apparaten tegelijk": "Two devices at once",
-"Beatmachine met bas": "Beat machine with bass"
+"Beatmachine met bas": "Beat machine with bass",
+"Steun Timbrescope op Ko-fi": "Support Timbrescope on Ko-fi",
+"Vind je de app handig? Trakteer op een koffie.": "Find the app useful? Buy me a coffee."
 };

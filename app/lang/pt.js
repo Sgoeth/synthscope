@@ -409,5 +409,7 @@ I18N.pt = {
 "USB-C audio-interface met 2 ingangen": "Interface de áudio USB-C com 2 entradas",
 "Twee apparaten tegelijk": "Dois aparelhos ao mesmo tempo",
 "Synthesizer": "Sintetizador",
-"Beatmachine met bas": "Bateria eletrônica com baixo"
+"Beatmachine met bas": "Bateria eletrônica com baixo",
+"Steun Timbrescope op Ko-fi": "Apoie o Timbrescope no Ko-fi",
+"Vind je de app handig? Trakteer op een koffie.": "Achou o app útil? Me pague um café."
 };

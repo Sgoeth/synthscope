@@ -118,6 +118,10 @@ De regio komt uit de land- en taalinstelling van de browser (bijv. `nl-BE`, `pt-
 Ze verschijnen alleen in: de app (Instellingen > Met welke apparaten werkt het?), de landingspagina en `usb-c-setup/`. Altijd met `rel="noopener sponsored"` en een korte uitleg dat het affiliate-links zijn.
 Let op: een link naar bol of Amazon.nl werkt niet voor een bezoeker uit Japan. Vul dus per regio een winkel in die daar levert.
 
+## Ko-fi (staat uit)
+
+Vul in `assets/support.js` je Ko-fi-naam in (`kofi: 'jouwnaam'`). Dan verschijnt een link onderaan Instellingen in de app (7 talen) en in de voet van alle site-pagina's. Leeg = nergens zichtbaar. Er wordt geen script van Ko-fi geladen, alleen een gewone link.
+
 ## Advertentieblok (staat uit)
 
 Alleen in de drie gidsen, tussen de uitleg en de vragen. Nooit in `app/` of op de startpagina.

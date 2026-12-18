@@ -408,5 +408,7 @@ I18N.de = {
 "Om S-1 en T-8 samen te gebruiken": "Um S-1 und T-8 zusammen zu nutzen",
 "USB-C audio-interface met 2 ingangen": "USB-C-Audiointerface mit 2 Eingängen",
 "Twee apparaten tegelijk": "Zwei Geräte gleichzeitig",
-"Beatmachine met bas": "Beatmaschine mit Bass"
+"Beatmachine met bas": "Beatmaschine mit Bass",
+"Steun Timbrescope op Ko-fi": "Unterstütze Timbrescope auf Ko-fi",
+"Vind je de app handig? Trakteer op een koffie.": "Findest du die App praktisch? Spendier mir einen Kaffee."
 };
