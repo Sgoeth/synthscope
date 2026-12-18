@@ -445,5 +445,5 @@ I18N.ja = {
 "Geen geluid? Uitleg per toestel": "音が出ない?機材別の手順",
 "Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "Timbrescopeは無料です。これらのリンクからの購入や寄付が、アプリと開発者の活動を支えます。",
 "Nog geen eigen synth? Bekijk welke apparaten werken": "まだシンセがない?対応機材を見る",
-"Open Timbrescope in Safari of Chrome. Vanaf het beginscherm-icoon laat iPhone geen USB-geluid door. Verwijder het icoon en zet het opnieuw op je beginscherm.": "TimbrescopeはSafariかChromeで開いてください。ホーム画面のアイコンから開くと、iPhoneはUSBオーディオを通しません。アイコンを削除して、もう一度ホーム画面に追加してください。"
+"Vanaf een beginscherm-icoon laat iPhone geen USB-geluid door. Open Timbrescope in Safari of Chrome. Of zet het icoon opnieuw op je beginscherm met \"Open als webapp\" uit.": "ホーム画面のアイコンから開くと、iPhoneはUSBオーディオを通しません。SafariかChromeで開くか、Webアプリのオプションをオフにしてアイコンを追加し直してください。"
 };

@@ -431,5 +431,5 @@ I18N.fr = {
 "Geen geluid? Uitleg per toestel": "Pas de son ? Guide par appareil",
 "Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "Timbrescope est gratuit. Les achats via ces liens et les dons aident à faire vivre l'app et ses créateurs.",
 "Nog geen eigen synth? Bekijk welke apparaten werken": "Pas encore de synthé ? Voyez quels appareils fonctionnent",
-"Open Timbrescope in Safari of Chrome. Vanaf het beginscherm-icoon laat iPhone geen USB-geluid door. Verwijder het icoon en zet het opnieuw op je beginscherm.": "Ouvrez Timbrescope dans Safari ou Chrome. Depuis une icône de l'écran d'accueil, l'iPhone bloque l'audio USB. Supprimez l'icône et ajoutez-la à nouveau à l'écran d'accueil."
+"Vanaf een beginscherm-icoon laat iPhone geen USB-geluid door. Open Timbrescope in Safari of Chrome. Of zet het icoon opnieuw op je beginscherm met \"Open als webapp\" uit.": "Depuis une icône de l'écran d'accueil, l'iPhone bloque l'audio USB. Ouvrez Timbrescope dans Safari ou Chrome. Ou ajoutez l'icône à nouveau en désactivant l'option app web."
 };

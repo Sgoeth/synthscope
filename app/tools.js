@@ -263,9 +263,9 @@ function noSigFill(el, kind) {
   const items = dv && dv.route === 'usb'
     ? devStepHtml(dv).map((h) => h.replace(/<[^>]+>/g, '')).concat(tx('Volume op je apparaat omhoog en speel iets.'))
     : [tx('Datakabel, geen laadkabel. Geen hub.'), tx('Kies je apparaat op het startscherm voor de juiste stappen.'), tx('Volume op je apparaat omhoog en speel iets.')];
-  // iOS geeft geen USB-geluid door aan een app die vanaf het beginscherm draait (getest op iPhone, iOS 27): eerst die tip
+  // iOS geeft geen USB-geluid door aan een app die vanaf het beginscherm draait (getest op iPhone, iOS 27; sinds iOS 26 opent elk icoon standaard als webapp): eerst die tip
   const iosHome = /iP(hone|ad|od)/.test(navigator.userAgent) && (navigator.standalone || matchMedia('(display-mode: standalone)').matches);
-  if (iosHome && kind !== 'mic') items.unshift(tx('Open Timbrescope in Safari of Chrome. Vanaf het beginscherm-icoon laat iPhone geen USB-geluid door. Verwijder het icoon en zet het opnieuw op je beginscherm.'));
+  if (iosHome && kind !== 'mic') items.unshift(tx('Vanaf een beginscherm-icoon laat iPhone geen USB-geluid door. Open Timbrescope in Safari of Chrome. Of zet het icoon opnieuw op je beginscherm met "Open als webapp" uit.'));
   const head = kind === 'mic' ? tx('Je toestel gebruikt de microfoon') : tx('Geen geluid via USB');
   const sub = kind === 'mic' ? tx('Synth via USB? Kies hem rechtsboven, of check:') : tx('Check:');
   el.innerHTML = '<b></b><p></p><ul>' + items.map(() => '<li></li>').join('') + '</ul><small></small>';
