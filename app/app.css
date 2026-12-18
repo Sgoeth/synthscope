@@ -486,7 +486,7 @@ body:not(.live) main{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)} /*
 /* ---- UX-ronde: tikvlakken, leesbaarheid, afkappen (Apple HIG 44 pt, WCAG 2.2 2.5.8 / 1.4.3) ---- */
 .mini{flex:none;position:relative}
 .mini::after{content:'';position:absolute;inset:-6px -4px}
-.panel.small .lab>:first-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.03em}
+.panel.small .lab>:first-child{flex:0 1 auto;min-width:0;overflow:hidden;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2;overflow-wrap:anywhere;letter-spacing:.03em}
 .panel.small .lab .r{flex:1 1 0;justify-content:flex-end}
 .panel.small .lab>span:not(.r):last-child:not(:first-child){flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .strip .tile small:first-child{font-size:11px;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -501,3 +501,7 @@ body:not(.live) main{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)} /*
 #pickClose{width:100%}
 @media (max-width:420px){body:not(.live) .top h1{letter-spacing:.08em}body:not(.live) .topr{gap:6px}#dev{gap:6px;padding-left:10px;padding-right:10px}}
 @media (max-width:380px){body:not(.live) .top h1{font-size:14px;letter-spacing:.04em;gap:6px}.top{gap:8px}}
+/* UX 2: vaste plek voor Jam (A/B), één gevulde knop per scherm */
+.grootbtn.held{visibility:hidden;pointer-events:none}
+button.soft{color:var(--acc);border-color:rgba(var(--accrgb),.55);font-weight:700}
+#xClose{width:100%;margin-top:4px}

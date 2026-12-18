@@ -1108,7 +1108,7 @@ const TOUR = [
   [() => document.querySelector('.panel.small'), tx('Tik een klein beeld om het groot te maken. Met het rastericoon kies je een ander beeld.')],
   [() => $('tabs'), tx('Synth voor je klank, Beat voor je drumcomputer (tempo, swing, kick), A/B om klanken te vergelijken.')],
   [() => $('dock'), tx('Stilzetten: terugkijken (30 sec) en een beeld bewaren. De rode knop neemt op. Je opnames en klanken vind je rechts.')],
-  [() => { const b = $('groot'); if (b.hidden) return null; try { localStorage.setItem('ss-jamhint', '1'); } catch (e) {} return b; }, tx('Jam: grote cijfers en het grote beeld. Handig als je telefoon verderop staat en je aan de knoppen draait.')],
+  [() => { const b = $('groot'); if (b.hidden || b.classList.contains('held')) return null; try { localStorage.setItem('ss-jamhint', '1'); } catch (e) {} return b; }, tx('Jam: grote cijfers en het grote beeld. Handig als je telefoon verderop staat en je aan de knoppen draait.')],
   [() => (demoNodes ? $('showRecs') : null), tx('Onder Bewaard staat een voorbeeld-opname. Tik op Analyseer: dan zie je wat de app van een opname maakt.')],
 ];
 let tourI = 0;
@@ -1426,7 +1426,7 @@ function renderRecs() {
     const del = document.createElement('button'); del.className = 'mini'; del.setAttribute('aria-label', tx('{n} verwijderen', { n: r.name })); del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"></path></svg>';
     del.onclick = () => { if (confirm(tx('Opname {n} verwijderen?', { n: r.name }))) delRec(r); };
     t.append(tn, del);
-    const ab = document.createElement('button'); ab.className = 'main'; ab.textContent = tx('Analyseer'); ab.onclick = () => openAnalyse(r);
+    const ab = document.createElement('button'); ab.className = 'soft'; ab.textContent = tx('Analyseer'); ab.onclick = () => openAnalyse(r);
     const b = document.createElement('button'); b.textContent = r.saved ? tx('Deel opnieuw') : tx('Bewaar/deel'); b.onclick = () => share(r);
     const row = document.createElement('div'); row.className = 'row'; row.append(ab, b);
     li.append(t, a, row); ul.appendChild(li);

@@ -210,7 +210,7 @@ function grootApply() {
   const on = can && !!S.groot;
   if (document.body.classList.contains('groot') !== on) document.body.classList.toggle('groot', on);
   const br = $('bigread'), gb = $('groot'), pr = String(!!S.groot), cl = 'bigread ' + view;
-  if (br.hidden !== !on) br.hidden = !on; if (gb.hidden !== !can) gb.hidden = !can;
+  if (br.hidden !== !on) br.hidden = !on; const keep = live && S.layout !== 'list'; if (gb.hidden !== !keep) gb.hidden = !keep; gb.classList.toggle('held', keep && !can); gb.tabIndex = can ? 0 : -1; if (can) gb.removeAttribute('aria-hidden'); else gb.setAttribute('aria-hidden', 'true');
   if (gb.getAttribute('aria-pressed') !== pr) gb.setAttribute('aria-pressed', pr); if (br.className !== cl) br.className = cl;
 }
 $('groot').onclick = () => { S.groot = !S.groot; save(); grootApply(); };
@@ -237,7 +237,7 @@ const JH = { since: 0 };
 setInterval(() => {
   const h = $('jamHint'), b = $('groot');
   if (!h.hidden) return;
-  if (localStorage.getItem('ss-jamhint') || S.groot || b.hidden || demoNodes || !document.body.classList.contains('live')) { JH.since = 0; return; }
+  if (localStorage.getItem('ss-jamhint') || S.groot || b.hidden || b.classList.contains('held') || demoNodes || !document.body.classList.contains('live')) { JH.since = 0; return; }
   if (!isFinite(peakHold) || peakHold < -50) return; // pas tellen als er geluid is
   if (!JH.since) JH.since = performance.now();
   if (performance.now() - JH.since < 60000) return;
