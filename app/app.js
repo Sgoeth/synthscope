@@ -190,7 +190,7 @@ function lostInput() {
   $('stage').hidden = true; $('tabs').hidden = true; $('dock').hidden = true; $('ab').hidden = true; $('sTiles').hidden = true; $('bTiles').hidden = true; $('stageHint').hidden = true;
   $('connect').hidden = false; $('connectMsg').hidden = false;
   $('connectMsg').textContent = tx('De ingang is weggevallen (kabel los of apparaat uit). Sluit opnieuw aan en tik op Start.') + (recs.length ? ' ' + tx('Je opnames staan onder Bewaard.') : '');
-  setDevice(tx('Geen ingang'), '');
+  setDevice(tx('Ingang'), '');
   cancelAnimationFrame(raf); keepAwake();
 }
 

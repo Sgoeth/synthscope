@@ -1,6 +1,6 @@
 :root{--bg1:#0D0E0F;--bg2:#0D0E0F;--ink:#F2F4F7;--mute:#A3ABB5;--acc:#F2A93B;--accrgb:242,169,59;--accink:#1A1200;--acc2:#7CC4FF;--good:#7CC4FF;--warn:#FF9A5C;--bad:#FF6B6B;--purple:#C9A2FF;--glass:#16181A;--edge:#2A2E32;--hi:transparent;--linergb:242,244,247;--line:rgba(242,244,247,.14);--shadow:none;--dlg:#16181A;--dock:#0D0E0F;--track:rgba(255,255,255,.1);--recring:rgba(255,255,255,.85);color-scheme:dark}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]):not([data-theme=black]){--bg1:#ECEDEA;--bg2:#ECEDEA;--ink:#14171A;--mute:#55606C;--acc:#9E5A00;--accrgb:158,90,0;--accink:#FFFFFF;--acc2:#1F6FD1;--good:#1F6FD1;--warn:#C2410C;--bad:#C62828;--purple:#7A4FD0;--glass:#FFFFFF;--edge:#D3D6D9;--hi:transparent;--linergb:20,23,26;--line:rgba(20,23,26,.12);--shadow:none;--dlg:#FFFFFF;--dock:#ECEDEA;--track:rgba(20,23,26,.08);--recring:#14171A;color-scheme:light}}
-:root[data-theme=light]{--bg1:#ECEDEA;--bg2:#ECEDEA;--ink:#14171A;--mute:#55606C;--acc:#9E5A00;--accrgb:158,90,0;--accink:#FFFFFF;--acc2:#1F6FD1;--good:#1F6FD1;--warn:#C2410C;--bad:#C62828;--purple:#7A4FD0;--glass:#FFFFFF;--edge:#D3D6D9;--hi:transparent;--linergb:20,23,26;--line:rgba(20,23,26,.12);--shadow:none;--dlg:#FFFFFF;--dock:#ECEDEA;--track:rgba(20,23,26,.08);--recring:#14171A;color-scheme:light}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]):not([data-theme=black]){--bg1:#ECEDEA;--bg2:#ECEDEA;--ink:#14171A;--mute:#55606C;--acc:#9E5A00;--accrgb:158,90,0;--accink:#FFFFFF;--acc2:#1A5FB4;--good:#1A5FB4;--warn:#B03A09;--bad:#C62828;--purple:#7A4FD0;--glass:#FFFFFF;--edge:#D3D6D9;--hi:transparent;--linergb:20,23,26;--line:rgba(20,23,26,.12);--shadow:none;--dlg:#FFFFFF;--dock:#ECEDEA;--track:rgba(20,23,26,.08);--recring:#14171A;color-scheme:light}}
+:root[data-theme=light]{--bg1:#ECEDEA;--bg2:#ECEDEA;--ink:#14171A;--mute:#55606C;--acc:#9E5A00;--accrgb:158,90,0;--accink:#FFFFFF;--acc2:#1A5FB4;--good:#1A5FB4;--warn:#B03A09;--bad:#C62828;--purple:#7A4FD0;--glass:#FFFFFF;--edge:#D3D6D9;--hi:transparent;--linergb:20,23,26;--line:rgba(20,23,26,.12);--shadow:none;--dlg:#FFFFFF;--dock:#ECEDEA;--track:rgba(20,23,26,.08);--recring:#14171A;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Helvetica Neue',sans-serif;background:var(--bg2);-webkit-tap-highlight-color:transparent}
@@ -483,3 +483,21 @@ body:not(.live) main{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)} /*
 .freenote{font-size:12.5px;color:var(--ink);margin:10px 0 4px;line-height:1.45}
 .xdlg .affnote{font-size:12px;color:var(--mute);margin:0 0 12px;line-height:1.45}.xdlg .freenote{margin-bottom:4px}
 .pickbuy{margin:10px 0 4px;font-size:13px;color:var(--mute);text-align:center}.pickbuy a{color:var(--acc);font-weight:600;text-decoration:none;margin:0 3px}.pickbuy small{font-size:10.5px}
+/* ---- UX-ronde: tikvlakken, leesbaarheid, afkappen (Apple HIG 44 pt, WCAG 2.2 2.5.8 / 1.4.3) ---- */
+.mini{flex:none;position:relative}
+.mini::after{content:'';position:absolute;inset:-6px -4px}
+.panel.small .lab>:first-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.03em}
+.panel.small .lab .r{flex:1 1 0;justify-content:flex-end}
+.panel.small .lab>span:not(.r):last-child:not(:first-child){flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.strip .tile small:first-child{font-size:11px;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:400px){.tiles.strip{gap:4px}.strip .tile small:first-child{letter-spacing:0}}
+@media (max-width:370px){.strip .tile{padding:4px 2px 4px 6px}}
+.strip .tile b~small{font-size:11px}
+.xdlg .xlist li{padding:0}
+.xdlg .xlist a,.xdlg .xlist .link{min-height:46px}
+.seg:has(>button:nth-child(4):last-child){flex-wrap:wrap}
+.seg:has(>button:nth-child(4):last-child)>button{flex:1 1 40%}
+#pickDlg h2{margin:0 0 10px}
+#pickClose{width:100%}
+@media (max-width:420px){body:not(.live) .top h1{letter-spacing:.08em}body:not(.live) .topr{gap:6px}#dev{gap:6px;padding-left:10px;padding-right:10px}}
+@media (max-width:380px){body:not(.live) .top h1{font-size:14px;letter-spacing:.04em;gap:6px}.top{gap:8px}}
