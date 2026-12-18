@@ -13,11 +13,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Timbrescope">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=43"></script>
+<script src="i18n.js?v=44"></script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=43">
+<link rel="stylesheet" href="app.css?v=44">
 </head>
 <body>
 <main>
@@ -35,8 +35,9 @@
     <div class="introv"><canvas id="cIntro" aria-hidden="true"></canvas><span class="introchip" id="introChip">Zaag</span></div>
     <p class="intros">Golfvorm, filter en groove van je synth of drumcomputer, live gemeten.</p>
     <hr class="introhr">
-    <b>Aansluiten</b>
-    <ol>
+    <b>Wat sluit je aan?</b>
+    <div class="devchips" id="devChips" role="group" aria-label="Wat sluit je aan?"></div>
+    <ol id="devSteps">
       <li>Synth of drumcomputer via USB-C in je telefoon, tablet of laptop. <span class="m">S-1: aanzetten met <b>[C (EXIT)]</b> ingedrukt.</span></li>
       <li>Tik op Start en sta microfoon toe.</li>
     </ol>
@@ -193,6 +194,13 @@
   <button class="g" id="showRecs">Bewaard</button>
 </footer>
 
+<dialog id="devDlg" class="g devdlg">
+  <b>Kies je apparaat</b>
+  <input id="devSearch" class="devsearch" type="search" placeholder="Zoek apparaat" aria-label="Zoek apparaat" autocomplete="off">
+  <div id="devList" class="list devlist"></div>
+  <button id="devClose">Sluiten</button>
+</dialog>
+
 <dialog id="pickDlg" class="g">
   <b>Ingang</b>
   <div id="pickList" class="list"></div>
@@ -246,32 +254,31 @@
   <details class="devs">
     <summary>Met welke apparaten werkt het?</summary>
     <p><b>Direct via USB-C</b> (kabel USB-C naar USB-C, geen hub):</p>
-    <ul>
-      <li>Roland AIRA Compact: S-1, T-8, J-6, E-4, P-6</li>
-      <li>Teenage Engineering OP-1 field; EP-133 K.O. II, EP-40, EP-1320 (nieuwste software, USB-audio aanzetten)</li>
-      <li>Elektron Digitakt en Digitone (eerste generatie)</li>
-      <li>Wisselende ervaringen: Roland TR-6S, Akai MPC One, Polyend Play+ en Tracker Mini, Elektron Digitakt II</li>
-    </ul>
-    <p><b>Via een audio-interface</b> (bijv. een kleine USB-C-interface): elk apparaat met een koptelefoon- of line-uitgang. Bijvoorbeeld Korg volca, Behringer TD-3, RD-6 en RD-9, Arturia MicroFreak en MiniFreak, Novation Circuit, modulair, keyboards en gitaar.</p>
+    <ul id="devUsb"></ul>
+    <p><b>Via een audio-interface</b> (een klein USB-C-kastje met jack-ingang): elk apparaat met een koptelefoon- of line-uitgang, ook modulair, keyboards en gitaar. Bijvoorbeeld:</p>
+    <ul id="devIface"></ul>
     <p><b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.</p>
     <p><b>Via de microfoon</b> van je toestel: alles, maar minder precies door de ruimte om je heen.</p>
     <p><a href="../usb-c-setup/" target="_blank" rel="noopener">Uitleg per toestel en bij geen geluid (Engels)</a></p>
     <div id="affBox" hidden>
       <p><b>Handige spullen</b></p>
       <ul class="aff" id="affList"></ul>
-      <p class="affnote">Dit zijn affiliate-links: koop je via zo'n link, dan krijgt Timbrescope een kleine vergoeding. Jij betaalt niets extra.</p>
     </div>
+    <p class="affnote" id="affNote" hidden>Dit zijn affiliate-links: koop je via zo'n link, dan krijgt Timbrescope een kleine vergoeding. Jij betaalt niets extra.</p>
   </details>
   <p class="kofi" data-kofi hidden><a href="#">Steun Timbrescope op Ko-fi</a><small>Vind je de app handig? Trakteer op een koffie.</small></p>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
+<script src="../assets/devices.js"></script>
 <script src="../assets/affiliates.js"></script>
 <script src="../assets/support.js"></script>
-<script src="app.js?v=43"></script>
-<script src="library.js?v=43"></script>
-<script src="analyse.js?v=43"></script>
-<script src="tools.js?v=43"></script>
+<script src="app.js?v=44"></script>
+<script src="library.js?v=44"></script>
+<script src="analyse.js?v=44"></script>
+<script src="tools.js?v=44"></script>
 <script>if(window.renderAffiliates&&renderAffiliates(document.getElementById('affList'),{'usb-c-cable':[tx('USB-C-datakabel'),tx('Geschikt voor geluid, niet alleen laden')],'mini-mixer':[tx('Kleine mixer'),tx('Om S-1 en T-8 samen te gebruiken')],'usb-c-interface':[tx('USB-C audio-interface met 2 ingangen'),tx('Twee apparaten tegelijk')],'roland-s1':['Roland S-1',tx('Synthesizer')],'roland-t8':['Roland T-8',tx('Beatmachine met bas')]}))document.getElementById('affBox').hidden=false;</script>
+<script src="devices-ui.js?v=44"></script>
+<script>if(!document.getElementById('affBox').hidden||document.querySelector('#devUsb a,#devIface a'))document.getElementById('affNote').hidden=false;</script>
 <script>if(window.renderSupport)renderSupport();</script>
 <script>if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>

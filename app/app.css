@@ -367,7 +367,7 @@ h2,.introt,.ansum p,.sndname{font-family:system-ui,-apple-system,'Helvetica Neue
 .br b,#brC1{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-weight:600;letter-spacing:-.03em}
 .lab{letter-spacing:.01em}
 .panel .lab>:first-child,.tile small:first-child,.brl,.set h3{text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:600}
-.strip .tile small:first-child{font-size:10px}
+.strip .tile small:first-child{font-size:10px;letter-spacing:.05em}
 .panel.small .lab>:first-child{letter-spacing:.04em}
 body.bigtext .panel .lab>:first-child,body.bigtext .tile small:first-child{font-size:12.5px}
 .tile{border-width:0 0 0 2px;border-color:var(--edge);background:transparent;padding-left:9px}
@@ -446,3 +446,22 @@ body.groot .stage .panel.big .lab .mini{display:none}
 .kofi{margin:4px 0 12px;font-size:14px;line-height:1.4}
 .kofi a{color:var(--acc);font-weight:600;text-decoration:none}
 .kofi small{display:block;color:var(--mute);font-size:12px}
+
+/* apparaatkeuze op het startscherm */
+.devchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 6px}
+.devchip{min-height:36px;padding:6px 6px;font-size:13px;font-weight:600;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.devchip[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.devchip.more{font-weight:500;color:var(--mute)}
+.devchip.more[aria-pressed=true]{color:var(--acc)}
+#devSteps{margin-top:6px}
+dialog.devdlg{max-height:86vh;overflow:auto;overscroll-behavior:contain}
+.devsearch{width:100%;box-sizing:border-box;margin:10px 0 2px;padding:9px 10px;border-radius:7px;border:1px solid var(--edge);background:transparent;color:inherit;font:inherit;font-size:16px}
+.devlist{gap:6px}
+.devlist .devgrp{margin:8px 0 0;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.devlist button span{display:block}
+.devlist button small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.devs li small{color:var(--mute)}
+.devs a.shop{font-size:12px;white-space:nowrap}
+body:not(.live) main{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)} /* startscherm: geen dock, dus geen ruimte ervoor */
+.devchip{white-space:normal;line-height:1.15;text-overflow:clip}
+@media (max-height:660px){#cIntro{height:72px}.introv{margin-bottom:8px}#connect ol{margin-top:4px;margin-bottom:8px}}

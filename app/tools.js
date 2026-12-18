@@ -256,9 +256,13 @@ function noSigBox() {
   return el;
 }
 function noSigFill(el, kind) {
-  if (el.dataset.kind === kind) return;
-  el.dataset.kind = kind;
-  const items = [tx('S-1: aanzetten met [C (EXIT)] ingedrukt'), tx('Datakabel, geen laadkabel. Geen hub.'), tx('Volume op je apparaat omhoog en speel iets.')];
+  const key = kind + ((window.devCurrent && devCurrent()) || {}).id;
+  if (el.dataset.kind === key) return;
+  el.dataset.kind = key;
+  const dv = window.devCurrent && devCurrent();
+  const items = dv && dv.route === 'usb'
+    ? devStepHtml(dv).map((h) => h.replace(/<[^>]+>/g, '')).concat(tx('Volume op je apparaat omhoog en speel iets.'))
+    : [tx('S-1: aanzetten met [C (EXIT)] ingedrukt'), tx('Datakabel, geen laadkabel. Geen hub.'), tx('Volume op je apparaat omhoog en speel iets.')];
   const head = kind === 'mic' ? tx('Je toestel gebruikt de microfoon') : tx('Geen geluid via USB');
   const sub = kind === 'mic' ? tx('Synth via USB? Kies hem rechtsboven, of check:') : tx('Check:');
   el.innerHTML = '<b></b><p></p><ul>' + items.map(() => '<li></li>').join('') + '</ul><small></small>';

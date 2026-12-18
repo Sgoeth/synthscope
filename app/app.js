@@ -153,7 +153,9 @@ async function openInput(deviceId) {
   const track = stream.getAudioTracks()[0], label = track.label || tx('Ingang');
   curInput = { id: deviceId || track.getSettings().deviceId || null, label };
   track.onended = () => lostInput();
-  setDevice(label, USB_HINT.test(label) ? 'usb' : 'mic');
+  const usb = USB_HINT.test(label) || !!(window.devMatch && devMatch(label));
+  setDevice(label, usb ? 'usb' : 'mic');
+  if (window.devOnInput) devOnInput(label, usb); // apparaat herkennen, passende tab
   go();
 }
 
