@@ -426,5 +426,6 @@ I18N.en = {
 "Datakabel nodig?": "Need a data cable?",
 "Hulp en spullen": "Help & gear",
 "Geen geluid? Uitleg per toestel": "No sound? Setup per device",
-"Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "Timbrescope is free. Purchases through these links and donations help keep the app and its makers going."
+"Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "Timbrescope is free. Purchases through these links and donations help keep the app and its makers going.",
+"Nog geen eigen synth?": "No synth of your own yet?"
 };

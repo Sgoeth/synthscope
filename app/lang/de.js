@@ -433,5 +433,6 @@ I18N.de = {
 "(affiliate)": "(Affiliate)",
 "Hulp en spullen": "Hilfe & Zubehör",
 "Geen geluid? Uitleg per toestel": "Kein Ton? Anleitung pro Gerät",
-"Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "Timbrescope ist kostenlos. Käufe über diese Links und Spenden helfen, die App und ihre Macher am Laufen zu halten."
+"Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "Timbrescope ist kostenlos. Käufe über diese Links und Spenden helfen, die App und ihre Macher am Laufen zu halten.",
+"Nog geen eigen synth?": "Noch keinen eigenen Synth?"
 };

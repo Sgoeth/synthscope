@@ -154,6 +154,7 @@ async function openInput(deviceId) {
   curInput = { id: deviceId || track.getSettings().deviceId || null, label };
   track.onended = () => lostInput();
   const usb = USB_HINT.test(label) || !!(window.devMatch && devMatch(label));
+  if (usb) try { localStorage.setItem('ss-hadusb', '1'); } catch (e) {}
   setDevice(label, usb ? 'usb' : 'mic');
   if (window.devOnInput) devOnInput(label, usb); // apparaat herkennen, passende tab
   go();
@@ -1411,6 +1412,14 @@ async function share(r) {
 }
 
 // ---------- ingang kiezen ----------
+// Wie de demo verlaat en nog nooit een echt apparaat aansloot, ziet één keer ooit een rustige regel naar de S-1 en T-8.
+function pickBuy() {
+  const el = $('pickBuy'); el.hidden = true;
+  let seen = '1'; try { seen = localStorage.getItem('ss-demobuy') || localStorage.getItem('ss-hadusb'); } catch (e) {}
+  if (!demoNodes || seen || !window.AFFILIATES || !window.affLinks) return;
+  if (!affLinks(el)) return;
+  el.hidden = false; try { localStorage.setItem('ss-demobuy', '1'); } catch (e) {}
+}
 async function openPicker() {
   const list = $('pickList'); list.innerHTML = '';
   let devs = [];
@@ -1427,6 +1436,7 @@ async function openPicker() {
   demo.setAttribute('aria-pressed', !!demoNodes);
   demo.onclick = () => { $('pickDlg').close(); openDemo(); };
   list.appendChild(demo);
+  pickBuy();
   $('pickDlg').showModal();
 }
 

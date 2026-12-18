@@ -443,5 +443,6 @@ I18N.ja = {
 "(affiliate)": "(アフィリエイト)",
 "Hulp en spullen": "ヘルプと機材",
 "Geen geluid? Uitleg per toestel": "音が出ない?機材別の手順",
-"Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "Timbrescopeは無料です。これらのリンクからの購入や寄付が、アプリと開発者の活動を支えます。"
+"Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "Timbrescopeは無料です。これらのリンクからの購入や寄付が、アプリと開発者の活動を支えます。",
+"Nog geen eigen synth?": "まだシンセを持っていない?"
 };
