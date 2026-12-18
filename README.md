@@ -156,3 +156,7 @@ Voor AdSense nodig: een eigen domein (AdSense wil `ads.txt` in de root, dat kan 
 ## Geparkeerd: akkoordnamen
 
 Mockup in `docs/akkoorden-mockup.png` (A tegel, B verloop per maat, C met toonsoort en tip). Voorkeur als het terugkomt: alleen de tegel, die vanzelf verschijnt bij 3+ noten tegelijk. Eerst testen met echte S-1 en T-8.
+
+## Bezoekersteller
+
+`assets/analytics.js`: Cloudflare Web Analytics, gratis en zonder cookies (dus geen cookiebanner). Zet je token in `cfToken`. Leeg = er wordt niets geladen. Staat op alle site-pagina's en in de app. Lokaal (localhost) telt hij niet mee.
