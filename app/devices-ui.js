@@ -45,9 +45,12 @@
     box.appendChild(chip(other ? other.short : tx('Ander apparaat'), !!other, openList, true));
     if (!chosen) { ol.innerHTML = generic; return; }
     const lis = window.devStepHtml(chosen);
+    const AFF = ' <span data-aff-box hidden><a data-aff="{id}" class="afflink" hidden>{t}</a> <small class="affmark">(affiliate)</small></span>';
+    if (chosen.route === 'interface') lis[lis.length - 1] += AFF.replace('{id}', 'usb-c-interface').replace('{t}', tx('Interface bekijken'));
     let last = tx('Tik op Start en sta microfoon toe.');
     if (VIEW[chosen.kind]) last += ' <span class="m">' + tx(chosen.kind === 'drum' ? 'Beat gaat vanzelf open.' : 'Synth gaat vanzelf open.') + '</span>';
     ol.innerHTML = lis.concat(last).map((h) => '<li>' + h + '</li>').join('');
+    if (window.affLinks) affLinks(ol);
   }
 
   function chip(label, on, fn, more) {
@@ -113,6 +116,7 @@
   }
 
   if ($('devSearch')) $('devSearch').oninput = (e) => fill(e.target.value);
+  window.devOpenList = openList;
   if ($('devClose')) $('devClose').onclick = () => $('devDlg').close();
   render();
   settingsLists();

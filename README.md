@@ -115,19 +115,25 @@ Vanaf 760 px breed en 600 px hoog: één groot beeld en vier kleine tegelijk (Sy
 
 Alles staat in `assets/affiliates.js`, per link een url per regio: `nl` (NL + BE), `de` (DE, AT, CH), `fr`, `es`, `it`, `pt`, `br`, `jp`, `uk` (VK + IE), `us` (VS + CA) en `all` (de rest).
 De regio komt uit de land- en taalinstelling van de browser (bijv. `nl-BE`, `pt-BR`), niet uit de taal die iemand in de app kiest. Lege regio valt terug op `all`; is die ook leeg, dan ziet die bezoeker de link niet. Alles leeg = geen blok.
-Ze verschijnen alleen in: de app (Instellingen > Met welke apparaten werkt het?), de landingspagina en `usb-c-setup/`. Altijd met `rel="noopener sponsored"` en een korte uitleg dat het affiliate-links zijn.
+Waar ze verschijnen:
+- App, vaste plek: de + rechtsboven (altijd zichtbaar) opent "Hulp en spullen": hulp bij geen geluid, apparaat kiezen, rondleiding, Handige spullen, de apparatenlijst met winkel-links en Ko-fi.
+- App, op het juiste moment: "Interface bekijken" in de stappen bij een apparaat zonder USB-geluid, en "Datakabel nodig?" in de melding bij geen geluid.
+- Site: "Get a data cable" bij stap 1 op de landingspagina, `roland-s1/`, `roland-t8/` en `usb-c-setup/`, plus het spullenblok op de landingspagina, `usb-c-setup/` en `devices/`.
+- Is een link leeg, dan verdwijnt hij overal vanzelf.
+
+ Altijd met `rel="noopener sponsored"` en een korte uitleg dat het affiliate-links zijn.
 Let op: een link naar bol of Amazon.nl werkt niet voor een bezoeker uit Japan. Vul dus per regio een winkel in die daar levert.
 
 ## Apparaten (`assets/devices.js`)
 
 Eén lijst voor app en site: naam, soort (synth/drum), route (USB of via interface), zekerheid, stappen en een patroon om de USB-naam te herkennen.
-- App: op het startscherm "Wat sluit je aan?" (5 knoppen + Ander apparaat met zoeken). De app herkent het apparaat bij Start en opent Synth of Beat. Bij geen geluid toont hij de stappen van dat apparaat. In Instellingen staat dezelfde lijst, met winkel-link als die in `assets/affiliates.js` is ingevuld.
+- App: op het startscherm "Wat sluit je aan?" (5 knoppen + Ander apparaat met zoeken). De app herkent het apparaat bij Start en opent Synth of Beat. Bij geen geluid toont hij de stappen van dat apparaat. Onder de + staat dezelfde lijst, met winkel-link als die in `assets/affiliates.js` is ingevuld.
 - Site: `/devices/` wordt gemaakt met `python3 tools/make_devices_page.py`. Draai dat opnieuw na een wijziging in de lijst. Het script zet ook "Devices" in de menu's en de merk-disclaimer onder elke pagina.
 - Een apparaat toevoegen: regel in `assets/devices.js`, zelfde id in `assets/affiliates.js`, script draaien. Nieuwe stap-soort? Tekst toevoegen in `app/devices-ui.js` (en `app/lang/strings.txt`) en in het script.
 
 ## Ko-fi (staat uit)
 
-Vul in `assets/support.js` je Ko-fi-naam in (`kofi: 'jouwnaam'`). Dan verschijnt een link onderaan Instellingen in de app (7 talen) en in de voet van alle site-pagina's. Leeg = nergens zichtbaar. Er wordt geen script van Ko-fi geladen, alleen een gewone link.
+Vul in `assets/support.js` je Ko-fi-naam in (`kofi: 'jouwnaam'`). Dan verschijnt een link onder de + in de app (7 talen) en in de voet van alle site-pagina's. Leeg = nergens zichtbaar. Er wordt geen script van Ko-fi geladen, alleen een gewone link.
 
 ## Advertentieblok (staat uit)
 

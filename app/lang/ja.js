@@ -437,5 +437,10 @@ I18N.ja = {
 "Synth gaat vanzelf open.": "Synthが自動で開きます。",
 "<b>Via een audio-interface</b> (een klein USB-C-kastje met jack-ingang): elk apparaat met een koptelefoon- of line-uitgang, ook modulair, keyboards en gitaar. Bijvoorbeeld:": "<b>オーディオインターフェース経由</b>(ジャック入力のある小型USB-C機器):ヘッドホン出力かライン出力があれば、モジュラー、キーボード、ギターも使えます。例:",
 "Kies hierboven je apparaat voor de juiste stappen.": "上で機材を選ぶと、正しい手順が表示されます。",
-"Kies je apparaat op het startscherm voor de juiste stappen.": "スタート画面で機材を選ぶと、正しい手順が表示されます。"
+"Kies je apparaat op het startscherm voor de juiste stappen.": "スタート画面で機材を選ぶと、正しい手順が表示されます。",
+"Interface bekijken": "インターフェースを見る",
+"Datakabel nodig?": "データケーブルが必要?",
+"(affiliate)": "(アフィリエイト)",
+"Hulp en spullen": "ヘルプと機材",
+"Geen geluid? Uitleg per toestel": "音が出ない?機材別の手順"
 };

@@ -427,5 +427,10 @@ I18N.de = {
 "Synth gaat vanzelf open.": "Synth öffnet sich automatisch.",
 "<b>Via een audio-interface</b> (een klein USB-C-kastje met jack-ingang): elk apparaat met een koptelefoon- of line-uitgang, ook modulair, keyboards en gitaar. Bijvoorbeeld:": "<b>Über ein Audiointerface</b> (eine kleine USB-C-Box mit Klinkeneingang): jedes Gerät mit Kopfhörer- oder Line-Ausgang, auch Modular, Keyboards und Gitarre. Zum Beispiel:",
 "Kies hierboven je apparaat voor de juiste stappen.": "Wähle oben dein Gerät für die passenden Schritte.",
-"Kies je apparaat op het startscherm voor de juiste stappen.": "Wähle dein Gerät auf dem Startbildschirm für die passenden Schritte."
+"Kies je apparaat op het startscherm voor de juiste stappen.": "Wähle dein Gerät auf dem Startbildschirm für die passenden Schritte.",
+"Interface bekijken": "Interfaces ansehen",
+"Datakabel nodig?": "Datenkabel nötig?",
+"(affiliate)": "(Affiliate)",
+"Hulp en spullen": "Hilfe & Zubehör",
+"Geen geluid? Uitleg per toestel": "Kein Ton? Anleitung pro Gerät"
 };

@@ -21,7 +21,7 @@
 <meta name="twitter:title" content="Timbrescope: live waveform, overtones and groove of your synth or drum machine over USB-C">
 <meta name="twitter:description" content="Free web app that shows the waveform, overtones, filter, kick pitch and swing of your synth or drum machine, live over USB-C on iPhone, iPad or laptop. Roland S-1 and T-8, Elektron Digitakt, TE EP-133 and more.">
 <meta name="twitter:image" content="https://sgoeth.github.io/timbrescope/assets/og.png">
-<link rel="stylesheet" href="site.css?v=4">
+<link rel="stylesheet" href="site.css?v=5">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Timbrescope", "url": "https://sgoeth.github.io/timbrescope/app/", "image": "https://sgoeth.github.io/timbrescope/assets/og.png", "applicationCategory": "MultimediaApplication", "operatingSystem": "iOS, iPadOS, macOS, Windows (web browser)", "description": "Live waveform, overtones, filter, kick tuning and swing for synths and drum machines over USB-C, such as the Roland S-1 and T-8, Elektron Digitakt and Teenage Engineering EP-133.", "inLanguage": ["en", "nl", "de", "fr", "es", "ja", "pt"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to install a driver or an app?", "acceptedAnswer": {"@type": "Answer", "text": "No. The S-1 and T-8 are USB Audio Class 2.0 devices, so phones, tablets and computers recognise them without a driver. Timbrescope runs in the browser. You can add it to your home screen, and after the first visit it also opens without internet."}}, {"@type": "Question", "name": "Which phones, tablets and laptops work?", "acceptedAnswer": {"@type": "Answer", "text": "iPhone 15 and later and iPads with USB-C, using Safari. Mac and Windows laptops with Chrome, Edge, Safari or Firefox. Older iPhones with a Lightning port work through Apple's Lightning to USB 3 Camera Adapter. Android may work, but it isn't guaranteed; Roland doesn't guarantee Android support either."}}, {"@type": "Question", "name": "Why switch the synth on while holding [C (EXIT)]?", "acceptedAnswer": {"@type": "Answer", "text": "That starts the S-1 or T-8 in battery-only mode. Roland requires it when you connect through a Lightning adapter. With USB-C it stops the synth from drawing power from your phone, and it often fixes a connection that gives no sound."}}, {"@type": "Question", "name": "Can I connect the S-1 and T-8 at the same time?", "acceptedAnswer": {"@type": "Answer", "text": "Not directly. The app listens to one USB input at a time. Run both into a small mixer and send the mix through a USB-C audio interface, or use an interface with two inputs. The app then measures both together; mute one to measure the other."}}, {"@type": "Question", "name": "Does it work without a cable?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, through the microphone of your device. It works with any instrument, but the room adds echo and noise, so readings are less precise than over USB."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. There is no account and no upload: the analysis runs on your device and recordings stay there."}}, {"@type": "Question", "name": "Is this an official Roland app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Timbrescope is an independent project and is not affiliated with Roland."}}]}</script>
 </head>
@@ -60,7 +60,7 @@
 <section><div class="wrap narrow">
 <h2>Connect in three steps</h2>
 <ol class="steps">
-<li><b>Connect a USB-C data cable</b> from the synth to your phone, tablet or laptop. Charge-only cables carry no audio.</li>
+<li><b>Connect a USB-C data cable</b> from the synth to your phone, tablet or laptop. Charge-only cables carry no audio. <span data-aff-box hidden><a data-aff="usb-c-cable" hidden>Get a data cable</a> <small class="affmark">(affiliate link)</small></span></li>
 <li><b>On iPhone or iPad:</b> switch the S-1 or T-8 on while holding <kbd>[C (EXIT)]</kbd>. It then runs on its own batteries.</li>
 <li><b>Open the app</b>, tap Start and allow audio input. The device name appears at the top right.</li>
 </ol>
@@ -107,5 +107,6 @@
 </div></footer>
 <script src="assets/support.js"></script>
 <script>if(window.renderSupport)renderSupport();</script>
+<script>if(window.affLinks)affLinks();</script>
 </body>
 </html>

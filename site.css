@@ -91,3 +91,5 @@ footer a{color:var(--dim)}
   .tablewrap td:nth-child(4){font-size:13px;color:var(--dim)}
   .tablewrap td:nth-child(4)::before{content:'Opens in: '}
 }
+
+.affmark{font-size:12px;color:var(--dim)}

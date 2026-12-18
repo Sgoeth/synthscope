@@ -21,7 +21,7 @@
 <meta name="twitter:title" content="Roland S-1 waveform, filter and overtones over USB-C | Timbrescope">
 <meta name="twitter:description" content="See the Roland S-1 waveform, pulse width, overtones, filter cutoff and resonance live over USB-C on iPhone, iPad or laptop. How to connect, and what to do when there is no sound.">
 <meta name="twitter:image" content="https://sgoeth.github.io/timbrescope/assets/og.png">
-<link rel="stylesheet" href="../site.css?v=4">
+<link rel="stylesheet" href="../site.css?v=5">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does the app say \"mixed or heavily filtered\"?", "acceptedAnswer": {"@type": "Answer", "text": "The S-1 can blend saw, square, sub oscillator and noise. A blend has no single textbook shape, and a nearly closed filter turns most shapes into something close to a sine. Open the filter and turn down the other sources to see one shape clearly."}}, {"@type": "Question", "name": "Does the S-1 need a driver?", "acceptedAnswer": {"@type": "Answer", "text": "No. Roland's manual says the S-1 supports USB Audio Device Class 2.0, so computers, phones and tablets need no driver. Don't use a USB hub: Roland says audio can't pass through one."}}, {"@type": "Question", "name": "There is no sound over USB. What now?", "acceptedAnswer": {"@type": "Answer", "text": "Use a cable that carries data, switch the S-1 on while holding [C (EXIT)], and check that AIRA LINK mode is off: hold SHIFT, press pad 15 (MENU), choose A.Lnk and set it to OFF, then restart the S-1."}}]}</script>
 </head>
 <body>
@@ -66,7 +66,7 @@
 <section><div class="wrap narrow prose">
 <h2>Connect the S-1</h2>
 <ol class="steps">
-<li><b>Connect a USB-C data cable</b> from the synth to your phone, tablet or laptop. Charge-only cables carry no audio.</li>
+<li><b>Connect a USB-C data cable</b> from the synth to your phone, tablet or laptop. Charge-only cables carry no audio. <span data-aff-box hidden><a data-aff="usb-c-cable" hidden>Get a data cable</a> <small class="affmark">(affiliate link)</small></span></li>
 <li><b>On iPhone or iPad:</b> switch the S-1 or T-8 on while holding <kbd>[C (EXIT)]</kbd>. It then runs on its own batteries.</li>
 <li><b>Open the app</b>, tap Start and allow audio input. The device name appears at the top right.</li>
 </ol>
@@ -88,6 +88,7 @@
 </div></section>
 <section class="cta"><div class="wrap"><p>Plug in the S-1 and turn the filter.</p><a class="btn" href="../app/">Open Timbrescope</a></div></section>
 </main>
+<script src="../assets/affiliates.js"></script>
 <script src="../assets/ads.js" defer></script>
 <footer><div class="wrap">
 <nav><a href="../">Home</a><a href="../roland-s1/" aria-current="page">Roland S-1</a><a href="../roland-t8/">Roland T-8</a><a href="../devices/">Devices</a><a href="../usb-c-setup/">USB-C setup</a><a href="../app/">App</a></nav>
@@ -97,5 +98,6 @@
 </div></footer>
 <script src="../assets/support.js"></script>
 <script>if(window.renderSupport)renderSupport();</script>
+<script>if(window.affLinks)affLinks();</script>
 </body>
 </html>

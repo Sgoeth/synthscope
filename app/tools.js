@@ -268,6 +268,12 @@ function noSigFill(el, kind) {
   el.innerHTML = '<b></b><p></p><ul>' + items.map(() => '<li></li>').join('') + '</ul><small></small>';
   el.querySelector('b').textContent = head; el.querySelector('p').textContent = sub;
   el.querySelectorAll('li').forEach((li, i) => { li.textContent = items[i]; });
+  const li0 = el.querySelector('li'); // eerste punt is altijd de kabel
+  if (li0 && window.affLinks) {
+    li0.insertAdjacentHTML('beforeend', ' <span data-aff-box hidden><a data-aff="usb-c-cable" class="afflink" hidden></a> <small class="affmark">(affiliate)</small></span>');
+    li0.querySelector('a').textContent = tx('Datakabel nodig?');
+    affLinks(el);
+  }
   el.querySelector('small').textContent = tx('Tik om te sluiten');
 }
 setInterval(() => {

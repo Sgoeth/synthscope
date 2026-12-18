@@ -9,7 +9,7 @@
 //
 // De regio komt uit de taal- en landinstelling van de browser (bijv. nl-BE, pt-BR), niet uit de taal
 // die iemand in de app kiest: het gaat om de winkel die bij hem in de buurt levert.
-// Gebruikt door: app (Instellingen > Met welke apparaten werkt het?), /usb-c-setup/, /devices/ en de landingspagina.
+// Gebruikt door: app (+ knop rechtsboven > Hulp en spullen, plus losse links bij de stappen en bij geen geluid), /usb-c-setup/, /devices/ en de landingspagina.
 // De eerste vijf zijn accessoires en de S-1/T-8; daaronder één regel per apparaat uit assets/devices.js.
 window.AFFILIATES = [
   { id: 'usb-c-cable', // USB-C naar USB-C datakabel (geen oplaadkabel)
@@ -96,5 +96,21 @@ window.renderAffiliates = function (ul, labels) {
     b.textContent = labels[a.id][0]; s.textContent = labels[a.id][1] || '';
     l.append(b, s); li.append(l); ul.append(li); n++;
   });
+  return n;
+};
+
+// Losse links in de pagina: <a data-aff="usb-c-cable" hidden>tekst</a>. Krijgt de juiste url voor deze bezoeker,
+// of blijft verborgen. Een element met data-aff-box verdwijnt als er niets in zichtbaar is.
+window.affLinks = function (root) {
+  root = root || document;
+  var region = window.affRegion(), n = 0;
+  root.querySelectorAll('a[data-aff]').forEach(function (a) {
+    var it = null;
+    window.AFFILIATES.forEach(function (x) { if (x.id === a.getAttribute('data-aff')) it = x; });
+    var href = it ? window.affUrl(it, region) : '';
+    if (href) { a.href = href; a.target = '_blank'; a.rel = 'noopener sponsored'; a.hidden = false; n++; }
+    else { a.removeAttribute('href'); a.hidden = true; }
+  });
+  root.querySelectorAll('[data-aff-box]').forEach(function (b) { b.hidden = !b.querySelector('a[data-aff]:not([hidden])'); });
   return n;
 };

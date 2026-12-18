@@ -465,3 +465,18 @@ dialog.devdlg{max-height:86vh;overflow:auto;overscroll-behavior:contain}
 body:not(.live) main{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)} /* startscherm: geen dock, dus geen ruimte ervoor */
 .devchip{white-space:normal;line-height:1.15;text-overflow:clip}
 @media (max-height:660px){#cIntro{height:72px}.introv{margin-bottom:8px}#connect ol{margin-top:4px;margin-bottom:8px}}
+
+/* affiliate: vaste regel op het startscherm en links op het juiste moment */
+.afflink{color:var(--acc);text-decoration:none;font-weight:600;white-space:nowrap}
+.affmark{font-size:10.5px;color:var(--mute)}
+@media (max-height:660px){#howto{margin-top:2px;min-height:34px}}
+.plusbtn{color:var(--acc)}
+.xdlg .xlist{list-style:none;margin:6px 0 14px;padding:0}
+.xdlg .xlist li{border-bottom:1px solid var(--line);padding:10px 0}
+.xdlg .xlist a,.xdlg .xlist .link{display:flex;justify-content:space-between;align-items:center;color:var(--ink);text-decoration:none;font:inherit;padding:0;background:none;border:0;text-align:left;width:100%;min-height:0;cursor:pointer}
+.xdlg .xlist a::after,.xdlg .xlist .link::after{content:'›';color:var(--acc);font-size:20px;line-height:1}
+.xdlg .xh{margin:4px 0}
+#affBox ul.aff{list-style:none;padding:0;display:grid;gap:6px;margin:4px 0 12px}
+#affBox ul.aff a{display:block;border:1px solid var(--edge);border-radius:6px;padding:7px 10px;color:inherit;text-decoration:none}
+#affBox ul.aff small{display:block;color:var(--mute);font-size:12px}
+@media (max-width:400px){body.live .top h1 .htxt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}body.live .logo{width:26px!important;height:26px!important}}

@@ -13,18 +13,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Timbrescope">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=45"></script>
+<script src="i18n.js?v=46"></script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=45">
+<link rel="stylesheet" href="app.css?v=46">
 </head>
 <body>
 <main>
   <header class="top">
-    <h1><img class="logo" src="icon-180.png?v=3" alt="" width="26" height="26">Timbrescope</h1>
+    <h1><img class="logo" src="icon-180.png?v=3" alt="" width="26" height="26"><span class="htxt">Timbrescope</span></h1>
     <div class="topr">
       <button class="g pill grootbtn" id="groot" aria-pressed="false" aria-label="Jam: grote cijfers om op afstand af te lezen tijdens het spelen" hidden>Jam</button>
+      <button class="g icon plusbtn" id="extras" aria-label="Hulp en spullen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
       <button class="g icon" id="settings" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></button>
       <button class="g pill" id="dev" aria-label="Ingang kiezen"><i id="dot"></i><span id="devName">Geen ingang</span></button>
     </div>
@@ -248,10 +249,18 @@
   <button id="slotClose">Sluiten</button>
 </dialog>
 
-<dialog id="setDlg" class="g">
-  <h2>Instellingen</h2>
-  <div id="setBody"></div>
-  <details class="devs">
+<dialog id="xDlg" class="g xdlg">
+  <h2>Hulp en spullen</h2>
+  <ul class="xlist">
+    <li><a href="../usb-c-setup/" target="_blank" rel="noopener">Geen geluid? Uitleg per toestel</a></li>
+    <li><button class="link" id="xDev">Kies je apparaat</button></li>
+    <li><button class="link" id="xTour">Hoe werkt het? (30 s)</button></li>
+  </ul>
+  <div id="affBox" hidden>
+    <p class="xh"><b>Handige spullen</b></p>
+    <ul class="aff" id="affList"></ul>
+  </div>
+  <details class="devs xdevs">
     <summary>Met welke apparaten werkt het?</summary>
     <p><b>Direct via USB-C</b> (kabel USB-C naar USB-C, geen hub):</p>
     <ul id="devUsb"></ul>
@@ -259,26 +268,27 @@
     <ul id="devIface"></ul>
     <p><b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.</p>
     <p><b>Via de microfoon</b> van je toestel: alles, maar minder precies door de ruimte om je heen.</p>
-    <p><a href="../usb-c-setup/" target="_blank" rel="noopener">Uitleg per toestel en bij geen geluid (Engels)</a></p>
-    <div id="affBox" hidden>
-      <p><b>Handige spullen</b></p>
-      <ul class="aff" id="affList"></ul>
-    </div>
-    <p class="affnote" id="affNote" hidden>Dit zijn affiliate-links: koop je via zo'n link, dan krijgt Timbrescope een kleine vergoeding. Jij betaalt niets extra.</p>
   </details>
   <p class="kofi" data-kofi hidden><a href="#">Steun Timbrescope op Ko-fi</a><small>Vind je de app handig? Trakteer op een koffie.</small></p>
+  <p class="affnote" id="affNote" hidden>Dit zijn affiliate-links: koop je via zo'n link, dan krijgt Timbrescope een kleine vergoeding. Jij betaalt niets extra.</p>
+  <button class="main" id="xClose">Klaar</button>
+</dialog>
+
+<dialog id="setDlg" class="g">
+  <h2>Instellingen</h2>
+  <div id="setBody"></div>
   <button class="main" id="setClose">Klaar</button>
 </dialog>
 <script src="../assets/devices.js"></script>
 <script src="../assets/affiliates.js"></script>
 <script src="../assets/support.js"></script>
-<script src="app.js?v=45"></script>
-<script src="library.js?v=45"></script>
-<script src="analyse.js?v=45"></script>
-<script src="tools.js?v=45"></script>
+<script src="app.js?v=46"></script>
+<script src="library.js?v=46"></script>
+<script src="analyse.js?v=46"></script>
+<script src="tools.js?v=46"></script>
 <script>if(window.renderAffiliates&&renderAffiliates(document.getElementById('affList'),{'usb-c-cable':[tx('USB-C-datakabel'),tx('Geschikt voor geluid, niet alleen laden')],'mini-mixer':[tx('Kleine mixer'),tx('Om S-1 en T-8 samen te gebruiken')],'usb-c-interface':[tx('USB-C audio-interface met 2 ingangen'),tx('Twee apparaten tegelijk')]}))document.getElementById('affBox').hidden=false;</script>
-<script src="devices-ui.js?v=45"></script>
-<script>if(!document.getElementById('affBox').hidden||document.querySelector('#devUsb a,#devIface a'))document.getElementById('affNote').hidden=false;</script>
+<script src="devices-ui.js?v=46"></script>
+<script>if(window.affLinks)affLinks();if(!document.getElementById('affBox').hidden||document.querySelector('#devUsb a,#devIface a'))document.getElementById('affNote').hidden=false;</script>
 <script>if(window.renderSupport)renderSupport();</script>
 <script>if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
