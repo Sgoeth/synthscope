@@ -1,24 +1,61 @@
-// Affiliate-links op één plek. Vul bij "url" je echte link in (bijv. van bol.com, Thomann of Amazon).
-// Lege url = die link wordt nergens getoond. Staan alle url's leeg, dan verdwijnt het hele blokje.
+// Affiliate-links op één plek, per land. Vul je echte links in (bol, Amazon, Thomann, Gear4music ...).
+// Per link kies je een url per regio. Lege regio = valt terug op "all". Is ook "all" leeg, dan zien bezoekers
+// uit die regio deze link niet. Zijn alle links leeg, dan verdwijnt het hele blok.
+//
+// Regio's:  nl = Nederland + België     de = Duitsland, Oostenrijk, Zwitserland
+//           fr = Frankrijk              es = Spanje             it = Italië
+//           pt = Portugal               br = Brazilië           jp = Japan
+//           uk = VK + Ierland           us = VS + Canada        all = iedereen anders
+//
+// De regio komt uit de taal- en landinstelling van de browser (bijv. nl-BE, pt-BR), niet uit de taal
+// die iemand in de app kiest: het gaat om de winkel die bij hem in de buurt levert.
 // Gebruikt door: app (Instellingen > Met welke apparaten werkt het?), /usb-c-setup/ en de landingspagina.
 window.AFFILIATES = [
-  { id: 'usb-c-cable', url: '' },     // USB-C naar USB-C datakabel (geen oplaadkabel)
-  { id: 'mini-mixer', url: '' },      // kleine mixer, voor S-1 + T-8 tegelijk
-  { id: 'usb-c-interface', url: '' }, // USB-C audio-interface met 2 ingangen
-  { id: 'roland-s1', url: '' },       // Roland S-1 (optioneel)
-  { id: 'roland-t8', url: '' },       // Roland T-8 (optioneel)
+  { id: 'usb-c-cable', // USB-C naar USB-C datakabel (geen oplaadkabel)
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'mini-mixer', // kleine mixer, voor S-1 + T-8 tegelijk
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'usb-c-interface', // USB-C audio-interface met 2 ingangen
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'roland-s1', // Roland S-1 (optioneel)
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
+  { id: 'roland-t8', // Roland T-8 (optioneel)
+    url: { nl: '', de: '', fr: '', es: '', it: '', pt: '', br: '', jp: '', uk: '', us: '', all: '' } },
 ];
 
-// Zet de ingevulde links in een <ul>. labels = { id: [titel, toelichting] }.
-// Geeft het aantal getoonde links terug, zodat de pagina het blok kan verbergen bij 0.
+// ---- hieronder hoef je niets aan te passen ----
+
+// Land (uit nl-BE, pt-BR ...) of anders taal -> regio
+window.affRegion = function () {
+  var COUNTRY = { NL: 'nl', BE: 'nl', DE: 'de', AT: 'de', CH: 'de', LI: 'de', FR: 'fr', LU: 'fr', MC: 'fr', ES: 'es',
+    IT: 'it', PT: 'pt', BR: 'br', JP: 'jp', GB: 'uk', IE: 'uk', US: 'us', CA: 'us' };
+  var LANG = { nl: 'nl', de: 'de', fr: 'fr', es: 'es', it: 'it', pt: 'pt', ja: 'jp' };
+  var list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+  for (var i = 0; i < list.length; i++) { // eerst een land zoeken
+    var m = /-([A-Za-z]{2})\b/.exec(list[i] || '');
+    if (m) { var c = m[1].toUpperCase(); return COUNTRY[c] || 'all'; }
+  }
+  var l = (list[0] || '').slice(0, 2).toLowerCase(); // geen land: taal gebruiken
+  return LANG[l] || (l === 'en' ? 'us' : 'all');
+};
+
+// url voor deze bezoeker: eigen regio, anders "all". Een gewone tekst-url geldt voor iedereen.
+window.affUrl = function (a, region) {
+  if (typeof a.url === 'string') return a.url;
+  return (a.url && (a.url[region] || a.url.all)) || '';
+};
+
+// Zet de links in een <ul>. labels = { id: [titel, toelichting] }. Geeft het aantal links terug (0 = blok verbergen).
 window.renderAffiliates = function (ul, labels) {
-  let n = 0;
-  for (const a of window.AFFILIATES) {
-    if (!a.url || !labels[a.id]) continue;
-    const li = document.createElement('li'), l = document.createElement('a'), b = document.createElement('span'), s = document.createElement('small');
-    l.href = a.url; l.target = '_blank'; l.rel = 'noopener sponsored';
+  var n = 0, region = window.affRegion();
+  ul.setAttribute('data-region', region);
+  window.AFFILIATES.forEach(function (a) {
+    var href = window.affUrl(a, region);
+    if (!href || !labels[a.id]) return;
+    var li = document.createElement('li'), l = document.createElement('a'), b = document.createElement('span'), s = document.createElement('small');
+    l.href = href; l.target = '_blank'; l.rel = 'noopener sponsored';
     b.textContent = labels[a.id][0]; s.textContent = labels[a.id][1] || '';
     l.append(b, s); li.append(l); ul.append(li); n++;
-  }
+  });
   return n;
 };

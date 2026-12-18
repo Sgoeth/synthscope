@@ -113,8 +113,10 @@ Vanaf 760 px breed en 600 px hoog: één groot beeld en vier kleine tegelijk (Sy
 
 ## Affiliate-links
 
-Alles staat in `assets/affiliates.js`. Vul daar per regel de `url` in. Lege url = die link wordt niet getoond; zijn ze allemaal leeg, dan is het hele blok weg.
+Alles staat in `assets/affiliates.js`, per link een url per regio: `nl` (NL + BE), `de` (DE, AT, CH), `fr`, `es`, `it`, `pt`, `br`, `jp`, `uk` (VK + IE), `us` (VS + CA) en `all` (de rest).
+De regio komt uit de land- en taalinstelling van de browser (bijv. `nl-BE`, `pt-BR`), niet uit de taal die iemand in de app kiest. Lege regio valt terug op `all`; is die ook leeg, dan ziet die bezoeker de link niet. Alles leeg = geen blok.
 Ze verschijnen alleen in: de app (Instellingen > Met welke apparaten werkt het?), de landingspagina en `usb-c-setup/`. Altijd met `rel="noopener sponsored"` en een korte uitleg dat het affiliate-links zijn.
+Let op: een link naar bol of Amazon.nl werkt niet voor een bezoeker uit Japan. Vul dus per regio een winkel in die daar levert.
 
 ## Advertentieblok (staat uit)
 
