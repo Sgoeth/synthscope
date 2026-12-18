@@ -11,9 +11,10 @@ button.main{background:#F2A93B;color:#1A1200;border:0}
 pre{white-space:pre-wrap;background:#16181A;padding:10px;border-radius:6px;font:12px/1.4 ui-monospace,monospace;color:#C9CED4}
 </style></head><body>
 <h1>Geluidstest</h1>
-<p>Zet je apparaat aan, druk op play en tik op een knop. Werkt A niet en B wel, dan ligt het aan een app-instelling.</p>
+<p>Zet je apparaat aan en druk op play. Tik op A, wacht tot "Hoogste niveau" verschijnt, dan B, dan C. Kopieer daarna het resultaat.</p>
 <button class="main" id="a">A · Test met app-instellingen</button>
 <button id="b">B · Test met standaardinstellingen</button>
+<button id="c">C · App-instellingen zonder geluidssessie</button>
 <div class="m"><b>Links</b><div class="bar"><i id="l"></i></div><span id="lv">–</span></div>
 <div class="m"><b>Rechts</b><div class="bar"><i id="r"></i></div><span id="rv">–</span></div>
 <button id="copy">Kopieer resultaat</button>
@@ -22,11 +23,11 @@ pre{white-space:pre-wrap;background:#16181A;padding:10px;border-radius:6px;font:
 const $=id=>document.getElementById(id),out=[];let ctx,stream,raf;
 const log=s=>{out.push(s);$('log').textContent=out.join('\n')};
 log('Browser: '+navigator.userAgent);
-async function run(appMode){
+async function run(appMode,noSession){
   cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close();
-  out.length=1;log('Modus: '+(appMode?'A (app-instellingen)':'B (standaard)'));
+  out.length=1;log('Modus: '+(noSession?'C (zonder geluidssessie)':appMode?'A (app-instellingen)':'B (standaard)'));log('Als losse app (beginscherm): '+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'ja':'nee'));
   try{
-    if(appMode&&'audioSession' in navigator){try{navigator.audioSession.type='play-and-record';log('audioSession: play-and-record')}catch(e){log('audioSession fout: '+e.message)}}
+    if(appMode&&!noSession&&'audioSession' in navigator){try{navigator.audioSession.type='play-and-record';log('audioSession: play-and-record')}catch(e){log('audioSession fout: '+e.message)}}
     const a=appMode?{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2},latency:{ideal:0}}:true;
     stream=await navigator.mediaDevices.getUserMedia({audio:a});
     const t=stream.getAudioTracks()[0];log('Ingang: '+t.label);log('Instellingen: '+JSON.stringify(t.getSettings()));
@@ -42,6 +43,6 @@ async function run(appMode){
       raf=requestAnimationFrame(tick)};tick();
   }catch(e){log('Fout: '+e.name+' '+e.message)}
 }
-$('a').onclick=()=>run(true);$('b').onclick=()=>run(false);
+$('a').onclick=()=>run(true);$('b').onclick=()=>run(false);$('c').onclick=()=>run(true,true);
 $('copy').onclick=()=>navigator.clipboard.writeText(out.join('\n')).then(()=>$('copy').textContent='Gekopieerd');
 </script></body></html>
