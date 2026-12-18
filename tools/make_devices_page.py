@@ -97,7 +97,7 @@ def body(devs):
 <section id="gear" hidden><div class="wrap narrow">
 <h2>Where to buy</h2>
 <ul class="gear" id="gearList"></ul>
-<p class="disclose">Some of these are affiliate links. If you buy through one, Timbrescope may earn a small commission. It costs you nothing extra and doesn't change what we recommend.</p>
+<p class="disclose">Timbrescope is free. Some of these are affiliate links: if you buy through one, we may earn a small commission. It costs you nothing extra, doesn't change what we recommend and helps keep the app and its makers going.</p>
 </div></section>
 <script src="../assets/affiliates.js"></script>
 <script>(function(){{var n=Object.assign({json.dumps({k: [v, ''] for k, v in names.items()})},{{"usb-c-interface":["USB-C audio interface, 2 inputs","For devices without USB audio"],"usb-c-cable":["USB-C to USB-C data cable","Carries audio, not just power"]}});if(window.renderAffiliates&&renderAffiliates(document.getElementById('gearList'),n))document.getElementById('gear').hidden=false;}})();</script>

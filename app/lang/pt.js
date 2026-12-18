@@ -432,5 +432,6 @@ I18N.pt = {
 "Datakabel nodig?": "Precisa de um cabo?",
 "(affiliate)": "(afiliado)",
 "Hulp en spullen": "Ajuda e equipamento",
-"Geen geluid? Uitleg per toestel": "Sem som? Guia por aparelho"
+"Geen geluid? Uitleg per toestel": "Sem som? Guia por aparelho",
+"Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "O Timbrescope é gratuito. Compras por estes links e doações ajudam a manter o app e seus criadores."
 };
