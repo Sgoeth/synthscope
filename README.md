@@ -15,7 +15,7 @@ Webapp zonder build-stap (HTML, CSS en JavaScript). Werkend prototype voor de la
 - `index.html`: landingspagina (Engels) met één knop naar `app/`.
 - `roland-s1/`, `roland-t8/`, `usb-c-setup/`: gidsen voor zoekmachines, elk met link naar de app.
 - `site.css`: stijl van de landingspagina en gidsen.
-- `assets/`: screenshots, `og.png` (deelplaatje 1200×630) en `affiliates.js`.
+- `assets/`: screenshots, `og.png` (deelplaatje 1200×630) en `affiliates.js`. `assets/img/`: kabels, interface-schema en studiofoto (gemaakt met Gemini, app-screenshot erin geplakt).
 - `sitemap.xml`, `robots.txt`.
 - `docs/SHORTS_SCRIPTS.md`: vijf scripts voor korte video's.
 

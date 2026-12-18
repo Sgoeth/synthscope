@@ -77,6 +77,8 @@ def body(devs):
 <section><div class="wrap narrow prose">
 <h2>Through an audio interface</h2>
 <p>These devices don't send audio over USB (their USB port is for MIDI, power or a computer driver). Connect their headphone or line output to a USB-C audio interface, then the interface to your phone, tablet or laptop.</p>
+<img class="shot" src="../assets/img/interface.webp" width="1344" height="756" loading="lazy" alt="Diagram: a synth's headphone output goes by audio cable into a small USB-C audio interface, which connects to a phone">
+<p class="cap">No USB audio? Synth output into a small USB-C audio interface, interface into your phone, tablet or laptop.</p>
 <table>
 <tr><th>Device</th><th>Opens in</th></tr>
 {rows_ifc}
