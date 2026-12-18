@@ -144,7 +144,7 @@ I18N.ja = {
 "Ander beeld kiezen": "別の表示を選ぶ",
 "Volledig scherm": "全画面",
 "Geen toestemming voor geluid. Sta de microfoon toe in Safari (aA-knop in de adresbalk, Website-instellingen) en probeer opnieuw.": "音声へのアクセスが許可されていません。Safariでマイクを許可して(アドレスバーの「ぁあ」→Webサイトの設定)、もう一度お試しください。",
-"Geen ingang gevonden. Sluit je S-1 of T-8 aan (S-1 op batterij) en probeer opnieuw.": "入力が見つかりません。S-1またはT-8を接続して(S-1は電池駆動)、もう一度お試しください。",
+"Geen ingang gevonden. Sluit je synth of drumcomputer aan en probeer opnieuw.": "入力が見つかりません。シンセかドラムマシンを接続して、もう一度お試しください。",
 "Deze ingang is er niet meer. Kies een andere via de knop rechtsboven.": "この入力はもうありません。右上のボタンから別の入力を選んでください。",
 "De ingang is bezet door een andere app. Sluit die app en probeer opnieuw.": "入力が別のアプリで使用中です。そのアプリを閉じて、もう一度お試しください。",
 "Geen toegang tot geluid ({e}). Probeer opnieuw.": "音声にアクセスできません({e})。もう一度お試しください。",
@@ -351,7 +351,7 @@ I18N.ja = {
 "Kicks groot tonen": "キックを拡大",
 "Onderste = laatste kick, daarboven de kicks ervoor. Draai aan Decay en zie de staart korter worden.": "一番下が最新のキック、その上が以前のもの。Decayを回すとテールが短くなります。",
 "<span>Swing + kick-stemming</span>": "<span>スイング+キックの音程</span>",
-"Swing: hoeveel later de even 16e noten vallen (Shuffle op de T-8). Kick: draai Tune tot de stip blauw in het midden staat.": "スイング:偶数の16分音符がどれだけ遅れるか(T-8のShuffle)。キック:点が中央で青になるまでTuneを回します。",
+"Swing: hoeveel later de even 16e noten vallen (Shuffle of Swing op je drumcomputer). Kick: draai Tune tot de stip blauw in het midden staat.": "スイング:偶数の16分音符がどれだけ遅れるか(ドラムマシンのShuffleやSwing)。キック:点が中央で青になるまでTuneを回します。",
 "<span>Laag / midden / hoog</span>": "<span>低 / 中 / 高</span>",
 "Laag": "低",
 "Midden": "中",
@@ -394,7 +394,7 @@ I18N.ja = {
 "Clipping: zet je toestel zachter": "クリップ:機材の音量を下げて",
 "Bijna 0 dB: iets zachter geeft ruimte": "0dB付近:少し下げると余裕ができます",
 "Kick-toon wisselt: zet de bas even stil (SHIFT + BASS)": "キックの音程が揺れています:ベースを一時ミュート(SHIFT+BASS)",
-"<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>2台同時に使う場合</b>(例:S-1+T-8):アプリが聴けるUSB入力は一度に1つです。小型ミキサーか2入力のインターフェースを使ってください。",
+"<b>Twee apparaten tegelijk</b> (bijv. een synth en een drumcomputer): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>2台同時に使う場合</b>(例:シンセとドラムマシン):アプリが聴けるUSB入力は一度に1つです。小型ミキサーか2入力のインターフェースを使ってください。",
 "Datakabel, geen laadkabel. Geen hub.": "充電専用ではなくデータ用ケーブル。ハブなし。",
 "Volume op je apparaat omhoog en speel iets.": "機材の音量を上げて何か弾いてください。",
 "Je toestel gebruikt de microfoon": "端末のマイクを使用中です",
@@ -408,7 +408,7 @@ I18N.ja = {
 "USB-C-datakabel": "USB-Cデータケーブル",
 "Geschikt voor geluid, niet alleen laden": "充電専用ではなく音声も通るもの",
 "Kleine mixer": "小型ミキサー",
-"Om S-1 en T-8 samen te gebruiken": "S-1とT-8を一緒に使うために",
+"Om twee apparaten samen te gebruiken": "2台を一緒に使うために",
 "USB-C audio-interface met 2 ingangen": "2入力のUSB-Cオーディオインターフェース",
 "Twee apparaten tegelijk": "2台同時に",
 "Synthesizer": "シンセサイザー",
@@ -444,5 +444,5 @@ I18N.ja = {
 "Hulp en spullen": "ヘルプと機材",
 "Geen geluid? Uitleg per toestel": "音が出ない?機材別の手順",
 "Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "Timbrescopeは無料です。これらのリンクからの購入や寄付が、アプリと開発者の活動を支えます。",
-"Nog geen eigen synth?": "まだシンセを持っていない?"
+"Nog geen eigen synth? Bekijk welke apparaten werken": "まだシンセがない?対応機材を見る"
 };

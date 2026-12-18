@@ -140,7 +140,7 @@ I18N.de = {
 "Ander beeld kiezen": "Andere Ansicht wählen",
 "Volledig scherm": "Vollbild",
 "Geen toestemming voor geluid. Sta de microfoon toe in Safari (aA-knop in de adresbalk, Website-instellingen) en probeer opnieuw.": "Keine Berechtigung für Audio. Erlaube das Mikrofon in Safari (aA-Taste in der Adressleiste, Website-Einstellungen) und versuche es erneut.",
-"Geen ingang gevonden. Sluit je S-1 of T-8 aan (S-1 op batterij) en probeer opnieuw.": "Kein Eingang gefunden. Schließe deinen S-1 oder T-8 an (S-1 mit Batterien) und versuche es erneut.",
+"Geen ingang gevonden. Sluit je synth of drumcomputer aan en probeer opnieuw.": "Kein Eingang gefunden. Schließe deinen Synth oder Drumcomputer an und versuche es erneut.",
 "Deze ingang is er niet meer. Kies een andere via de knop rechtsboven.": "Dieser Eingang ist weg. Wähle oben rechts einen anderen.",
 "De ingang is bezet door een andere app. Sluit die app en probeer opnieuw.": "Der Eingang wird von einer anderen App benutzt. Schließe sie und versuche es erneut.",
 "Geen toegang tot geluid ({e}). Probeer opnieuw.": "Kein Zugriff auf Audio ({e}). Versuche es erneut.",
@@ -343,7 +343,7 @@ I18N.de = {
 "Kicks groot tonen": "Kicks groß zeigen",
 "Onderste = laatste kick, daarboven de kicks ervoor. Draai aan Decay en zie de staart korter worden.": "Unten = letzter Kick, darüber die davor. Dreh an Decay und sieh den Ausklang kürzer werden.",
 "<span>Swing + kick-stemming</span>": "<span>Swing + Kick-Stimmung</span>",
-"Swing: hoeveel later de even 16e noten vallen (Shuffle op de T-8). Kick: draai Tune tot de stip blauw in het midden staat.": "Swing: wie viel später die geraden 16tel kommen (Shuffle am T-8). Kick: dreh Tune, bis der Punkt blau in der Mitte steht.",
+"Swing: hoeveel later de even 16e noten vallen (Shuffle of Swing op je drumcomputer). Kick: draai Tune tot de stip blauw in het midden staat.": "Swing: wie viel später die geraden 16tel kommen (Shuffle oder Swing an deinem Drumcomputer). Kick: dreh Tune, bis der Punkt blau in der Mitte steht.",
 "<span>Laag / midden / hoog</span>": "<span>Tief / Mitte / Hoch</span>",
 "Laag": "Tief",
 "Midden": "Mitte",
@@ -385,7 +385,7 @@ I18N.de = {
 "Clipping: zet je toestel zachter": "Clipping: dreh dein Gerät leiser",
 "Bijna 0 dB: iets zachter geeft ruimte": "Fast 0 dB: etwas leiser gibt Reserve",
 "Kick-toon wisselt: zet de bas even stil (SHIFT + BASS)": "Kick-Tonhöhe schwankt: Bass kurz stummschalten (SHIFT + BASS)",
-"<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>Zwei Geräte gleichzeitig</b> (z. B. S-1 + T-8): die App hört jeweils nur einen USB-Eingang. Nutze einen kleinen Mixer oder ein Interface mit zwei Eingängen.",
+"<b>Twee apparaten tegelijk</b> (bijv. een synth en een drumcomputer): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>Zwei Geräte gleichzeitig</b> (z. B. ein Synth und ein Drumcomputer): die App hört jeweils nur einen USB-Eingang. Nutze einen kleinen Mixer oder ein Interface mit zwei Eingängen.",
 "Datakabel, geen laadkabel. Geen hub.": "Datenkabel, kein Ladekabel. Kein Hub.",
 "Volume op je apparaat omhoog en speel iets.": "Lautstärke am Gerät hoch und spiel etwas.",
 "Je toestel gebruikt de microfoon": "Dein Gerät nutzt das Mikrofon",
@@ -399,7 +399,7 @@ I18N.de = {
 "USB-C-datakabel": "USB-C-Datenkabel",
 "Geschikt voor geluid, niet alleen laden": "Überträgt Audio, nicht nur Strom",
 "Kleine mixer": "Kleiner Mixer",
-"Om S-1 en T-8 samen te gebruiken": "Um S-1 und T-8 zusammen zu nutzen",
+"Om twee apparaten samen te gebruiken": "Um zwei Geräte zusammen zu nutzen",
 "USB-C audio-interface met 2 ingangen": "USB-C-Audiointerface mit 2 Eingängen",
 "Twee apparaten tegelijk": "Zwei Geräte gleichzeitig",
 "Beatmachine met bas": "Beatmaschine mit Bass",
@@ -434,5 +434,5 @@ I18N.de = {
 "Hulp en spullen": "Hilfe & Zubehör",
 "Geen geluid? Uitleg per toestel": "Kein Ton? Anleitung pro Gerät",
 "Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "Timbrescope ist kostenlos. Käufe über diese Links und Spenden helfen, die App und ihre Macher am Laufen zu halten.",
-"Nog geen eigen synth?": "Noch keinen eigenen Synth?"
+"Nog geen eigen synth? Bekijk welke apparaten werken": "Noch keinen eigenen Synth? Sieh dir an, welche Geräte funktionieren"
 };

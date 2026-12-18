@@ -135,7 +135,7 @@ I18N.en = {
 "Ander beeld kiezen": "Choose another view",
 "Volledig scherm": "Full screen",
 "Geen toestemming voor geluid. Sta de microfoon toe in Safari (aA-knop in de adresbalk, Website-instellingen) en probeer opnieuw.": "No permission for audio. Allow the microphone in Safari (aA button in the address bar, Website Settings) and try again.",
-"Geen ingang gevonden. Sluit je S-1 of T-8 aan (S-1 op batterij) en probeer opnieuw.": "No input found. Connect your S-1 or T-8 (S-1 on batteries) and try again.",
+"Geen ingang gevonden. Sluit je synth of drumcomputer aan en probeer opnieuw.": "No input found. Connect your synth or drum machine and try again.",
 "Deze ingang is er niet meer. Kies een andere via de knop rechtsboven.": "This input is gone. Pick another with the button at the top right.",
 "De ingang is bezet door een andere app. Sluit die app en probeer opnieuw.": "The input is in use by another app. Close that app and try again.",
 "Geen toegang tot geluid ({e}). Probeer opnieuw.": "No access to audio ({e}). Try again.",
@@ -340,7 +340,7 @@ I18N.en = {
 "Kicks groot tonen": "Show kicks large",
 "Onderste = laatste kick, daarboven de kicks ervoor. Draai aan Decay en zie de staart korter worden.": "Bottom = latest kick, the ones before above it. Turn Decay and watch the tail get shorter.",
 "<span>Swing + kick-stemming</span>": "<span>Swing + kick tuning</span>",
-"Swing: hoeveel later de even 16e noten vallen (Shuffle op de T-8). Kick: draai Tune tot de stip blauw in het midden staat.": "Swing: how much later the even 16th notes land (Shuffle on the T-8). Kick: turn Tune until the dot is blue in the middle.",
+"Swing: hoeveel later de even 16e noten vallen (Shuffle of Swing op je drumcomputer). Kick: draai Tune tot de stip blauw in het midden staat.": "Swing: how much later the even 16th notes land (Shuffle or Swing on your drum machine). Kick: turn Tune until the dot is blue in the middle.",
 "<span>Laag / midden / hoog</span>": "<span>Low / mid / high</span>",
 "Laag": "Low",
 "Midden": "Mid",
@@ -381,7 +381,7 @@ I18N.en = {
 "Clipping: zet je toestel zachter": "Clipping: turn your device down",
 "Bijna 0 dB: iets zachter geeft ruimte": "Close to 0 dB: a bit quieter gives headroom",
 "Kick-toon wisselt: zet de bas even stil (SHIFT + BASS)": "Kick pitch varies: mute the bass for a moment (SHIFT + BASS)",
-"<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>Two devices at once</b> (e.g. S-1 + T-8): the app listens to one USB input at a time. Use a small mixer or an interface with two inputs.",
+"<b>Twee apparaten tegelijk</b> (bijv. een synth en een drumcomputer): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>Two devices at once</b> (e.g. a synth and a drum machine): the app listens to one USB input at a time. Use a small mixer or an interface with two inputs.",
 "Datakabel, geen laadkabel. Geen hub.": "Data cable, not a charging cable. No hub.",
 "Volume op je apparaat omhoog en speel iets.": "Turn up the volume on your device and play something.",
 "Je toestel gebruikt de microfoon": "Your device is using the microphone",
@@ -394,7 +394,7 @@ I18N.en = {
 "USB-C-datakabel": "USB-C data cable",
 "Geschikt voor geluid, niet alleen laden": "Carries audio, not just power",
 "Kleine mixer": "Small mixer",
-"Om S-1 en T-8 samen te gebruiken": "To use S-1 and T-8 together",
+"Om twee apparaten samen te gebruiken": "To use two devices together",
 "USB-C audio-interface met 2 ingangen": "USB-C audio interface, 2 inputs",
 "Twee apparaten tegelijk": "Two devices at once",
 "Beatmachine met bas": "Beat machine with bass",
@@ -427,5 +427,5 @@ I18N.en = {
 "Hulp en spullen": "Help & gear",
 "Geen geluid? Uitleg per toestel": "No sound? Setup per device",
 "Timbrescope is gratis. Aankopen via deze links en donaties helpen de app en de makers in de lucht te houden.": "Timbrescope is free. Purchases through these links and donations help keep the app and its makers going.",
-"Nog geen eigen synth?": "No synth of your own yet?"
+"Nog geen eigen synth? Bekijk welke apparaten werken": "No synth of your own yet? See which devices work"
 };

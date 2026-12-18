@@ -1,4 +1,4 @@
-// Timbrescope: zie wat je S-1 en T-8 doen.
+// Timbrescope: zie wat je synth of drumcomputer doet.
 // Live golf, spectrogram, spectrum, vorm herkennen, A/B vergelijken, beat-view en opnemen.
 // Deze webversie is het werkende prototype voor de latere iPhone-app.
 const $ = (id) => document.getElementById(id);
@@ -221,7 +221,7 @@ async function openDemo() {
         g.gain.setValueAtTime(0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
         n.connect(f).connect(g).connect(out); n.start(t);
       }
-      if (beat) { // hats op elke 16e, met 58% swing (zoals Shuffle op de T-8)
+      if (beat) { // hats op elke 16e, met 58% swing (zoals Shuffle op een drumcomputer)
         const ht = t + (s % 2 ? ((window.DEMO_SWING || 0.58) - 0.5) * 2 * spb : 0), acc = s % 4 === 2 ? 0.35 : 0.16;
         const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
         n.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 8000;
@@ -1412,12 +1412,11 @@ async function share(r) {
 }
 
 // ---------- ingang kiezen ----------
-// Wie de demo verlaat en nog nooit een echt apparaat aansloot, ziet één keer ooit een rustige regel naar de S-1 en T-8.
+// Wie de demo verlaat en nog nooit een echt apparaat aansloot, ziet één keer ooit een rustige link naar de apparatenpagina.
 function pickBuy() {
   const el = $('pickBuy'); el.hidden = true;
   let seen = '1'; try { seen = localStorage.getItem('ss-demobuy') || localStorage.getItem('ss-hadusb'); } catch (e) {}
-  if (!demoNodes || seen || !window.AFFILIATES || !window.affLinks) return;
-  if (!affLinks(el)) return;
+  if (!demoNodes || seen) return;
   el.hidden = false; try { localStorage.setItem('ss-demobuy', '1'); } catch (e) {}
 }
 async function openPicker() {
@@ -1615,7 +1614,7 @@ function initPanels() {
 function fail(e) {
   const why = {
     NotAllowedError: tx('Geen toestemming voor geluid. Sta de microfoon toe in Safari (aA-knop in de adresbalk, Website-instellingen) en probeer opnieuw.'),
-    NotFoundError: tx('Geen ingang gevonden. Sluit je S-1 of T-8 aan (S-1 op batterij) en probeer opnieuw.'),
+    NotFoundError: tx('Geen ingang gevonden. Sluit je synth of drumcomputer aan en probeer opnieuw.'),
     OverconstrainedError: tx('Deze ingang is er niet meer. Kies een andere via de knop rechtsboven.'),
     NotReadableError: tx('De ingang is bezet door een andere app. Sluit die app en probeer opnieuw.'),
   };

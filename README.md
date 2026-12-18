@@ -4,7 +4,7 @@
 
 Live: https://sgoeth.github.io/timbrescope/
 
-Zie wat je Roland S-1 en T-8 doen: live golfvorm, spectrum, vormherkenning, beat en opnemen, op je telefoon, tablet of laptop.
+Zie wat je synth of drumcomputer doet: live golfvorm, spectrum, vormherkenning, beat en opnemen, op je telefoon, tablet of laptop.
 Webapp zonder build-stap (HTML, CSS en JavaScript). Werkend prototype voor de latere iPhone-app.
 
 ## Inhoud
@@ -111,6 +111,10 @@ Vanaf 760 px breed en 600 px hoog: één groot beeld en vier kleine tegelijk (Sy
 
 `app/manifest.webmanifest` en `app/sw.js`. De service worker bewaart de app na het eerste bezoek, zodat hij ook zonder internet opent (studio zonder wifi). HTML haalt hij eerst van het netwerk, bestanden met `?v=` uit de cache.
 
+## Voor iedereen
+
+De app en site zijn voor elke synth en drumcomputer. S-1 en T-8 hebben een eigen gids, net als elk ander apparaat er een kan krijgen, maar teksten in de app, op de homepage en in de USB-C-gids blijven algemeen.
+
 ## Affiliate-links
 
 Alles staat in `assets/affiliates.js`, per link een url per regio: `nl` (NL + BE), `de` (DE, AT, CH), `fr`, `es`, `it`, `pt`, `br`, `jp`, `uk` (VK + IE), `us` (VS + CA) en `all` (de rest).
@@ -119,7 +123,7 @@ Waar ze verschijnen:
 - App, vaste plek: de + rechtsboven (altijd zichtbaar) opent "Hulp en spullen": hulp bij geen geluid, apparaat kiezen, rondleiding, Handige spullen, de apparatenlijst met winkel-links en Ko-fi.
 - App, op het juiste moment: "Interface bekijken" in de stappen bij een apparaat zonder USB-geluid, en "Datakabel nodig?" in de melding bij geen geluid.
 - Site: "Get a data cable" bij stap 1 op de landingspagina, `roland-s1/`, `roland-t8/` en `usb-c-setup/`, plus het spullenblok op de landingspagina, `usb-c-setup/` en `devices/`.
-- App, na de demo: wie de demo verlaat (tik op "Demo" rechtsboven) en nog nooit een USB-apparaat aansloot, ziet één keer ooit "Nog geen eigen synth? Roland S-1 · Roland T-8" in het ingang-scherm. Links: `roland-s1` en `roland-t8`.
+- App, na de demo: wie de demo verlaat (tik op "Demo" rechtsboven) en nog nooit een USB-apparaat aansloot, ziet één keer ooit "Nog geen eigen synth? Bekijk welke apparaten werken", met een link naar `devices/` (geen directe winkel-link).
 - Is een link leeg, dan verdwijnt hij overal vanzelf.
 
  Altijd met `rel="noopener sponsored"` en een korte uitleg dat het affiliate-links zijn.

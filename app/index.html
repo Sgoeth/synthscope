@@ -8,16 +8,16 @@
 <script>try{var s=JSON.parse(localStorage.getItem('ss-settings')||'{}'),d=document.documentElement;if(s.theme=='dark'||s.theme=='light'||s.theme=='black')d.dataset.theme=s.theme;if(s.accent=='mint'||s.accent=='violet')d.dataset.accent=s.accent}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="See what your synth or drum machine is doing: waveform, overtones, filter and groove, measured live over USB-C. Built for Roland S-1 and T-8.">
+<meta name="description" content="See what your synth or drum machine is doing: waveform, overtones, filter and groove, measured live over USB-C. Works with most synths and drum machines.">
 <link rel="canonical" href="https://sgoeth.github.io/timbrescope/app/">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Timbrescope">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=48"></script>
+<script src="i18n.js?v=49"></script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <title>Timbrescope</title>
-<link rel="stylesheet" href="app.css?v=48">
+<link rel="stylesheet" href="app.css?v=49">
 </head>
 <body>
 <main>
@@ -135,7 +135,7 @@
   <section class="g card panel" data-p="groove">
     <div class="lab"><span>Swing + kick-stemming</span></div>
     <canvas id="cGroove" style="height:220px" aria-label="Swing-meter en stemming van de kick"></canvas>
-    <p class="hint explain">Swing: hoeveel later de even 16e noten vallen (Shuffle op de T-8). Kick: draai Tune tot de stip blauw in het midden staat.</p>
+    <p class="hint explain">Swing: hoeveel later de even 16e noten vallen (Shuffle of Swing op je drumcomputer). Kick: draai Tune tot de stip blauw in het midden staat.</p>
   </section>
 
   <section class="g card panel" data-p="bands">
@@ -205,7 +205,7 @@
 <dialog id="pickDlg" class="g">
   <b>Ingang</b>
   <div id="pickList" class="list"></div>
-  <p class="pickbuy" id="pickBuy" hidden>Nog geen eigen synth? <a data-aff="roland-s1" hidden>Roland S-1</a> <a data-aff="roland-t8" hidden>Roland T-8</a> <small>(affiliate)</small></p>
+  <p class="pickbuy" id="pickBuy" hidden><a href="../devices/" target="_blank" rel="noopener">Nog geen eigen synth? Bekijk welke apparaten werken</a></p>
   <button id="pickClose">Sluiten</button>
 </dialog>
 
@@ -267,7 +267,7 @@
     <ul id="devUsb"></ul>
     <p><b>Via een audio-interface</b> (een klein USB-C-kastje met jack-ingang): elk apparaat met een koptelefoon- of line-uitgang, ook modulair, keyboards en gitaar. Bijvoorbeeld:</p>
     <ul id="devIface"></ul>
-    <p><b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.</p>
+    <p><b>Twee apparaten tegelijk</b> (bijv. een synth en een drumcomputer): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.</p>
     <p><b>Via de microfoon</b> van je toestel: alles, maar minder precies door de ruimte om je heen.</p>
   </details>
   <p class="kofi" data-kofi hidden><a href="#">Steun Timbrescope op Ko-fi</a><small>Vind je de app handig? Trakteer op een koffie.</small></p>
@@ -284,12 +284,12 @@
 <script src="../assets/devices.js"></script>
 <script src="../assets/affiliates.js"></script>
 <script src="../assets/support.js"></script>
-<script src="app.js?v=48"></script>
-<script src="library.js?v=48"></script>
-<script src="analyse.js?v=48"></script>
-<script src="tools.js?v=48"></script>
-<script>if(window.renderAffiliates&&renderAffiliates(document.getElementById('affList'),{'usb-c-cable':[tx('USB-C-datakabel'),tx('Geschikt voor geluid, niet alleen laden')],'mini-mixer':[tx('Kleine mixer'),tx('Om S-1 en T-8 samen te gebruiken')],'usb-c-interface':[tx('USB-C audio-interface met 2 ingangen'),tx('Twee apparaten tegelijk')]}))document.getElementById('affBox').hidden=false;</script>
-<script src="devices-ui.js?v=48"></script>
+<script src="app.js?v=49"></script>
+<script src="library.js?v=49"></script>
+<script src="analyse.js?v=49"></script>
+<script src="tools.js?v=49"></script>
+<script>if(window.renderAffiliates&&renderAffiliates(document.getElementById('affList'),{'usb-c-cable':[tx('USB-C-datakabel'),tx('Geschikt voor geluid, niet alleen laden')],'mini-mixer':[tx('Kleine mixer'),tx('Om twee apparaten samen te gebruiken')],'usb-c-interface':[tx('USB-C audio-interface met 2 ingangen'),tx('Twee apparaten tegelijk')]}))document.getElementById('affBox').hidden=false;</script>
+<script src="devices-ui.js?v=49"></script>
 <script>if(window.renderSupport)renderSupport();</script>
 <script>if(window.affLinks)affLinks();if(!document.getElementById('affBox').hidden||document.querySelector('#devUsb a,#devIface a'))document.getElementById('affNote').hidden=false;if(!document.getElementById('affNote').hidden||!document.querySelector('#xDlg .kofi').hidden)document.getElementById('freeNote').hidden=false;</script>
 <script>if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
