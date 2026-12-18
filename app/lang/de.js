@@ -315,7 +315,6 @@ I18N.de = {
 "Golf, vorm, filter en groove: live terwijl je aan de knoppen draait.": "Welle, Form, Filter und Groove: live, während du an den Reglern drehst.",
 "Aansluiten": "Anschließen",
 "Synth of drumcomputer via USB-C in je telefoon, tablet of laptop.": "Synth oder Drum Machine per USB-C an Handy, Tablet oder Laptop.",
-"S-1: aanzetten met <b>[C (EXIT)]</b> ingedrukt.": "S-1: mit gedrückter <b>[C (EXIT)]</b> einschalten.",
 "Tik op Start en sta microfoon toe.": "Tippe auf Start und erlaube das Mikrofon.",
 "Hoe werkt het? (30 s)": "Wie funktioniert's? (30 s)",
 "Klank vergelijken (A/B)": "Klänge vergleichen (A/B)",
@@ -387,7 +386,6 @@ I18N.de = {
 "Bijna 0 dB: iets zachter geeft ruimte": "Fast 0 dB: etwas leiser gibt Reserve",
 "Kick-toon wisselt: zet de bas even stil (SHIFT + BASS)": "Kick-Tonhöhe schwankt: Bass kurz stummschalten (SHIFT + BASS)",
 "<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>Zwei Geräte gleichzeitig</b> (z. B. S-1 + T-8): die App hört jeweils nur einen USB-Eingang. Nutze einen kleinen Mixer oder ein Interface mit zwei Eingängen.",
-"S-1: aanzetten met [C (EXIT)] ingedrukt": "S-1: mit gedrückter [C (EXIT)] einschalten",
 "Datakabel, geen laadkabel. Geen hub.": "Datenkabel, kein Ladekabel. Kein Hub.",
 "Volume op je apparaat omhoog en speel iets.": "Lautstärke am Gerät hoch und spiel etwas.",
 "Je toestel gebruikt de microfoon": "Dein Gerät nutzt das Mikrofon",
@@ -427,5 +425,7 @@ I18N.de = {
 "Stuurt geen geluid via USB. Sluit de koptelefoon- of line-uitgang aan op een USB-C-audio-interface.": "Sendet kein Audio über USB. Verbinde den Kopfhörer- oder Line-Ausgang mit einem USB-C-Audiointerface.",
 "Beat gaat vanzelf open.": "Beat öffnet sich automatisch.",
 "Synth gaat vanzelf open.": "Synth öffnet sich automatisch.",
-"<b>Via een audio-interface</b> (een klein USB-C-kastje met jack-ingang): elk apparaat met een koptelefoon- of line-uitgang, ook modulair, keyboards en gitaar. Bijvoorbeeld:": "<b>Über ein Audiointerface</b> (eine kleine USB-C-Box mit Klinkeneingang): jedes Gerät mit Kopfhörer- oder Line-Ausgang, auch Modular, Keyboards und Gitarre. Zum Beispiel:"
+"<b>Via een audio-interface</b> (een klein USB-C-kastje met jack-ingang): elk apparaat met een koptelefoon- of line-uitgang, ook modulair, keyboards en gitaar. Bijvoorbeeld:": "<b>Über ein Audiointerface</b> (eine kleine USB-C-Box mit Klinkeneingang): jedes Gerät mit Kopfhörer- oder Line-Ausgang, auch Modular, Keyboards und Gitarre. Zum Beispiel:",
+"Kies hierboven je apparaat voor de juiste stappen.": "Wähle oben dein Gerät für die passenden Schritte.",
+"Kies je apparaat op het startscherm voor de juiste stappen.": "Wähle dein Gerät auf dem Startbildschirm für die passenden Schritte."
 };

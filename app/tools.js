@@ -262,7 +262,7 @@ function noSigFill(el, kind) {
   const dv = window.devCurrent && devCurrent();
   const items = dv && dv.route === 'usb'
     ? devStepHtml(dv).map((h) => h.replace(/<[^>]+>/g, '')).concat(tx('Volume op je apparaat omhoog en speel iets.'))
-    : [tx('S-1: aanzetten met [C (EXIT)] ingedrukt'), tx('Datakabel, geen laadkabel. Geen hub.'), tx('Volume op je apparaat omhoog en speel iets.')];
+    : [tx('Datakabel, geen laadkabel. Geen hub.'), tx('Kies je apparaat op het startscherm voor de juiste stappen.'), tx('Volume op je apparaat omhoog en speel iets.')];
   const head = kind === 'mic' ? tx('Je toestel gebruikt de microfoon') : tx('Geen geluid via USB');
   const sub = kind === 'mic' ? tx('Synth via USB? Kies hem rechtsboven, of check:') : tx('Check:');
   el.innerHTML = '<b></b><p></p><ul>' + items.map(() => '<li></li>').join('') + '</ul><small></small>';

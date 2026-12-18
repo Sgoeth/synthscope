@@ -322,7 +322,6 @@ I18N.ja = {
 "Golf, vorm, filter en groove: live terwijl je aan de knoppen draait.": "波形、形、フィルター、グルーヴ:ノブを回すとリアルタイムで。",
 "Aansluiten": "接続",
 "Synth of drumcomputer via USB-C in je telefoon, tablet of laptop.": "シンセやドラムマシンをUSB-Cでスマホ、タブレット、ノートPCに接続。",
-"S-1: aanzetten met <b>[C (EXIT)]</b> ingedrukt.": "S-1:<b>[C (EXIT)]</b>を押しながら電源オン。",
 "Tik op Start en sta microfoon toe.": "「開始」をタップしてマイクを許可。",
 "Start": "開始",
 "Hoe werkt het? (30 s)": "使い方(30秒)",
@@ -396,7 +395,6 @@ I18N.ja = {
 "Bijna 0 dB: iets zachter geeft ruimte": "0dB付近:少し下げると余裕ができます",
 "Kick-toon wisselt: zet de bas even stil (SHIFT + BASS)": "キックの音程が揺れています:ベースを一時ミュート(SHIFT+BASS)",
 "<b>Twee apparaten tegelijk</b> (bijv. S-1 + T-8): de app luistert naar één USB-ingang tegelijk. Gebruik een kleine mixer of een interface met twee ingangen.": "<b>2台同時に使う場合</b>(例:S-1+T-8):アプリが聴けるUSB入力は一度に1つです。小型ミキサーか2入力のインターフェースを使ってください。",
-"S-1: aanzetten met [C (EXIT)] ingedrukt": "S-1:[C (EXIT)]を押しながら電源オン",
 "Datakabel, geen laadkabel. Geen hub.": "充電専用ではなくデータ用ケーブル。ハブなし。",
 "Volume op je apparaat omhoog en speel iets.": "機材の音量を上げて何か弾いてください。",
 "Je toestel gebruikt de microfoon": "端末のマイクを使用中です",
@@ -437,5 +435,7 @@ I18N.ja = {
 "Stuurt geen geluid via USB. Sluit de koptelefoon- of line-uitgang aan op een USB-C-audio-interface.": "USBでは音声を送りません。ヘッドホン出力かライン出力をUSB-Cオーディオインターフェースにつないでください。",
 "Beat gaat vanzelf open.": "Beatが自動で開きます。",
 "Synth gaat vanzelf open.": "Synthが自動で開きます。",
-"<b>Via een audio-interface</b> (een klein USB-C-kastje met jack-ingang): elk apparaat met een koptelefoon- of line-uitgang, ook modulair, keyboards en gitaar. Bijvoorbeeld:": "<b>オーディオインターフェース経由</b>(ジャック入力のある小型USB-C機器):ヘッドホン出力かライン出力があれば、モジュラー、キーボード、ギターも使えます。例:"
+"<b>Via een audio-interface</b> (een klein USB-C-kastje met jack-ingang): elk apparaat met een koptelefoon- of line-uitgang, ook modulair, keyboards en gitaar. Bijvoorbeeld:": "<b>オーディオインターフェース経由</b>(ジャック入力のある小型USB-C機器):ヘッドホン出力かライン出力があれば、モジュラー、キーボード、ギターも使えます。例:",
+"Kies hierboven je apparaat voor de juiste stappen.": "上で機材を選ぶと、正しい手順が表示されます。",
+"Kies je apparaat op het startscherm voor de juiste stappen.": "スタート画面で機材を選ぶと、正しい手順が表示されます。"
 };

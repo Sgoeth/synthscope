@@ -9,7 +9,7 @@ const LANG = (() => {
 })();
 const DEC = LANG === 'en' || LANG === 'ja' ? '.' : ','; // decimaalteken
 document.documentElement.lang = LANG;
-if (LANG !== 'nl') { document.write('<script src="lang/en.js?v=44"><\/script>'); if (LANG !== 'en') document.write('<script src="lang/' + LANG + '.js?v=44"><\/script>'); }
+if (LANG !== 'nl') { document.write('<script src="lang/en.js?v=45"><\/script>'); if (LANG !== 'en') document.write('<script src="lang/' + LANG + '.js?v=45"><\/script>'); }
 function tx(key, vars) {
   let s = LANG === 'nl' ? key : (I18N[LANG] && I18N[LANG][key]) || (I18N.en && I18N.en[key]) || key;
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
